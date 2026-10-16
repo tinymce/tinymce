@@ -14,6 +14,7 @@ import type { UiFactoryBackstage } from '../backstage/Backstage';
 import type { ModeRenderInfo, RenderArgs, RenderUiConfig } from '../Render';
 import OuterContainer from '../ui/general/OuterContainer';
 import { identifyMenus } from '../ui/menus/menubar/Integration';
+import type { SidebarStrategy } from '../ui/sidebar/SidebarStrategy';
 import { iframe as loadIframeSkin } from '../ui/skin/Loader';
 import * as UiState from '../UiState';
 
@@ -96,7 +97,7 @@ const attachUiMotherships = (editor: Editor, uiRoot: SugarElement<HTMLElement | 
   Attachment.attachSystem(uiRoot, uiRefs.dialogUi.mothership);
 };
 
-const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUiConfig, backstage: UiFactoryBackstage, args: RenderArgs): ModeRenderInfo => {
+const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUiConfig, backstage: UiFactoryBackstage, sidebarStrategy: SidebarStrategy, args: RenderArgs): ModeRenderInfo => {
   const { mainUi, uiMotherships } = uiRefs;
   const lastToolbarWidth = Cell(0);
   const outerContainer = mainUi.outerContainer;
@@ -111,8 +112,7 @@ const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUi
   attachUiMotherships(editor, uiRoot, uiRefs);
 
   editor.on('PostRender', () => {
-    OuterContainer.setSidebar(
-      outerContainer,
+    sidebarStrategy.setSidebar(
       rawUiConfig.sidebar,
       Options.getSidebarShow(editor),
       {
@@ -165,11 +165,11 @@ const render = (editor: Editor, uiRefs: ReadyUiReferences, rawUiConfig: RenderUi
   UiState.setupEventsForUi(editor, uiRefs);
 
   editor.addCommand('ToggleSidebar', (_ui: boolean, value: string) => {
-    OuterContainer.toggleSidebar(outerContainer, value);
+    sidebarStrategy.toggleSidebar(value);
     Events.fireToggleSidebar(editor);
   });
 
-  editor.addQueryValueHandler('ToggleSidebar', () => OuterContainer.whichSidebar(outerContainer) ?? '');
+  editor.addQueryValueHandler('ToggleSidebar', () => sidebarStrategy.whichSidebar() ?? '');
 
   editor.addCommand('ToggleView', (_ui: boolean, value: string, args?: ExecCommandArgs) => {
     const skipFocus = args?.skip_focus === true;

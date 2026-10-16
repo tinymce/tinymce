@@ -29,6 +29,7 @@ import type { MenuRegistry } from './ui/menus/menubar/Integration';
 import * as TableSelectorHandles from './ui/selector/TableSelectorHandles';
 import * as Sidebar from './ui/sidebar/Sidebar';
 import * as SidebarResize from './ui/sidebar/SidebarResize';
+import * as SidebarStrategy from './ui/sidebar/SidebarStrategy';
 import * as EditorSize from './ui/sizing/EditorSize';
 import * as Utils from './ui/sizing/Utils';
 import { renderStatusbar } from './ui/statusbar/Statusbar';
@@ -519,6 +520,21 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
     });
   };
 
+  const setupSidebarStrategy = (uiRefs: ReadyUiReferences): SidebarStrategy.SidebarStrategy => {
+    if (isInline) {
+      return SidebarStrategy.createNoopSidebarStrategy();
+    }
+
+    const sidebarType = Options.getSidebarType(editor);
+    if (sidebarType === Options.SIDEBAR_TYPE.static) {
+      return SidebarStrategy.createStaticSidebarStrategy(uiRefs.mainUi.outerContainer);
+    } else if (sidebarType === Options.SIDEBAR_TYPE.floating) {
+      return SidebarStrategy.createFloatingSidebarStrategy();
+    } else {
+      return SidebarStrategy.createNoopSidebarStrategy();
+    }
+  };
+
   const renderUIWithRefs = (uiRefs: ReadyUiReferences): ModeRenderInfo => {
     const { mainUi, popupUi, uiMotherships } = uiRefs;
     Obj.map(Options.getToolbarGroups(editor), (toolbarGroupButtonConfig, name) => {
@@ -552,12 +568,14 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
     ContextToolbar.register(editor, contextToolbars, popupUi.sink, { backstage: backstages.popup });
     TableSelectorHandles.setup(editor, popupUi.sink);
 
+    const sidebarStrategy = setupSidebarStrategy(uiRefs);
+
     const elm = editor.getElement();
     const height = setEditorSize(mainUi.outerContainer);
 
     const args: RenderArgs = { targetNode: elm, height };
     // The only components that use backstages.dialog currently are the Modal dialogs.
-    return mode.render(editor, uiRefs, rawUiConfig, backstages.popup, args);
+    return mode.render(editor, uiRefs, rawUiConfig, backstages.popup, sidebarStrategy, args);
   };
 
   const reuseDialogUiForPopuUi = (dialogUi: SinkAndMothership) => {

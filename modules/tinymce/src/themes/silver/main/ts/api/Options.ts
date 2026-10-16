@@ -26,6 +26,12 @@ export const ToolbarLocation = {
   bottom: 'bottom'
 } as const;
 
+export type SidebarType = typeof SIDEBAR_TYPE[keyof typeof SIDEBAR_TYPE];
+export const SIDEBAR_TYPE = {
+  floating: 'floating',
+  static: 'static'
+} as const;
+
 const option: {
   <K extends keyof EditorOptions>(name: K): (editor: Editor) => EditorOptions[K];
   <T>(name: string): (editor: Editor) => T | undefined;
@@ -282,6 +288,11 @@ const register = (editor: Editor): void => {
     default: !Env.deviceType.isTouch()
   });
 
+  registerOption('sidebar_type', {
+    processor: (value) => Type.isString(value) && Arr.contains(Obj.keys(SIDEBAR_TYPE), value),
+    default: SIDEBAR_TYPE.static
+  });
+
   registerOption('sidebar_show', {
     processor: 'string'
   });
@@ -353,6 +364,7 @@ const useBranding = option('branding');
 const getResize = option('resize');
 const getPasteAsText = option('paste_as_text');
 const getSidebarShow = option('sidebar_show');
+const getSidebarType = option('sidebar_type');
 const getSidebarWidth = option('sidebar_width');
 const getSidebarMinWidth = option('sidebar_min_width');
 const getSidebarMaxWidth = option('sidebar_max_width');
@@ -486,6 +498,7 @@ export {
   getRemovedMenuItems,
   getResize,
   getSidebarShow,
+  getSidebarType,
   getSidebarWidth,
   getSidebarMinWidth,
   getSidebarMaxWidth,

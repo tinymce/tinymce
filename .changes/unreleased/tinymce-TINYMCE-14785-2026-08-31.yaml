@@ -1,0 +1,6 @@
+project: tinymce
+kind: Added
+body: Added a new `floating` sidebar mode, which shows the sidebar as a draggable panel floating above the editor, configurable with the new `sidebar_type` option.
+time: 2026-08-31T10:54:52.339731237Z
+custom:
+  Issue: TINYMCE-14785

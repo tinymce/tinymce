@@ -52,6 +52,7 @@ export interface ToolbarGroup {
 
 export type ToolbarMode = 'floating' | 'sliding' | 'scrolling' | 'wrap';
 export type ToolbarLocation = 'top' | 'bottom' | 'auto';
+export type SidebarType = 'floating' | 'static';
 
 export type CrossOrigin = (url: string, resourceType: 'script' | 'stylesheet') => 'anonymous' | 'use-credentials' | undefined;
 
@@ -220,6 +221,7 @@ interface BaseEditorOptions {
   selector?: string;
   setup?: SetupCallback;
   sidebar_show?: string;
+  sidebar_type?: SidebarType;
   sidebar_width?: number;
   sidebar_min_width?: number;
   sidebar_max_width?: number;
@@ -366,6 +368,7 @@ export interface EditorOptions extends NormalizedEditorOptions {
   removed_menuitems: string;
   sandbox_iframes: boolean;
   sandbox_iframes_exclusions: string[];
+  sidebar_type: SidebarType;
   sidebar_width: number;
   sidebar_min_width: number;
   sidebar_max_width: number;
