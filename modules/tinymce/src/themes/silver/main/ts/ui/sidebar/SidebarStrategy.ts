@@ -6,6 +6,7 @@ import type { EditorEventMap } from 'tinymce/core/api/EventTypes';
 import type Observable from 'tinymce/core/api/util/Observable';
 
 import OuterContainer from '../general/OuterContainer';
+import * as FloatingSidebar from '../sidebar/FloatingSidebar';
 
 import type * as Sidebar from './Sidebar';
 
@@ -32,7 +33,15 @@ const createStaticSidebarStrategy = (outerContainer: AlloyComponent): SidebarStr
   whichSidebar: () => OuterContainer.whichSidebar(outerContainer)
 });
 
-const createFloatingSidebarStrategy = (): SidebarStrategy => createNoopSidebarStrategy();
+const createFloatingSidebarStrategy = (floatingSidebar: AlloyComponent): SidebarStrategy => ({
+  setSidebar: (panelConfigs, showSidebar) => {
+    FloatingSidebar.setSidebar(floatingSidebar, panelConfigs, showSidebar);
+  },
+  toggleSidebar: (name) => {
+    FloatingSidebar.toggleSidebar(floatingSidebar, name);
+  },
+  whichSidebar: () => FloatingSidebar.whichSidebar(floatingSidebar).getOrNull()
+});
 
 const createNoopSidebarStrategy = (): SidebarStrategy => ({
   setSidebar: Fun.noop,

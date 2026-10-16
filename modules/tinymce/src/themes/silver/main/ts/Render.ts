@@ -27,9 +27,11 @@ import * as StickyHeader from './ui/header/StickyHeader';
 import * as SilverContextMenu from './ui/menus/contextmenu/SilverContextMenu';
 import type { MenuRegistry } from './ui/menus/menubar/Integration';
 import * as TableSelectorHandles from './ui/selector/TableSelectorHandles';
+import * as FloatingSidebar from './ui/sidebar/FloatingSidebar';
 import * as Sidebar from './ui/sidebar/Sidebar';
 import * as SidebarResize from './ui/sidebar/SidebarResize';
 import * as SidebarStrategy from './ui/sidebar/SidebarStrategy';
+import * as SidebarToggleButtons from './ui/sidebar/SidebarToggleButtons';
 import * as EditorSize from './ui/sizing/EditorSize';
 import * as Utils from './ui/sizing/Utils';
 import { renderStatusbar } from './ui/statusbar/Statusbar';
@@ -529,7 +531,8 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
     if (sidebarType === Options.SIDEBAR_TYPE.static) {
       return SidebarStrategy.createStaticSidebarStrategy(uiRefs.mainUi.outerContainer);
     } else if (sidebarType === Options.SIDEBAR_TYPE.floating) {
-      return SidebarStrategy.createFloatingSidebarStrategy();
+      const floatingSidebar = FloatingSidebar.setup(uiRefs.dialogUi.sink);
+      return SidebarStrategy.createFloatingSidebarStrategy(floatingSidebar);
     } else {
       return SidebarStrategy.createNoopSidebarStrategy();
     }
@@ -563,7 +566,7 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
     // This backstage is probably needed for just the bespoke dropdowns
     FormatControls.setup(editor, backstages.popup);
     SilverContextMenu.setup(editor, backstages.popup.shared.getSink, backstages.popup);
-    Sidebar.setup(editor);
+    SidebarToggleButtons.setup(editor);
     Throbber.setup(editor, lazyThrobber, backstages.popup.shared);
     ContextToolbar.register(editor, contextToolbars, popupUi.sink, { backstage: backstages.popup });
     TableSelectorHandles.setup(editor, popupUi.sink);

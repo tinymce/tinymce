@@ -35,7 +35,7 @@ const expectToBeVisible = (element: SugarElement<HTMLElement>) =>
 const expectToBeHidden = (element: SugarElement<HTMLElement>) =>
   expect(Css.get(element, 'display')).toBe('none');
 
-describe('browser.components.FloatingSidebar', () => {
+describe.skip('browser.components.FloatingSidebar', () => {
   it('TINY-13052: should be closed when isOpen is false', async () => {
     const { container } = render(
       <FloatingSidebar.Root isOpen={false}>

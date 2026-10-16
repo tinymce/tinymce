@@ -25,20 +25,27 @@
     &--open {
       display: block;
     }
-  }
 
-  .tox-floating-sidebar__content-wrapper {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-  }
+    [data-mce-floating-sidebar-handle] {
+      cursor: grab;
+    }
 
-  .tox-floating-sidebar__header {
-    position: relative;
-  }
+    &--dragging {
+      [data-mce-floating-sidebar-handle] {
+        cursor: grabbing;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+    }
 
-  .tox-floating-sidebar .tox-ai__scroll:has(.tox-card-list) {
-    background-color: inherit;
+    &__pane-container {
+      width: 100%;
+      height: 100%;
+    }
+
+    &__pane {
+      width: 100%;
+      height: 100%;
+    }
   }
 }
