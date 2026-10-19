@@ -51,4 +51,5 @@ export interface SidebarDraggingConfig {
   readonly declaredSize?: CssSize;
   readonly onDragStart?: () => void;
   readonly onDragEnd?: () => void;
+  readonly getViewport?: () => Size;
 }

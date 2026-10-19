@@ -17,6 +17,8 @@ const setupSidebarDragging = (config: SidebarDraggingConfig): Behaviour.NamedCon
   const boundaries = Cell<Boundaries>({ x: { min: 0, max: 0 }, y: { min: 0, max: 0 }});
   const appliedStyles = Cell<Record<string, string>>({});
 
+  const getViewport = config.getViewport ?? WindowVisualViewport.getBounds;
+
   const applyStyles = (component: AlloyComponent): void => {
     const styles = Styles.getPositioningStyles(shift.get(), position.get(), config.origin, config.allowedOverflow, isDragging.get(), Optional.from(config.declaredSize));
     const cleared = Obj.map(appliedStyles.get(), () => Optional.none<string>());
@@ -31,7 +33,7 @@ const setupSidebarDragging = (config: SidebarDraggingConfig): Behaviour.NamedCon
     config.onDragEnd?.();
     shift.set({ x: 0, y: 0 });
     const rect = component.element.dom.getBoundingClientRect();
-    const viewport = WindowVisualViewport.getBounds();
+    const viewport = getViewport();
     position.set(Calculations.position(rect, viewport, config.origin));
     applyStyles(component);
   };
@@ -56,7 +58,7 @@ const setupSidebarDragging = (config: SidebarDraggingConfig): Behaviour.NamedCon
         horizontal: Math.round(draggableRect.width * config.allowedOverflow.horizontal),
         vertical: Math.round(draggableRect.height * config.allowedOverflow.vertical)
       };
-      const viewport = WindowVisualViewport.getBounds();
+      const viewport = getViewport();
       const constraints = {
         upperLeftCorner: { x: 0, y: 0 },
         bottomRightCorner: { x: viewport.width, y: viewport.height }
