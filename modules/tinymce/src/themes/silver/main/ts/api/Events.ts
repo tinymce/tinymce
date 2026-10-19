@@ -77,6 +77,14 @@ const fireSidebarResized = (dispatcher: Observable<EditorEventMap>, width: numbe
   dispatcher.dispatch('SidebarResized', { width });
 };
 
+const fireSidebarDragStart = (dispatcher: Observable<EditorEventMap>): void => {
+  dispatcher.dispatch('SidebarDragStart');
+};
+
+const fireSidebarDragEnd = (dispatcher: Observable<EditorEventMap>): void => {
+  dispatcher.dispatch('SidebarDragEnd');
+};
+
 const fireToggleView = (editor: Editor): void => {
   editor.dispatch('ToggleView');
 };
@@ -108,6 +116,8 @@ export {
   fireToggleSidebar,
   fireSidebarResizeStart,
   fireSidebarResized,
+  fireSidebarDragStart,
+  fireSidebarDragEnd,
   fireToggleView,
   fireContextToolbarClose,
   fireContextFormSlideBack

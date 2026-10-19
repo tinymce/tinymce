@@ -200,6 +200,8 @@ export interface EditorEventMap extends Omit<NativeEventMap, 'blur' | 'focus'> {
   ObjectResizeStart: ObjectResizeEvent;
   SidebarResizeStart: { };
   SidebarResized: SidebarResizedEvent;
+  SidebarDragStart: { };
+  SidebarDragEnd: { };
   SwitchMode: SwitchModeEvent;
   ScrollWindow: Event;
   ResizeWindow: UIEvent;

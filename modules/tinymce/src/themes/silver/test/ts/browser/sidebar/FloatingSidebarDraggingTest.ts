@@ -1,5 +1,5 @@
-import { Pointer, UiFinder, Waiter } from '@ephox/agar';
-import { afterEach, describe, it } from '@ephox/bedrock-client';
+import { Pointer, TestStore, UiFinder, Waiter } from '@ephox/agar';
+import { afterEach, beforeEach, describe, it } from '@ephox/bedrock-client';
 import { Fun } from '@ephox/katamari';
 import { Attribute, Css, SugarBody, SugarElement } from '@ephox/sugar';
 import { TinyHooks } from '@ephox/wrap-mcagar';
@@ -10,16 +10,28 @@ import type { Sidebar } from 'tinymce/core/api/ui/Ui';
 
 import { assertMinViewport } from '../../module/SidebarDraggingUtils';
 
+type SidebarDragEvent =
+  | { type: 'SidebarDragStart' }
+  | { type: 'SidebarDragEnd' };
+
+const dragStartEvent = (): SidebarDragEvent => ({ type: 'SidebarDragStart' });
+const dragEndEvent = (): SidebarDragEvent => ({ type: 'SidebarDragEnd' });
+
 describe('browser.tinymce.themes.silver.sidebar.FloatingSidebarDraggingTest', () => {
   const handleAttribute = 'data-mce-floating-sidebar-handle';
   const contentAttribute = 'data-test-sidebar-content';
   const handleHeight = 50;
+
+  const store = TestStore<SidebarDragEvent>();
 
   const hook = TinyHooks.bddSetupLight<Editor>({
     base_url: '/project/tinymce/js/tinymce',
     sidebar_type: 'floating',
     toolbar: 'mysidebar',
     setup: (editor: Editor) => {
+      editor.on('SidebarDragStart', () => store.add(dragStartEvent()));
+      editor.on('SidebarDragEnd', () => store.add(dragEndEvent()));
+
       editor.ui.registry.addSidebar('mysidebar', {
         tooltip: 'My sidebar',
         icon: 'comment',
@@ -50,6 +62,10 @@ describe('browser.tinymce.themes.silver.sidebar.FloatingSidebarDraggingTest', ()
       UiFinder.exists(SugarBody.body(), '.tox-silver-sink .tox-floating-sidebar--open')
     );
   };
+
+  beforeEach(() => {
+    store.clear();
+  });
 
   afterEach(() => {
     const editor = hook.editor();
@@ -94,5 +110,36 @@ describe('browser.tinymce.themes.silver.sidebar.FloatingSidebarDraggingTest', ()
     const movedRect = sidebar.dom.getBoundingClientRect();
     expect(movedRect.top, 'top').to.equal(rect.top + 50);
     expect(movedRect.left, 'left').to.equal(rect.left - 50);
+  });
+
+  it('TINYMCE-14842: Should emit SidebarDragStart when the drag begins and SidebarDragEnd when it is dropped', async () => {
+    assertMinViewport(500, 500);
+    await pOpenSidebar(hook.editor());
+
+    const handle = UiFinder.findIn(getSidebar(), `[${handleAttribute}]`).getOrDie();
+
+    await Pointer.pWithMockPointerCapture(handle, {}, () => {
+      Pointer.pointerDown(handle);
+      store.assertEq('SidebarDragStart should be emitted when dragging starts', [ dragStartEvent() ]);
+
+      Pointer.pointerMoveBy(handle, -50, 50);
+      store.assertEq('SidebarDragEnd should not be emitted mid-drag', [ dragStartEvent() ]);
+
+      Pointer.pointerUp(handle);
+      store.assertEq('SidebarDragEnd should be emitted when the sidebar is dropped', [ dragStartEvent(), dragEndEvent() ]);
+    });
+  });
+
+  it('TINYMCE-14842: Should emit both events when the handle is pressed without moving', async () => {
+    await pOpenSidebar(hook.editor());
+
+    const handle = UiFinder.findIn(getSidebar(), `[${handleAttribute}]`).getOrDie();
+
+    await Pointer.pWithMockPointerCapture(handle, {}, () => {
+      Pointer.pointerDown(handle);
+      Pointer.pointerUp(handle);
+    });
+
+    store.assertEq('Both events should be emitted even though the sidebar did not move', [ dragStartEvent(), dragEndEvent() ]);
   });
 });

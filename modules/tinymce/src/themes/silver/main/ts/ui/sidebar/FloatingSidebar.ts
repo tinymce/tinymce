@@ -6,32 +6,18 @@ import { StructureSchema } from '@ephox/boulder';
 import { Sidebar as BridgeSidebar } from '@ephox/bridge';
 import { Arr, Cell, Fun, Obj, Optional, Type } from '@ephox/katamari';
 
+import type { EditorEventMap } from 'tinymce/core/api/EventTypes';
+import type Observable from 'tinymce/core/api/util/Observable';
 import { onControlAttached, onControlDetached } from 'tinymce/themes/silver/ui/controls/Controls';
 
+import * as Events from '../../api/Events';
 import { SimpleBehaviours } from '../alien/SimpleBehaviours';
 
 import { setupSidebarDragging } from './dragging/SidebarDragging';
-import type { SidebarDraggingConfig } from './dragging/Types';
 
 export type FloatingSidebarConfig = Record<string, BridgeSidebar.SidebarSpec>;
 
 const openClass = 'tox-floating-sidebar--open';
-
-const draggingConfig: SidebarDraggingConfig = {
-  // TODO: TINYMCE-15047
-  initialPosition: {
-    x: 'var(--tox-private-pad-lg, 24px)',
-    y: 'var(--tox-private-pad-lg, 24px)'
-  },
-  origin: 'top-right',
-  allowedOverflow: { horizontal: 0.8, vertical: 0 },
-  handleSelector: '[data-mce-floating-sidebar-handle]',
-  // TODO: TINYMCE-15047
-  declaredSize: {
-    width: 'var(--tox-private-floating-sidebar-width)',
-    height: 'var(--tox-private-floating-sidebar-height)'
-  }
-};
 
 const getApi = (comp: AlloyComponent): BridgeSidebar.SidebarInstanceApi => ({
   element: (): HTMLElement => comp.element.dom
@@ -125,7 +111,7 @@ const whichSidebar = (sidebar: AlloyComponent): Optional<string> => {
   );
 };
 
-const renderSidebar = (): AlloySpec => ({
+const renderSidebar = (eventDispatcher: Observable<EditorEventMap>): AlloySpec => ({
   dom: {
     tag: 'div',
     classes: [ 'tox-floating-sidebar' ]
@@ -142,12 +128,28 @@ const renderSidebar = (): AlloySpec => ({
       }
     }),
     Toggling.config({ toggleClass: openClass }),
-    setupSidebarDragging(draggingConfig)
+    setupSidebarDragging({
+      // TODO: TINYMCE-15047
+      initialPosition: {
+        x: 'var(--tox-private-pad-lg, 24px)',
+        y: 'var(--tox-private-pad-lg, 24px)'
+      },
+      origin: 'top-right',
+      allowedOverflow: { horizontal: 0.8, vertical: 0 },
+      handleSelector: '[data-mce-floating-sidebar-handle]',
+      // TODO: TINYMCE-15047
+      declaredSize: {
+        width: 'var(--tox-private-floating-sidebar-width)',
+        height: 'var(--tox-private-floating-sidebar-height)'
+      },
+      onDragStart: () => Events.fireSidebarDragStart(eventDispatcher),
+      onDragEnd: () => Events.fireSidebarDragEnd(eventDispatcher)
+    })
   ])
 });
 
-const setup = (sink: AlloyComponent): AlloyComponent => {
-  const floatingSidebar = GuiFactory.build(renderSidebar());
+const setup = (sink: AlloyComponent, eventDispatcher: Observable<EditorEventMap>): AlloyComponent => {
+  const floatingSidebar = GuiFactory.build(renderSidebar(eventDispatcher));
   Attachment.attach(sink, floatingSidebar);
   return floatingSidebar;
 };

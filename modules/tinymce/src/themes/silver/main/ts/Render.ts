@@ -531,7 +531,7 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
     if (sidebarType === Options.SIDEBAR_TYPE.static) {
       return SidebarStrategy.createStaticSidebarStrategy(uiRefs.mainUi.outerContainer);
     } else if (sidebarType === Options.SIDEBAR_TYPE.floating) {
-      const floatingSidebar = FloatingSidebar.setup(uiRefs.dialogUi.sink);
+      const floatingSidebar = FloatingSidebar.setup(uiRefs.dialogUi.sink, editor);
       return SidebarStrategy.createFloatingSidebarStrategy(floatingSidebar);
     } else {
       return SidebarStrategy.createNoopSidebarStrategy();
