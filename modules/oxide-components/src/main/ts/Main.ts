@@ -10,10 +10,8 @@ import { Confirmation, type ConfirmationProps } from './components/confirmation/
 import { ConfirmationHost, type ConfirmationHostHandle } from './components/confirmation/internals/ConfirmationHost';
 import { type ConfirmationApi, useConfirmationApi } from './components/confirmation/internals/UseConfirmationApi';
 import * as ContextToolbar from './components/contexttoolbar/ContextToolbar';
-import * as Draggable from './components/draggable/Draggable';
 import * as Dropdown from './components/dropdown/Dropdown';
 import { ExpandableBox } from './components/expandablebox/ExpandableBox';
-import * as FloatingSidebar from './components/floatingsidebar/FloatingSidebar';
 import { Icon } from './components/icon/Icon';
 import { IconButton } from './components/iconbutton/IconButton';
 import * as Menu from './components/menu/Menu';
@@ -46,10 +44,8 @@ export {
   ContentUiBem,
   ContextToolbar,
   CustomProperties,
-  Draggable,
   Dropdown,
   ExpandableBox,
-  FloatingSidebar,
   FocusHelpers,
   Icon,
   IconButton,
