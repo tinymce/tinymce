@@ -121,7 +121,7 @@ describe('browser.tinymce.plugins.image.UploadTabTest', () => {
     await pTriggerUpload(editor);
     await TinyUiActions.pWaitForUi(editor, '.tox-tab:contains("General")');
     await pAssertSrcTextValue('uploaded_image.jpg');
-    FocusTools.isOnSelector('Focus should be on Source field', SugarDocument.getDocument(), 'input[type="url"]');
+    FocusTools.isOnSelector('Focus should be on Source field', SugarDocument.getDocument(), 'input[inputmode="url"]');
     closeDialog(editor);
   });
 
