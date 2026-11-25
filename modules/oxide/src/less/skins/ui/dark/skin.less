@@ -37,3 +37,8 @@
 .tox when (@custom-properties-enabled = true) {
   --tox-private-color-scheme: dark;
 }
+
+// The light header has no border, the dark one has a separator. light-dark() can't switch a border width, so this can't live in editor.less.
+.tox .tox-editor-header when (@custom-properties-enabled = true) {
+  --tox-private-editor-header-border: 1px solid var(--tox-private-separator-color);
+}

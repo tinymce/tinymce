@@ -39,8 +39,8 @@
   }
 
   .tox-diff-preview__frame {
-    background-color: @edit-area-iframe-background-color;
-    border: @edit-area-border;
+    background-color: var(--tox-private-content-frame-background-color, @edit-area-iframe-background-color);
+    border: var(--tox-private-content-frame-border, @edit-area-border);
     height: 100%;
     min-height: 0;
     position: relative;
@@ -49,14 +49,14 @@
 
   .tox-diff-preview__footer {
     background-color: var(--tox-private-background-color, @background-color);
-    border-top: 1px solid @border-color-light;
+    border-top: 1px solid var(--tox-private-border-color-light, @border-color-light);
     flex: 0 0 auto;
   }
 
   .tox-diff-preview__toolbar {
     display: flex;
-    gap: @pad-sm;
+    gap: var(--tox-private-pad-sm, @pad-sm);
     justify-content: flex-end;
-    padding: 12px @pad-md;
+    padding: 12px var(--tox-private-pad-md, @pad-md);
   }
 }

@@ -198,6 +198,8 @@ const KNOWN_ANCESTORS: Record<string, string[]> = {
   'tox-image-selector': [ 'tox-image-selector-menu' ],
   'tox-image-selector-image-wrapper': [ 'tox-image-selector' ],
   'tox-image-selector-loading-spinner': [ 'tox-image-selector' ],
+  // tinymceai / suggestededits: the diff preview frame is inside the host (the `tox-diff-preview` block class isn't rendered).
+  'tox-diff-preview__frame': [ 'tox-diff-preview__host' ],
   // a11ychecker: the issue panel's own elements aren't `tox-` prefixed.
   'accessibility-issue__description': [ 'tox-accessibility-issue' ],
   'accessibility-issue__repair': [ 'tox-accessibility-issue' ],

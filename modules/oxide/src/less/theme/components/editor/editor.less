@@ -12,6 +12,20 @@
 // private variables
 @_editor-bottom-header-separator-color: if(alpha(@menubar-separator-color) > 0, @menubar-separator-color, @tinymce-separator-color); // Use @menubar-separator-color if it is set, otherwise use default separator color
 
+.tox .tox-editor-header when (@custom-properties-enabled = true) {
+  // The dark skin has no header shadows (`none`). light-dark() only accepts colors, so the shadow colors turn transparent instead.
+  --tox-private-editor-header-box-shadow:
+    0 2px 2px -2px light-dark(hsl(from var(--tox-private-color-black) h s l / 10%), transparent),
+    0 8px 8px -4px light-dark(hsl(from var(--tox-private-color-black) h s l / 7%), transparent);
+  --tox-private-editor-header-sticky-box-shadow:
+    0 2px 2px -2px light-dark(hsl(from var(--tox-private-color-black) h s l / 20%), transparent),
+    0 8px 8px -4px light-dark(hsl(from var(--tox-private-color-black) h s l / 15%), transparent);
+  --tox-private-editor-bottom-header-box-shadow: none;
+  --tox-private-editor-bottom-header-sticky-box-shadow: var(--tox-private-editor-header-sticky-box-shadow);
+  // The dark skin overrides this with a separator border: light-dark() can't switch a border width, so it can't live here.
+  --tox-private-editor-header-border: none;
+}
+
 .tox {
   // styles for making statusbar appear above toolbars when making the editor height very small
   .tox-editor-container {
@@ -34,10 +48,10 @@
   }
 
   &:not(.tox-tinymce-inline) .tox-editor-header {
-    background-color: @background-color;
-    border-bottom: @editor-header-border;
-    box-shadow: @editor-header-box-shadow;
-    padding: @pad-xs 0;
+    background-color: var(--tox-private-background-color, @background-color);
+    border-bottom: var(--tox-private-editor-header-border, @editor-header-border);
+    box-shadow: var(--tox-private-editor-header-box-shadow, @editor-header-box-shadow);
+    padding: var(--tox-private-pad-xs, @pad-xs) 0;
 
     &:not(.tox-editor-dock-transition) {
       transition: box-shadow .5s;
@@ -45,8 +59,10 @@
   }
 
   &:not(.tox-tinymce-inline).tox-tinymce--toolbar-bottom .tox-editor-header {
-    border-top: 1px solid @_editor-bottom-header-separator-color;
-    box-shadow: @editor-bottom-header-box-shadow;
+    // When a skin gives @menubar-separator-color a visible color (the tinymce-5 based skins do), LESS uses it here instead.
+    // CSS can't choose a value based on whether a color is transparent, so the flag-on build always uses the separator color.
+    border-top: 1px solid var(--tox-private-separator-color, @_editor-bottom-header-separator-color);
+    box-shadow: var(--tox-private-editor-bottom-header-box-shadow, @editor-bottom-header-box-shadow);
   }
 }
 
@@ -56,14 +72,14 @@
 
 .tox:not(.tox-tinymce-inline).tox-tinymce--toolbar-sticky-on {
   .tox-editor-header {
-    background-color: @background-color;
-    box-shadow: @editor-header-sticky-box-shadow;
-    padding: @pad-xs 0;
+    background-color: var(--tox-private-background-color, @background-color);
+    box-shadow: var(--tox-private-editor-header-sticky-box-shadow, @editor-header-sticky-box-shadow);
+    padding: var(--tox-private-pad-xs, @pad-xs) 0;
   }
 
   &.tox-tinymce--toolbar-bottom {
     .tox-editor-header {
-      box-shadow: @editor-bottom-header-sticky-box-shadow;
+      box-shadow: var(--tox-private-editor-bottom-header-sticky-box-shadow, @editor-bottom-header-sticky-box-shadow);
     }
   }
 }

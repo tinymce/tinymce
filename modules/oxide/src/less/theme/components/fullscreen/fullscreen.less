@@ -4,6 +4,14 @@
 
 @fullscreen-container-background-color: transparent;
 
+.tox.tox-tinymce.tox-fullscreen {
+  & when (@custom-properties-enabled = true) {
+    --tox-private-fullscreen-container-background-color: transparent;
+  }
+
+  background-color: var(--tox-private-fullscreen-container-background-color, @fullscreen-container-background-color);
+}
+
 .tox-fullscreen {
   border: 0;
   height: 100%;
@@ -25,15 +33,11 @@
   left: 0;
   position: fixed;
   top: 0;
-  z-index: @z-index-fullscreen;
-}
-
-.tox.tox-tinymce.tox-fullscreen {
-  background-color: @fullscreen-container-background-color;
+  z-index: var(--tox-private-z-index-fullscreen, @z-index-fullscreen);
 }
 
 // Body and ShadowDom support
 .tox-fullscreen .tox.tox-tinymce-aux,
 .tox-fullscreen ~ .tox.tox-tinymce-aux {
-  z-index: @z-index-fullscreen + 1;
+  z-index: calc(var(--tox-private-z-index-fullscreen, @z-index-fullscreen) + 1);
 }
