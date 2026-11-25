@@ -1,4 +1,4 @@
-import { Assertions, Mouse, UiFinder } from '@ephox/agar';
+import { ApproxStructure, Assertions, Mouse, UiFinder } from '@ephox/agar';
 import { context, describe, it } from '@ephox/bedrock-client';
 import { Obj } from '@ephox/katamari';
 import { Hierarchy } from '@ephox/sugar';
@@ -2634,6 +2634,76 @@ describe('browser.tinymce.core.FormatterApplyTest', () => {
       editor.formatter.apply('underline');
 
       TinyAssertions.assertContent(editor, '<p><span style="text-decoration: underline;">a<span style="font-size: 36pt;">b</span>c</span></p>');
+    });
+
+    it('TINYMCE-15190: Do not leave empty code elements when toggling underline on superscript inside code', () => {
+      const editor = hook.editor();
+
+      editor.setContent('<p><code>Lorem ipsum <sup>dolor</sup> sit amet</code></p>');
+      editor.execCommand('SelectAll');
+      editor.formatter.apply('underline');
+      TinySelections.setSelection(editor, [ 0, 1, 0, 0, 0 ], 0, [ 0, 1, 0, 0, 0 ], 'dolor'.length);
+      editor.formatter.toggle('underline');
+      editor.formatter.toggle('underline');
+      editor.formatter.toggle('underline');
+      editor.formatter.toggle('underline');
+
+      TinyAssertions.assertContent(editor,
+        '<p><span style="text-decoration: underline;"><code>Lorem ipsum </code></span><code><sup><span style="text-decoration: underline;">dolor</span></sup></code>' +
+        '<span style="text-decoration: underline;"><code> sit amet</code></span></p>'
+      );
+
+      TinyAssertions.assertContentStructure(editor, ApproxStructure.build((s, str) => s.element('body', {
+        children: [
+          s.element('p', {
+            children: [
+              s.element('span', {
+                styles: { 'text-decoration': str.is('underline') },
+                children: [ s.element('code', { children: [ s.text(str.is('Lorem ipsum ')) ] }) ]
+              }),
+              s.element('code', {
+                children: [
+                  s.element('sup', {
+                    children: [
+                      s.element('span', { styles: { 'text-decoration': str.is('underline') }, children: [ s.text(str.is('dolor')) ] })
+                    ]
+                  })
+                ]
+              }),
+              s.element('span', {
+                styles: { 'text-decoration': str.is('underline') },
+                children: [ s.element('code', { children: [ s.text(str.is(' sit amet')) ] }) ]
+              })
+            ]
+          })
+        ]
+      })));
+    });
+
+    it('TINYMCE-15190: Do not leave empty code elements when toggling strikethrough on superscript inside code', () => {
+      const editor = hook.editor();
+
+      editor.setContent('<p><code>Lorem ipsum <sup>dolor</sup> sit amet</code></p>');
+      editor.execCommand('SelectAll');
+      editor.formatter.apply('strikethrough');
+      TinySelections.setSelection(editor, [ 0, 1, 0, 0, 0 ], 0, [ 0, 1, 0, 0, 0 ], 'dolor'.length);
+      editor.formatter.toggle('strikethrough');
+      editor.formatter.toggle('strikethrough');
+      editor.formatter.toggle('strikethrough');
+      editor.formatter.toggle('strikethrough');
+
+      TinyAssertions.assertContent(editor, '<p><s><code>Lorem ipsum </code></s><code><sup><s>dolor</s></sup></code><s><code> sit amet</code></s></p>');
+      TinyAssertions.assertContentStructure(editor, ApproxStructure.build((s, str) => s.element('body', {
+        children: [
+          s.element('p', {
+            children: [
+              s.element('s', { children: [ s.element('code', { children: [ s.text(str.is('Lorem ipsum ')) ] }) ] }),
+              s.element('code', { children: [ s.element('sup', { children: [ s.element('s', { children: [ s.text(str.is('dolor')) ] }) ] }) ] }),
+              s.element('s', { children: [ s.element('code', { children: [ s.text(str.is(' sit amet')) ] }) ] })
+            ]
+          })
+        ]
+      })));
     });
   });
 

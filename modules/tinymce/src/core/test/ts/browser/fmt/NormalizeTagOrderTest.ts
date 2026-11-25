@@ -1,4 +1,4 @@
-import type { Cursors } from '@ephox/agar';
+import { ApproxStructure, type Cursors, type StructAssert } from '@ephox/agar';
 import { context, describe, it } from '@ephox/bedrock-client';
 import { Css, PredicateFilter, type SugarElement, SugarNode } from '@ephox/sugar';
 import { TinyAssertions, TinyDom, TinyHooks, TinySelections } from '@ephox/wrap-mcagar';
@@ -12,6 +12,7 @@ interface TestCase {
   readonly selection: Cursors.CursorPath;
   readonly expectedHtml: string;
   readonly expectedSelection: Cursors.CursorPath;
+  readonly expectedStructure?: StructAssert;
 }
 
 describe('browser.tinymce.core.fmt.NormalizeTagOrderTest', () => {
@@ -32,7 +33,7 @@ describe('browser.tinymce.core.fmt.NormalizeTagOrderTest', () => {
   const isSup = SugarNode.isTag('sup');
 
   context('normalizeFontSizeElementsAfterApply', () => {
-    const testNormalizeFontSizeElementsAfterApply = ({ format, html, selection, expectedHtml, expectedSelection }: TestCase) => {
+    const testNormalizeFontSizeElementsAfterApply = ({ format, html, selection, expectedHtml, expectedSelection, expectedStructure }: TestCase) => {
       const editor = hook.editor();
       editor.setContent(html);
 
@@ -61,6 +62,11 @@ describe('browser.tinymce.core.fmt.NormalizeTagOrderTest', () => {
       NormalizeTagOrder.normalizeFontSizeElementsAfterApply(editor, format, wrappers);
 
       TinyAssertions.assertContent(editor, expectedHtml);
+
+      if (expectedStructure) {
+        TinyAssertions.assertContentStructure(editor, expectedStructure);
+      }
+
       TinyAssertions.assertSelection(editor, expectedSelection.startPath, expectedSelection.soffset, expectedSelection.finishPath, expectedSelection.foffset);
     };
 
@@ -270,6 +276,120 @@ describe('browser.tinymce.core.fmt.NormalizeTagOrderTest', () => {
         selection: { startPath: [ 0, 0, 0, 1, 0 ], soffset: 0, finishPath: [ 0, 0, 0, 1, 0 ], foffset: 'two'.length },
         expectedHtml: '<p><s><span style="text-decoration: underline;">one </span></s><sub><span style="text-decoration: underline;"><s>two</s></span></sub></p>',
         expectedSelection: { startPath: [ 0, 1, 0, 0, 0 ], soffset: 0, finishPath: [ 0, 1, 0, 0, 0 ], foffset: 'two'.length }
+      }));
+
+      it('TINYMCE-15190: Keep the selection when it is inside other formatting but outside the superscript', () => testNormalizeFontSizeElementsAfterApply({
+        format: 'underline',
+        html: '<p><span style="text-decoration: underline;"><strong><sup>dolor</sup></strong></span></p>',
+        selection: { startPath: [ 0, 0, 0 ], soffset: 0, finishPath: [ 0, 0, 0 ], foffset: 1 },
+        expectedHtml: '<p><strong><sup><span style="text-decoration: underline;">dolor</span></sup></strong></p>',
+        expectedStructure: ApproxStructure.build((s, str) => s.element('body', {
+          children: [
+            s.element('p', {
+              children: [
+                s.element('strong', {
+                  children: [
+                    s.element('sup', {
+                      children: [
+                        s.element('span', { styles: { 'text-decoration': str.is('underline') }, children: [ s.text(str.is('dolor')) ] })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            })
+          ]
+        })),
+        expectedSelection: { startPath: [ 0 ], soffset: 0, finishPath: [ 0 ], foffset: 1 }
+      }));
+    });
+
+    context('Code elements', () => {
+      it('TINYMCE-15190: Only keep the part of the code element with content when other formatting is between the code element and superscript', () => testNormalizeFontSizeElementsAfterApply({
+        format: 'underline',
+        html: '<p><span style="text-decoration: underline;"><code>Lorem <strong><sup>dolor</sup></strong></code></span></p>',
+        selection: { startPath: [ 0, 0, 0, 1, 0, 0 ], soffset: 0, finishPath: [ 0, 0, 0, 1, 0, 0 ], foffset: 'dolor'.length },
+        expectedHtml: '<p><span style="text-decoration: underline;"><code>Lorem </code></span><code><strong><sup><span style="text-decoration: underline;">dolor</span></sup></strong></code></p>',
+        expectedStructure: ApproxStructure.build((s, str) => s.element('body', {
+          children: [
+            s.element('p', {
+              children: [
+                s.element('span', {
+                  styles: { 'text-decoration': str.is('underline') },
+                  children: [ s.element('code', { children: [ s.text(str.is('Lorem ')) ] }) ]
+                }),
+                s.element('code', {
+                  children: [
+                    s.element('strong', {
+                      children: [
+                        s.element('sup', {
+                          children: [
+                            s.element('span', { styles: { 'text-decoration': str.is('underline') }, children: [ s.text(str.is('dolor')) ] })
+                          ]
+                        })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            })
+          ]
+        })),
+        expectedSelection: { startPath: [ 0, 1, 0, 0, 0, 0 ], soffset: 0, finishPath: [ 0, 1, 0, 0, 0, 0 ], foffset: 'dolor'.length }
+      }));
+
+      it('TINYMCE-15190: Keep whitespace of the code element when moving underline inside superscript', () => testNormalizeFontSizeElementsAfterApply({
+        format: 'underline',
+        html: '<p><span style="text-decoration: underline;"><code> <sup>dolor</sup></code></span></p>',
+        selection: { startPath: [ 0, 0, 0, 1, 0 ], soffset: 0, finishPath: [ 0, 0, 0, 1, 0 ], foffset: 'dolor'.length },
+        expectedHtml: '<p><span style="text-decoration: underline;"><code> </code></span><code><sup><span style="text-decoration: underline;">dolor</span></sup></code></p>',
+        expectedStructure: ApproxStructure.build((s, str) => s.element('body', {
+          children: [
+            s.element('p', {
+              children: [
+                s.element('span', {
+                  styles: { 'text-decoration': str.is('underline') },
+                  children: [ s.element('code', { children: [ s.text(str.is(' ')) ] }) ]
+                }),
+                s.element('code', {
+                  children: [
+                    s.element('sup', {
+                      children: [
+                        s.element('span', { styles: { 'text-decoration': str.is('underline') }, children: [ s.text(str.is('dolor')) ] })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            })
+          ]
+        })),
+        expectedSelection: { startPath: [ 0, 1, 0, 0, 0 ], soffset: 0, finishPath: [ 0, 1, 0, 0, 0 ], foffset: 'dolor'.length }
+      }));
+
+      it('TINYMCE-15190: Keep the selection when it is inside the code element but outside the superscript', () => testNormalizeFontSizeElementsAfterApply({
+        format: 'underline',
+        html: '<p><span style="text-decoration: underline;"><code><sup>dolor</sup></code></span></p>',
+        selection: { startPath: [ 0, 0, 0 ], soffset: 0, finishPath: [ 0, 0, 0 ], foffset: 1 },
+        expectedHtml: '<p><code><sup><span style="text-decoration: underline;">dolor</span></sup></code></p>',
+        expectedStructure: ApproxStructure.build((s, str) => s.element('body', {
+          children: [
+            s.element('p', {
+              children: [
+                s.element('code', {
+                  children: [
+                    s.element('sup', {
+                      children: [
+                        s.element('span', { styles: { 'text-decoration': str.is('underline') }, children: [ s.text(str.is('dolor')) ] })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            })
+          ]
+        })),
+        expectedSelection: { startPath: [ 0 ], soffset: 0, finishPath: [ 0 ], foffset: 1 }
       }));
     });
   });
