@@ -418,7 +418,8 @@ const partViewWrapper = Composite.partType.optional({
   factory: ViewWrapper,
   name: 'viewWrapper',
   schema: [
-    FieldSchema.required('backstage')
+    FieldSchema.required('backstage'),
+    FieldSchema.required('editor')
   ]
 });
 

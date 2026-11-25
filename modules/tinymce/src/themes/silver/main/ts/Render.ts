@@ -393,7 +393,8 @@ const setup = (editor: Editor, setupForTheme: ThemeRenderSetup): RenderInfo => {
     });
 
     const partViewWrapper: AlloySpec = OuterContainer.parts.viewWrapper({
-      backstage: backstages.popup
+      backstage: backstages.popup,
+      editor
     });
 
     const statusbar: Optional<AlloySpec> =

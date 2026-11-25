@@ -4,22 +4,27 @@ import {
 } from '@ephox/alloy';
 import { FieldSchema, StructureSchema } from '@ephox/boulder';
 import { View as BridgeView } from '@ephox/bridge';
-import { Arr, Fun, Obj, type Optional } from '@ephox/katamari';
+import { Arr, Fun, Obj, type Optional, Singleton } from '@ephox/katamari';
 import { Attribute, Css } from '@ephox/sugar';
+
+import type Editor from 'tinymce/core/api/Editor';
 
 import type { UiFactoryBackstage, UiFactoryBackstageProviders } from '../../backstage/Backstage';
 import { SimpleBehaviours } from '../alien/SimpleBehaviours';
 
 import View from './View';
+import * as ViewKeyboard from './ViewKeyboard';
 import type { ViewConfig } from './ViewTypes';
 
 interface SilverViewWrapperSpec extends Sketcher.SingleSketchSpec {
   readonly backstage: UiFactoryBackstage;
+  readonly editor: Editor;
 }
 
 interface SilverViewWrapperDetail extends Sketcher.SingleSketchDetail {
   readonly uid: string;
   readonly backstage: UiFactoryBackstage;
+  readonly editor: Editor;
 }
 
 interface SilverViewWrapperApis {
@@ -98,6 +103,9 @@ const runOnHide = (slotContainer: AlloyComponent, name: string) => runOnPaneWith
 
 const factory: UiSketcher.SingleSketchFactory<SilverViewWrapperDetail, SilverViewWrapperSpec> = (detail, spec) => {
   let viewConfigs: ViewConfig = {};
+  // Only a view that keeps the toolbar needs the toolbar shortcuts and focus handling
+  const viewKeyboard = Singleton.destroyable<ViewKeyboard.ViewKeyboard>();
+  detail.editor.on('remove', viewKeyboard.clear);
 
   const setViews = (comp: AlloyComponent, configs: ViewConfig) => {
     viewConfigs = configs;
@@ -115,12 +123,18 @@ const factory: UiSketcher.SingleSketchFactory<SilverViewWrapperDetail, SilverVie
       const exists = SlotContainer.getSlot(slotContainer, name).isSome();
 
       if (exists) {
+        viewKeyboard.clear();
         SlotContainer.hideAllSlots(slotContainer);
 
         if (!isTogglingCurrentView) {
-          hideMainView(viewConfigs[name]?.keepToolbar === true);
+          const keepToolbar = viewConfigs[name]?.keepToolbar === true;
+          hideMainView(keepToolbar);
           showContainer(comp);
           SlotContainer.showSlot(slotContainer, name);
+          // Set up before the view shows its content, so its first focus is recorded
+          if (keepToolbar) {
+            SlotContainer.getSlot(slotContainer, name).each((view) => viewKeyboard.set(ViewKeyboard.setup(detail.editor, view.element)));
+          }
           runOnShow(slotContainer, name);
         } else {
           hideContainer(comp);
@@ -168,7 +182,8 @@ export default Sketcher.single<SilverViewWrapperSpec, SilverViewWrapperDetail, S
   factory,
   name: 'silver.ViewWrapper',
   configFields: [
-    FieldSchema.required('backstage')
+    FieldSchema.required('backstage'),
+    FieldSchema.required('editor')
   ],
   apis: {
     setViews: (apis, comp, views) => apis.setViews(comp, views),

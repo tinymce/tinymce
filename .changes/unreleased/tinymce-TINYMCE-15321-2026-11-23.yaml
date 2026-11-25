@@ -1,0 +1,6 @@
+project: tinymce
+kind: Improved
+body: Views that keep the toolbar visible now pass Alt+F10 and Alt+0 to the editor, and return focus to the view after Escape from the toolbar or closing a dialog.
+time: 2026-11-23T15:30:00.000000+10:00
+custom:
+    Issue: TINYMCE-15321
