@@ -244,10 +244,10 @@ describe('webdriver.tinymce.core.keyboard.DetailsArrowNavigationTest', () => {
 
   context('Plain arrow over a ranged selection', () => {
     before(function () {
-      // TINYMCE-15129: Safari follows the macOS convention and moves from the range start on ArrowUp and from the range end
-      // on ArrowDown, whatever the selection direction, while Chrome and Firefox move from the focus. The Firefox-only
-      // details navigation these cases cover does not run on Safari, so they would only assert WebKit's native behaviour.
-      if (PlatformDetection.detect().browser.isSafari()) {
+      // Chrome and Safari on macOS move from the range start on ArrowUp and the range end on ArrowDown, whatever the
+      // selection direction, while Firefox and Windows browsers move from the focus
+      const platform = PlatformDetection.detect();
+      if (platform.os.isMacOS() && !platform.browser.isFirefox()) {
         this.skip();
       }
     });
