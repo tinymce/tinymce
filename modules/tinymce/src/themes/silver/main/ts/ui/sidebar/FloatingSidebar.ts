@@ -129,7 +129,7 @@ const renderSidebar = (eventDispatcher: Observable<EditorEventMap>): AlloySpec =
     }),
     Toggling.config({ toggleClass: openClass }),
     setupSidebarDragging({
-      // TODO: TINYMCE-15047
+      // TODO: TINYMCE-15379
       initialPosition: {
         x: 'var(--tox-private-pad-lg, 24px)',
         y: 'var(--tox-private-pad-lg, 24px)'
@@ -137,7 +137,7 @@ const renderSidebar = (eventDispatcher: Observable<EditorEventMap>): AlloySpec =
       origin: 'top-right',
       allowedOverflow: { horizontal: 0.8, vertical: 0 },
       handleSelector: '[data-mce-floating-sidebar-handle]',
-      // TODO: TINYMCE-15047
+      // TODO: TINYMCE-15379
       declaredSize: {
         width: 'var(--tox-private-floating-sidebar-width)',
         height: 'var(--tox-private-floating-sidebar-height)'
