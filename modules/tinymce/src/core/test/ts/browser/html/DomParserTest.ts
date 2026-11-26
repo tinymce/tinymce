@@ -1006,6 +1006,24 @@ describe('browser.tinymce.core.html.DomParserTest', () => {
         blobCache.destroy();
       });
 
+      it('does not extract base64 uris from non-image elements or from urls that only contain data: in their path', () => {
+        const blobCache = BlobCache();
+        const parser = DomParser({ blob_cache: blobCache, allow_svg_data_urls: true, ...scenario.settings });
+        const payload = btoa('<script>alert(1)</script>');
+        const pathUri = `https://www.youtube.com/data:text/html;base64,${payload}`;
+        const svgUri = `data:image/svg+xml;base64,${payload}`;
+        const serializedHtml = serializer.serialize(parser.parse(
+          `<iframe src="${pathUri}"></iframe>` +
+          `<iframe src="${svgUri}"></iframe>` +
+          `<p><img src="${pathUri}"></p>`
+        ));
+
+        assert.isUndefined(blobCache.findFirst((bi) => bi.base64() === payload), 'Nothing should be added to the blob cache');
+        assert.notInclude(serializedHtml, 'blob:', 'No src should be rewritten to a blob uri');
+        assert.include(serializedHtml, `src="${pathUri}"`, 'URL with data: in its path should be left as is');
+        blobCache.destroy();
+      });
+
       it('duplicate base64 uris added only once to blobcache if blob cache is provided', () => {
         const blobCache = BlobCache();
         const parser = DomParser({ blob_cache: blobCache, ...scenario.settings });

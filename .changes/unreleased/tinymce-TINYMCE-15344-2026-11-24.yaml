@@ -1,0 +1,6 @@
+project: tinymce
+kind: Security
+body: Fixed stored XSS vulnerability through `iframe` URLs containing an embedded `data:` URI.
+time: 2026-11-24T11:19:35.43938+11:00
+custom:
+    Issue: TINYMCE-15344
