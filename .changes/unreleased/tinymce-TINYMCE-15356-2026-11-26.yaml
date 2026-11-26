@@ -1,0 +1,6 @@
+project: tinymce
+kind: Improved
+body: The `writer` content skin now has 2rem of padding on each side, so text no longer touches the edges of the editing area.
+time: 2026-11-26T07:22:07.286728+01:00
+custom:
+    Issue: TINYMCE-15356
