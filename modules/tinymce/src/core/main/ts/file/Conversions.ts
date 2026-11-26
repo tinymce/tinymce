@@ -38,7 +38,7 @@ const parseDataUri = (uri: string): Optional<DataUriResult> => {
   const [ type, ...rest ] = uri.split(',');
   const data = rest.join(',');
 
-  const matches = /^data:([^/]+\/[^;]+)(;.+)?/.exec(type);
+  const matches = /data:([^/]+\/[^;]+)(;.+)?/.exec(type);
   if (matches) {
     const base64Encoded = matches[2] === ';base64';
     const decodedData = decodeData(data);

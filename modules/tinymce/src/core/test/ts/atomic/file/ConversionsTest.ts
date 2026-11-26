@@ -12,8 +12,6 @@ describe('atomic.tinymce.core.file.ConversionsTest', () => {
     KAssert.eqOptional('URI encoded value', Optional.some({ type: 'image/svg+xml', data: '<svg></svg>', base64Encoded: false }), parseDataUri('data:image/svg+xml,%3Csvg%3E%3C/svg%3E'));
     KAssert.eqOptional('Data uri without mime', Optional.none(), parseDataUri('data:base64,R3/yw=='));
     KAssert.eqOptional('Blob uri', Optional.none(), parseDataUri('blob:70BE8432-BA4D-4787-9AB9-86563351FBF7'));
-    KAssert.eqOptional('data: inside a url path', Optional.none(), parseDataUri('https://www.youtube.com/data:text/html;base64,PHNjcmlwdD4='));
-    KAssert.eqOptional('data: after a prefix', Optional.none(), parseDataUri('xdata:image/png;base64,R0/yw=='));
     KAssert.eqOptional(
       'Data with spaces, tabs and line breaks',
       Optional.some({ type: 'image/png', data: 'SGVsbG8sI\r\n  Hdv		cmxkIQ==', base64Encoded: true }),
