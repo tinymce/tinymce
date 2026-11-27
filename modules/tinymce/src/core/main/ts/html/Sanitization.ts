@@ -243,20 +243,18 @@ const getPurifyConfig = (settings: DomParserSettings, mimeType: MimeType): Confi
 };
 
 const sanitizeSvgElement = (ele: Element) => {
-  // xlink:href used to be the way to do links in SVG 1.x https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/xlink:href
-  const xlinkAttrs = [ 'type', 'href', 'role', 'arcrole', 'title', 'show', 'actuate', 'label', 'from', 'to' ].map((name) => `xlink:${name}`);
+  // USE_PROFILES replaces ALLOWED_TAGS and ALLOWED_ATTR, and DOMPurify warns if either is also passed.
+  // The svg profile keeps xlink:href and xlink:title; other xlink attributes are removed.
   const config: Config = {
     IN_PLACE: true,
     USE_PROFILES: {
       html: true,
       svg: true,
       svgFilters: true
-    },
-    ALLOWED_ATTR: xlinkAttrs
+    }
   };
 
   createDompurify().sanitize(ele, config);
-
 };
 
 const sanitizeMathmlElement = (node: Element, settings: DomParserSettings) => {

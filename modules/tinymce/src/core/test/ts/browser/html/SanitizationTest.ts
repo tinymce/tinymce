@@ -1,4 +1,5 @@
-import { context, describe, it } from '@ephox/bedrock-client';
+import { ConsoleReader } from '@ephox/agar';
+import { afterEach, beforeEach, context, describe, it } from '@ephox/bedrock-client';
 import { assert } from 'chai';
 
 import Schema from 'tinymce/core/api/html/Schema';
@@ -152,6 +153,34 @@ describe('browser.tinymce.core.html.SanitizationTest', () => {
       input: '<svg><script>alert(1)</script><a xlink:href="javascript:alert(1)"><circle cx="50" cy="50" r="40" stroke="black" stroke-width="3" fill="red"></a></svg>',
       expected: '<svg><a><circle cx="50" cy="50" r="40" stroke="black" stroke-width="3" fill="red"></circle></a></svg>'
     }));
+
+    it('TINYMCE-15273: Sanitize SVG keeps xlink:href and xlink:title and removes other xlink attributes', () => testNamespaceSanitizer({
+      input: '<svg><a xlink:href="url" xlink:title="title" xlink:show="new" xlink:actuate="onRequest" xlink:role="role" xlink:type="simple"><circle r="40"></circle></a></svg>',
+      expected: '<svg><a xlink:href="url" xlink:title="title"><circle r="40"></circle></a></svg>'
+    }));
+
+    context('TINYMCE-15273: DOMPurify configuration warnings', () => {
+      const consoleReader = ConsoleReader.setup();
+
+      beforeEach(() => consoleReader.before());
+      afterEach(() => consoleReader.after());
+
+      it('TINYMCE-15273: Sanitizing SVG does not log a warning', () => {
+        testNamespaceSanitizer({
+          input: '<svg><circle r="40"></circle></svg>',
+          expected: '<svg><circle r="40"></circle></svg>'
+        });
+        assert.deepEqual(consoleReader.warnMessages, []);
+      });
+
+      it('TINYMCE-15273: Sanitizing MathML does not log a warning', () => {
+        testNamespaceSanitizer({
+          input: '<math><mi>a</mi></math>',
+          expected: '<math><mi>a</mi></math>'
+        });
+        assert.deepEqual(consoleReader.warnMessages, []);
+      });
+    });
 
     it('Disabled sanitization of SVG', () => testNamespaceSanitizer({
       input: '<svg><script>alert(1)</script><a xlink:href="javascript:alert(1)"><circle cx="50" cy="50" r="40" stroke="black" stroke-width="3" fill="red"></a></svg>',
