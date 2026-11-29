@@ -66,6 +66,7 @@ export interface NormalItemSpec {
   domModification?: DomModificationSpec;
   eventOrder?: Record<string, string[]>;
   hasSubmenu?: boolean;
+  role?: string;
 }
 
 export interface NormalItemDetail extends ItemDetail {

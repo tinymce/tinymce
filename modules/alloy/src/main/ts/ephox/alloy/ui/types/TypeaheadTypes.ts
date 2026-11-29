@@ -89,6 +89,7 @@ export interface TypeaheadSpec extends CompositeSketchSpec, InputSpec {
   };
   matchWidth?: boolean;
   useMinWidth?: boolean;
+  listRole?: string;
 
   model?: {
     getDisplayText?: (itemData: TypeaheadData) => string;

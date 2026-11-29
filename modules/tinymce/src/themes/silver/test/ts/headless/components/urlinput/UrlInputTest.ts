@@ -1,8 +1,8 @@
 import { ApproxStructure, Assertions, Keyboard, Keys, Mouse, type TestStore, UiControls, UiFinder, Waiter } from '@ephox/agar';
-import { Container, Disabling, Focusing, GuiFactory, Representing } from '@ephox/alloy';
+import { type AlloyComponent, Container, Disabling, Focusing, GuiFactory, Representing } from '@ephox/alloy';
 import { beforeEach, describe, it } from '@ephox/bedrock-client';
-import { Future, Optional } from '@ephox/katamari';
-import { Attribute, SelectorFind, SugarDocument, Value } from '@ephox/sugar';
+import { Arr, Future, Optional } from '@ephox/katamari';
+import { Attribute, type SugarElement, SelectorFind, SugarDocument, Value } from '@ephox/sugar';
 import { assert } from 'chai';
 
 import type { ApiUrlData } from 'tinymce/themes/silver/backstage/UrlInputBackstage';
@@ -12,13 +12,21 @@ import { renderUrlInput } from 'tinymce/themes/silver/ui/dialog/UrlInput';
 import * as GuiSetup from '../../../module/GuiSetup';
 import * as TestExtras from '../../../module/TestExtras';
 
+const listboxSelector = '[role="listbox"]';
+const menuSelector = '[role="menu"]';
+const menuItemSelector = '[role="menuitem"]';
+const suggestionItemSelector = '.tox-menu .tox-collection__item';
+const selectedSecondItemSelector = '.tox-collection__item:nth-child(2)[aria-selected="true"]';
+const inputLabel = 'UrlInput label';
+const pickerText = 'UrlInput picker text';
+
 describe('headless.tinymce.themes.silver.components.urlinput.UrlInputTest', () => {
   const extrasHook = TestExtras.bddSetup();
 
-  const renderUrlInputWithPickerText = (store: TestStore<string>, pickerText?: string) =>
+  const renderUrlInputWithPickerText = (store: TestStore<string>, pickerText?: string, label: Optional<string> = Optional.some(inputLabel)) =>
     renderUrlInput({
       context: 'any',
-      label: Optional.some('UrlInput label'),
+      label,
       picker_text: Optional.from(pickerText),
       name: 'col1',
       filetype: 'file',
@@ -59,8 +67,9 @@ describe('headless.tinymce.themes.silver.components.urlinput.UrlInputTest', () =
         tag: 'div'
       },
       components: [
-        renderUrlInputWithPickerText(store, 'UrlInput picker text'),
-        renderUrlInputWithPickerText(store)
+        renderUrlInputWithPickerText(store, pickerText),
+        renderUrlInputWithPickerText(store),
+        renderUrlInputWithPickerText(store, undefined, Optional.none())
       ]
     })
   ), () => extrasHook.access().getPopupMothership());
@@ -73,12 +82,14 @@ describe('headless.tinymce.themes.silver.components.urlinput.UrlInputTest', () =
   const getFirstComponent = () =>
     hook.component().components()[0];
 
-  const getInput = () => {
-    const component = getFirstComponent();
-    return component.getSystem().getByDom(
+  const getInputIn = (component: AlloyComponent) =>
+    component.getSystem().getByDom(
       SelectorFind.descendant(component.element, 'input').getOrDie('Could not find input')
     ).getOrDie();
-  };
+
+  const getInput = () => getInputIn(getFirstComponent());
+
+  const getUnlabelledInput = () => getInputIn(hook.component().components()[2]);
 
   const getPicker = (specificText: boolean) => {
     const component = hook.component().components()[specificText ? 0 : 1];
@@ -87,14 +98,29 @@ describe('headless.tinymce.themes.silver.components.urlinput.UrlInputTest', () =
     ).getOrDie();
   };
 
-  const pOpenMenu = async () => {
+  const pOpenSuggestions = async (input: AlloyComponent = getInput()) => {
     const sink = extrasHook.access().getPopupSink();
-    const doc = hook.root();
-    Focusing.focus(getInput());
-    Keyboard.activeKeydown(doc, Keys.down());
-    await UiFinder.pWaitFor('Waiting for menu to appear', sink, '.tox-menu .tox-collection__item');
-    return UiFinder.findIn(sink, '[role="menu"]').getOrDie();
+    Focusing.focus(input);
+    Keyboard.activeKeydown(hook.root(), Keys.down());
+    await UiFinder.pWaitFor('Waiting for suggestions to appear', sink, suggestionItemSelector);
+    return sink;
   };
+
+  const pOpenMenu = async () => {
+    const sink = await pOpenSuggestions();
+    return UiFinder.findIn(sink, listboxSelector).getOrDie();
+  };
+
+  const pOpenSuggestionsForEmptyInput = (input: AlloyComponent = getInput()) => {
+    Representing.setValue(input, { value: '' });
+    return pOpenSuggestions(input);
+  };
+
+  const getSuggestionAriaSelected = (sink: SugarElement<Element>) =>
+    Arr.map(UiFinder.findAllIn(sink, suggestionItemSelector), (item) => Attribute.get(item, 'aria-selected'));
+
+  const getListboxAriaLabel = (sink: SugarElement<Element>) =>
+    Attribute.get(UiFinder.findIn(sink, listboxSelector).getOrDie(), 'aria-label');
 
   const assertMenuIsClosed = () =>
     UiFinder.notExists(hook.body(), '.tox-menu');
@@ -177,7 +203,7 @@ describe('headless.tinymce.themes.silver.components.urlinput.UrlInputTest', () =
       }
     );
 
-    const menu = UiFinder.findIn(sink, '[role="menu"]').getOrDie();
+    const menu = UiFinder.findIn(sink, listboxSelector).getOrDie();
     Assertions.assertStructure(
       'Checking the menu shows items that match the input string',
       ApproxStructure.build((s, str, arr) => s.element('div', {
@@ -294,10 +320,55 @@ describe('headless.tinymce.themes.silver.components.urlinput.UrlInputTest', () =
     closeMenu();
   });
 
+  it('TINYMCE-15100: suggestions are a listbox with no menu or menuitem', async () => {
+    const sink = await pOpenSuggestionsForEmptyInput();
+    UiFinder.findIn(sink, listboxSelector).getOrDie();
+    UiFinder.notExists(sink, menuSelector);
+    UiFinder.notExists(sink, menuItemSelector);
+    closeMenu();
+  });
+
+  it('TINYMCE-15100: input aria-haspopup is listbox', () => {
+    assert.equal(Attribute.get(getInput().element, 'aria-haspopup'), 'listbox');
+  });
+
+  it('TINYMCE-15100: suggestion role is option', async () => {
+    const sink = await pOpenSuggestionsForEmptyInput();
+    const roles = Arr.map(UiFinder.findAllIn(sink, suggestionItemSelector), (item) => Attribute.get(item, 'role'));
+    assert.deepEqual(roles, [ 'option', 'option', 'option' ]);
+    closeMenu();
+  });
+
+  it('TINYMCE-15100: aria-selected is true only on the first suggestion when the suggestions open', async () => {
+    const sink = await pOpenSuggestionsForEmptyInput();
+    assert.deepEqual(getSuggestionAriaSelected(sink), [ 'true', 'false', 'false' ], 'Only the first suggestion should be aria-selected');
+    closeMenu();
+  });
+
+  it('TINYMCE-15100: aria-selected moves to the second suggestion after Down', async () => {
+    const sink = await pOpenSuggestionsForEmptyInput();
+    Keyboard.activeKeydown(hook.root(), Keys.down());
+    await UiFinder.pWaitFor('Waiting for the second suggestion to be aria-selected', sink, selectedSecondItemSelector);
+    assert.deepEqual(getSuggestionAriaSelected(sink), [ 'false', 'true', 'false' ], 'Only the second suggestion should be aria-selected');
+    closeMenu();
+  });
+
+  it('TINYMCE-15100: listbox aria-label is the input label', async () => {
+    const sink = await pOpenSuggestionsForEmptyInput(getInput());
+    assert.equal(getListboxAriaLabel(sink), inputLabel);
+    closeMenu();
+  });
+
+  it('TINYMCE-15100: listbox has no aria-label when the input has no label', async () => {
+    const sink = await pOpenSuggestionsForEmptyInput(getUnlabelledInput());
+    assert.isUndefined(getListboxAriaLabel(sink));
+    closeMenu();
+  });
+
   // TINY-10465 - Address tests below, these are using custom tooltips so querying for title attributes are no longer relevant
   it.skip('TINY-10155: Title attribute of picker button should be specified by picker_text property', () =>
-    assert.equal(Attribute.get(getPicker(true).element, 'title'), 'UrlInput picker text'));
+    assert.equal(Attribute.get(getPicker(true).element, 'title'), pickerText));
 
   it.skip('TINY-10155: Title attribute of picker button should fall back to label when picker_text property is not specified', () =>
-    assert.equal(Attribute.get(getPicker(false).element, 'title'), 'UrlInput label'));
+    assert.equal(Attribute.get(getPicker(false).element, 'title'), inputLabel));
 });

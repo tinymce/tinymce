@@ -1,9 +1,9 @@
 import {
   AddEventsBehaviour, type AlloyComponent, AlloyEvents, type AlloySpec, AlloyTriggers, Behaviour, Composing, type CustomEvent, Disabling, FormField as AlloyFormField,
-  Invalidating, Memento, NativeEvents, Representing, type SketchSpec, type SimpleSpec, SystemEvents, Tabstopping, Typeahead as AlloyTypeahead
+  Invalidating, Memento, NativeEvents, Representing, type SketchSpec, type SimpleSpec, SystemEvents, Tabstopping, type TieredData, Typeahead as AlloyTypeahead
 } from '@ephox/alloy';
 import type { Dialog } from '@ephox/bridge';
-import { Arr, Fun, Future, FutureResult, Id, Optional, Result } from '@ephox/katamari';
+import { Arr, Fun, Future, FutureResult, Id, Merger, Optional, Result } from '@ephox/katamari';
 import { Attribute, Traverse, Value } from '@ephox/sugar';
 
 import type { UiFactoryBackstage } from '../../backstage/Backstage';
@@ -44,6 +44,17 @@ const getItems = (fileType: 'image' | 'media' | 'file', input: AlloyComponent, u
   );
 };
 
+const withListLabel = (data: TieredData, label: string): TieredData =>
+  Merger.deepMerge(data, {
+    menus: {
+      [data.primary]: {
+        dom: {
+          attributes: { 'aria-label': label }
+        }
+      }
+    }
+  });
+
 const errorId = Id.generate('aria-invalid');
 
 export const renderUrlInput = (
@@ -53,6 +64,7 @@ export const renderUrlInput = (
   initialData: Optional<Dialog.UrlInputData>
 ): SketchSpec => {
   const providersBackstage = backstage.shared.providers;
+  const listLabel = spec.label.map((label) => providersBackstage.translate(label));
 
   const updateHistory = (component: AlloyComponent): void => {
     const urlEntry = Representing.getValue(component);
@@ -68,6 +80,7 @@ export const renderUrlInput = (
     inputAttributes: {
       type: 'url'
     },
+    listRole: 'listbox',
     minChars: 0,
     responseTime: 0,
     fetch: (input) => {
@@ -80,7 +93,7 @@ export const renderUrlInput = (
           isHorizontalMenu: false,
           search: Optional.none()
         }
-      );
+      ).map((data) => listLabel.fold(() => data, (label) => withListLabel(data, label)));
       return Future.pure(tdata);
     },
 

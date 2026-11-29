@@ -1,5 +1,5 @@
 import { Objects } from '@ephox/boulder';
-import { Arr, Fun, Merger, Obj, Optional } from '@ephox/katamari';
+import { Arr, Fun, Merger, Obj, Optional, Type } from '@ephox/katamari';
 import { Attribute, type EventArgs, Focus, Value } from '@ephox/sugar';
 
 import * as AddEventsBehaviour from '../../api/behaviour/AddEventsBehaviour';
@@ -21,8 +21,9 @@ import type { CompositeSketchFactory } from '../../api/ui/UiSketcher';
 import type { DatasetRepresentingState } from '../../behaviour/representing/RepresentingTypes';
 import * as DropdownUtils from '../../dropdown/DropdownUtils';
 import type { CustomEvent, SimulatedEvent } from '../../events/SimulatedEvent';
+import { isListbox } from '../../ui/typeahead/TypeaheadListRole';
 import { setCursorAtEnd, setValueFromItem } from '../../ui/typeahead/TypeaheadModel';
-import type { NormalItemSpec } from '../../ui/types/ItemTypes';
+import type { ItemSpec, NormalItemSpec } from '../../ui/types/ItemTypes';
 import { HighlightOnOpen, type TieredData } from '../../ui/types/TieredMenuTypes';
 import type { TypeaheadData, TypeaheadDetail, TypeaheadSpec } from '../../ui/types/TypeaheadTypes';
 import * as InputBase from '../common/InputBase';
@@ -32,6 +33,29 @@ import * as TypeaheadEvents from './TypeaheadEvents';
 interface ItemExecuteEvent extends CustomEvent {
   readonly item: AlloyComponent;
 }
+
+const isItemWithoutRole = (item: ItemSpec): item is NormalItemSpec =>
+  item.type === 'item' && Type.isUndefined(item.role);
+
+const toOption = (item: ItemSpec): ItemSpec => isItemWithoutRole(item) ? {
+  ...item,
+  role: 'option',
+  domModification: {
+    ...item.domModification,
+    attributes: {
+      ...item.domModification?.attributes,
+      'aria-selected': false
+    }
+  }
+} : item;
+
+const withOptionItems = (data: TieredData): TieredData => ({
+  ...data,
+  menus: Obj.map(data.menus, (menu) => ({
+    ...menu,
+    items: Arr.map(menu.items, toOption)
+  }))
+});
 
 // TODO: Fix this.
 const make: CompositeSketchFactory<TypeaheadDetail, TypeaheadSpec> = (detail, components, spec, externals) => {
@@ -74,7 +98,8 @@ const make: CompositeSketchFactory<TypeaheadDetail, TypeaheadSpec> = (detail, co
   // (easily) the same representing logic as input fields.
   const focusBehaviours = InputBase.focusBehaviours(detail);
 
-  const mapFetch = (comp: AlloyComponent) => (tdata: Optional<TieredData>): Optional<TieredData> => tdata.map((data) => {
+  const mapFetch = (comp: AlloyComponent) => (tdata: Optional<TieredData>): Optional<TieredData> => tdata.map((rawData) => {
+    const data = isListbox(detail) ? withOptionItems(rawData) : rawData;
     const menus = Obj.values(data.menus);
     const items = Arr.bind(menus, (menu) => Arr.filter(menu.items, (item): item is NormalItemSpec => item.type === 'item'));
 
@@ -341,7 +366,7 @@ const make: CompositeSketchFactory<TypeaheadDetail, TypeaheadSpec> = (detail, co
       inputAttributes: {
         'role': 'combobox',
         'aria-autocomplete': 'list',
-        'aria-haspopup': 'true'
+        'aria-haspopup': detail.listRole.getOr('true')
       }
     })),
     behaviours: {

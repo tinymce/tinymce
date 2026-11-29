@@ -17,6 +17,7 @@ import * as SketcherFields from '../../data/SketcherFields';
 import * as PartType from '../../parts/PartType';
 import * as InputBase from '../common/InputBase';
 import * as TypeaheadEvents from '../composite/TypeaheadEvents';
+import { isListbox } from '../typeahead/TypeaheadListRole';
 import { attemptSelectOver, setValueFromItem } from '../typeahead/TypeaheadModel';
 import type { TieredMenuSpec } from '../types/TieredMenuTypes';
 import type { TypeaheadData, TypeaheadDetail } from '../types/TypeaheadTypes';
@@ -76,6 +77,9 @@ const parts: () => PartType.PartTypeAdt[] = Fun.constant([
       return {
         fakeFocus: true,
         onHighlightItem: (_tmenu: AlloyComponent, menu: AlloyComponent, item: AlloyComponent): void => {
+          if (isListbox(detail)) {
+            Attribute.set(item.element, 'aria-selected', true);
+          }
           if (!detail.previewing.get()) {
             // We need to use this type of reference, rather than just looking
             // it up from the system by uid, because the input and the tieredmenu
@@ -151,6 +155,13 @@ const parts: () => PartType.PartTypeAdt[] = Fun.constant([
             });
           }
         },
+
+        // Only overridden for a listbox, so that other callers keep their own handler
+        ...isListbox(detail) ? {
+          onDehighlightItem: (_tmenu: AlloyComponent, _menu: AlloyComponent, item: AlloyComponent): void => {
+            Attribute.set(item.element, 'aria-selected', false);
+          }
+        } : {},
 
         // Because the focus stays inside the input, this onExecute is fired when the
         // user "clicks" on an item. The focusing behaviour should be configured

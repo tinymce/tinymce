@@ -1,13 +1,15 @@
-import { FocusTools } from '@ephox/agar';
+import { FocusTools, Keys, UiFinder } from '@ephox/agar';
 import { describe, it } from '@ephox/bedrock-client';
 import { PlatformDetection } from '@ephox/sand';
-import { SugarDocument } from '@ephox/sugar';
+import { SugarBody, SugarDocument } from '@ephox/sugar';
 import { TinyHooks, TinyUiActions, TinyContentActions } from '@ephox/wrap-mcagar';
 
 import type Editor from 'tinymce/core/api/Editor';
 import Plugin from 'tinymce/plugins/link/Plugin';
 
 import { TestLinkUi } from '../module/TestLinkUi';
+
+const popupListboxSelector = '.tox-dialog__popups [role="listbox"]';
 
 describe('browser.tinymce.plugins.link.UrlInputTest', () => {
 
@@ -43,6 +45,16 @@ describe('browser.tinymce.plugins.link.UrlInputTest', () => {
       href: 'http://www.test.com/',
       text: 'http://www.test.com/'
     });
+    TinyUiActions.closeDialog(editor);
+  });
+
+  it('TINYMCE-15100: Down opens the listbox in the dialog popups', async () => {
+    const editor = hook.editor();
+    editor.setContent('<h1>Header One</h1>');
+    await TestLinkUi.pOpenLinkDialog(editor);
+    TinyUiActions.keydown(editor, Keys.down());
+    await UiFinder.pWaitForVisible('Waiting for the listbox', SugarBody.body(), popupListboxSelector);
+    TinyUiActions.keystroke(editor, Keys.escape());
     TinyUiActions.closeDialog(editor);
   });
 });

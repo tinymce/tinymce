@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: Screen readers now announce dialog URL field suggestions as a list box of options, with the highlighted option selected.
+time: 2026-11-11T18:16:01.767976+10:00
+custom:
+    Issue: TINYMCE-15100

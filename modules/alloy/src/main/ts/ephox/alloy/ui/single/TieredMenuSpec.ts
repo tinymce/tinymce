@@ -38,6 +38,11 @@ export interface MenuNotBuilt {
   nbMenu: () => AlloySpec;
 }
 
+const primaryMenuRoles = [ 'menu', 'listbox' ];
+
+const hasPrimaryMenuRole = (comp: AlloyComponent): boolean =>
+  Attribute.getOpt(comp.element, 'role').exists((role) => Arr.contains(primaryMenuRoles, role));
+
 const make: SingleSketchFactory<TieredMenuDetail, TieredMenuSpec> = (detail, _rawUiSpec) => {
   const submenuParentItems = Singleton.value<Record<string, AlloyComponent>>();
 
@@ -410,7 +415,7 @@ const make: SingleSketchFactory<TieredMenuDetail, TieredMenuSpec> = (detail, _ra
   };
 
   const extractMenuFromContainer = (container: AlloyComponent) =>
-    Optional.from(container.components()[0]).filter((comp) => Attribute.get(comp.element, 'role') === 'menu');
+    Optional.from(container.components()[0]).filter(hasPrimaryMenuRole);
 
   const repositionMenus = (container: AlloyComponent): void => {
     // Get the primary menu

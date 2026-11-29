@@ -1,0 +1,6 @@
+project: alloy
+kind: Fixed
+body: The `Typeahead` `listRole` option now sets `aria-haspopup`, `option` item roles, and `aria-selected` on the highlighted item.
+time: 2026-11-11T18:16:01.778642+10:00
+custom:
+    Issue: TINYMCE-15100
