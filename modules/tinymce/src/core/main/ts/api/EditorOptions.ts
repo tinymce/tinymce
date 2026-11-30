@@ -1,4 +1,4 @@
-import { Fun, Obj, Strings, Type } from '@ephox/katamari';
+import { Arr, Fun, Obj, Strings, Type } from '@ephox/katamari';
 
 import type Editor from './Editor';
 import type { EditorOptions, NormalizedEditorOptions } from './OptionTypes';
@@ -34,6 +34,7 @@ interface BaseOptionSpec {
   immutable?: boolean;
   deprecated?: boolean;
   docsUrl?: string;
+  tags?: string[];
 }
 
 export interface BuiltInOptionSpec<K extends BuiltInOptionType> extends BaseOptionSpec {
@@ -51,12 +52,25 @@ export interface OptionSpec<T, U> extends BaseOptionSpec {
   default?: T;
 }
 
+export interface TaggedOption {
+  readonly name: string;
+  readonly value: unknown;
+  readonly tags: string[];
+}
+
+export interface TaggedOptionsFilter {
+  readonly tags?: string[];
+}
+
 /**
  * TinyMCE Editor Options API. The options API provides the ability to register, lookup and set editor options.
  *
  * @summary All options need to be registered before they can be used in the editor. This is done by using the `register()` API which requires a name
  * and an option specification. The specification should contain a `processor` and an optional `default` value. The processor is used to parse
  * and validate the option value either passed in the initial configuration or via the `set()` API.
+ * <br><br>
+ * The specification can also contain `tags`, an array of strings used to group options. Only tagged options can be retrieved
+ * with the `getTaggedOptions()` API.
  * <br><br>
  * The processor can either be a custom function that returns if the option value is valid, or one of the following built-in processors:
  * <br><br>
@@ -83,6 +97,15 @@ export interface OptionSpec<T, U> extends BaseOptionSpec {
  *
  * // Set an option
  * editor.options.set('custom_option', 'value');
+ *
+ * // Register a tagged option
+ * editor.options.register('custom_tagged_option', {
+ *   processor: 'string',
+ *   tags: [ 'custom_feature', 'content' ]
+ * });
+ *
+ * // Lookup the options with the content tag
+ * editor.options.getTaggedOptions({ tags: [ 'content' ] });
  */
 
 export interface Options {
@@ -147,6 +170,18 @@ export interface Options {
    * @return {Boolean} True if the option has a value set, otherwise false.
    */
   isSet: (name: string) => boolean;
+
+  /**
+   * Gets the registered options that have at least one tag, along with their current values.
+   * <br><br>
+   * Without a filter, all tagged options are returned. With the `tags` property of the filter set, only the options
+   * that have at least one of the listed tags are returned.
+   *
+   * @method getTaggedOptions
+   * @param {Object} filter Optional filter specifying which options should be returned.
+   * @return {Array} An array of objects containing the option `name`, its current `value` and its `tags`.
+   */
+  getTaggedOptions: (filter?: TaggedOptionsFilter) => TaggedOption[];
 
   /**
    * Logs the initial raw editor options to the console.
@@ -231,6 +266,21 @@ const processDefaultValue = <T, U>(name: string, defaultValue: T, processor: Pro
   return undefined;
 };
 
+const processTags = (name: string, tags: unknown): string[] => {
+  if (Type.isUndefined(tags)) {
+    return [];
+  } else if (Type.isArrayOf(tags, Type.isString)) {
+    return Arr.unique(tags);
+  } else {
+    // eslint-disable-next-line no-console
+    console.error(`Invalid tags passed for the "${name}" option. The tags must be a string[].`);
+    return [];
+  }
+};
+
+const hasMatchingTag = (tags: string[], filterTags: string[] | undefined): boolean =>
+  Arr.exists(tags, (tag) => Type.isUndefined(filterTags) || Arr.contains(filterTags, tag));
+
 const create = (editor: Editor, initialOptions: Record<string, unknown>, rawInitialOptions: Record<string, unknown> = initialOptions): Options => {
   const registry: Record<string, OptionSpec<any, any>> = {};
   const values: Record<string, any> = {};
@@ -257,7 +307,8 @@ const create = (editor: Editor, initialOptions: Record<string, unknown>, rawInit
     registry[name] = {
       ...spec,
       default: defaultValue,
-      processor
+      processor,
+      tags: processTags(name, spec.tags)
     };
 
     // Setup the initial values
@@ -301,6 +352,11 @@ const create = (editor: Editor, initialOptions: Record<string, unknown>, rawInit
   const isSet = (name: string) =>
     Obj.has(values, name);
 
+  const getTaggedOptions = (filter: TaggedOptionsFilter = {}): TaggedOption[] => {
+    const taggedSpecs = Obj.filter(registry, (spec) => hasMatchingTag(spec.tags ?? [], filter.tags));
+    return Obj.mapToArray(taggedSpecs, (spec, name) => ({ name, value: get(name), tags: [ ...spec.tags ?? [] ] }));
+  };
+
   const debug = () => {
     try {
       // eslint-disable-next-line no-console
@@ -332,6 +388,7 @@ const create = (editor: Editor, initialOptions: Record<string, unknown>, rawInit
     set,
     unset,
     isSet,
+    getTaggedOptions,
     debug,
   };
 };

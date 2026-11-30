@@ -19,6 +19,7 @@ import Editor from './Editor';
 import EditorCommands from './EditorCommands';
 import EditorManager from './EditorManager';
 import EditorObservable from './EditorObservable';
+import type { TaggedOption, TaggedOptionsFilter } from './EditorOptions';
 import Env from './Env';
 import * as Events from './EventTypes';
 import FakeClipboard from './FakeClipboard';
@@ -62,6 +63,8 @@ export type {
   UndoManager,
   RawEditorOptions,
   EditorOptions,
+  TaggedOption,
+  TaggedOptionsFilter,
   EditorEvent,
   EditorModeApi,
   Bookmark,

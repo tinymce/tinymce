@@ -1,0 +1,6 @@
+project: tinymce
+kind: Added
+body: New `tags` property for registered options and new `editor.options.getTaggedOptions()` API that returns the tagged options with their current values, optionally filtered by their tags.
+time: 2026-11-23T12:00:00.000000+01:00
+custom:
+  Issue: TINYMCE-14989
