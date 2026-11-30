@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: The `help` toolbar button was shown even when the `help` plugin was not loaded.
+time: 2026-11-27T12:00:00.000000+10:00
+custom:
+    Issue: TINYMCE-15285

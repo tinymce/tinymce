@@ -4,6 +4,7 @@ const register = (editor: Editor, dialogOpener: () => void): void => {
   editor.ui.registry.addButton('help', {
     icon: 'help',
     tooltip: 'Help',
+    shortcut: 'Alt+0',
     onAction: dialogOpener,
     context: 'any'
   });

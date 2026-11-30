@@ -41,7 +41,6 @@ const registerFormatButtons = (editor: Editor): void => {
 const registerCommandButtons = (editor: Editor): void => {
   Tools.each([
     { name: 'copy', text: 'Copy', action: 'Copy', icon: 'copy', context: 'any' },
-    { name: 'help', text: 'Help', action: 'mceHelp', icon: 'help', shortcut: 'Alt+0', context: 'any' },
     { name: 'selectall', text: 'Select all', action: 'SelectAll', icon: 'select-all', shortcut: 'Meta+A', context: 'any' },
     { name: 'newdocument', text: 'New document', action: 'mceNewDocument', icon: 'new-document' },
     { name: 'print', text: 'Print', action: 'mcePrint', icon: 'print', shortcut: 'Meta+P', context: 'any' },
