@@ -37,7 +37,8 @@ const register = (editor: Editor): void => {
   });
 
   registerOption('image_class_list', {
-    processor: 'object[]'
+    processor: 'object[]',
+    tags: [ 'image', 'content' ]
   });
 
   registerOption('image_description', {
@@ -52,7 +53,8 @@ const register = (editor: Editor): void => {
 
   registerOption('image_caption', {
     processor: 'boolean',
-    default: false
+    default: false,
+    tags: [ 'image', 'content' ]
   });
 
   registerOption('image_list', {

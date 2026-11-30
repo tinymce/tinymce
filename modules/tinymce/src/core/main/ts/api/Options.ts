@@ -1001,6 +1001,7 @@ const register = (editor: Editor): void => {
         return { valid: false, message: 'Must be a number' };
       }
     },
+    tags: [ 'lists', 'content' ]
   });
 };
 

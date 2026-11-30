@@ -12,12 +12,14 @@ const register = (editor: Editor): void => {
 
   registerOption('advlist_number_styles', {
     processor: 'string[]',
-    default: 'default,lower-alpha,lower-greek,lower-roman,upper-alpha,upper-roman'.split(',')
+    default: 'default,lower-alpha,lower-greek,lower-roman,upper-alpha,upper-roman'.split(','),
+    tags: [ 'lists', 'content' ]
   });
 
   registerOption('advlist_bullet_styles', {
     processor: 'string[]',
-    default: 'default,disc,circle,square'.split(',')
+    default: 'default,disc,circle,square'.split(','),
+    tags: [ 'lists', 'content' ]
   });
 };
 
