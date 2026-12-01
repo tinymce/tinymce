@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: The `storeDraft` API threw an error when the draft could not be written, such as when browser storage was full, and could leave a partly written draft behind.
+time: 2026-11-17T12:00:00.000000+10:30
+custom:
+  Issue: TINYMCE-15158

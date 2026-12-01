@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: The `autosave_interval` and `autosave_retention` options misread unsupported values, such as reading `1h` as 1 millisecond.
+time: 2026-11-17T12:00:00.000000+10:30
+custom:
+  Issue: TINYMCE-15158

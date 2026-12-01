@@ -11,16 +11,20 @@ const option: {
 } = (name: string) => (editor: Editor) =>
   editor.options.get(name);
 
+type TimeProcessorResult = { valid: false; message: string } | { valid: true; value: number };
+
 const register = (editor: Editor): void => {
   const registerOption = editor.options.register;
 
-  const timeProcessor = (value: unknown) => {
-    const valid = Type.isString(value);
-    if (valid) {
-      return { value: Time.parse(value), valid };
-    } else {
-      return { valid: false as const, message: 'Must be a string.' };
+  const timeProcessor = (value: unknown): TimeProcessorResult => {
+    if (!Type.isString(value)) {
+      return { valid: false, message: 'Must be a string.' };
     }
+
+    return Time.parse(value).fold<TimeProcessorResult>(
+      () => ({ valid: false, message: 'Must be a number of milliseconds, optionally suffixed with "s" for seconds or "m" for minutes. For example: "30s".' }),
+      (time) => ({ valid: true, value: time })
+    );
   };
 
   registerOption('autosave_ask_before_unload', {

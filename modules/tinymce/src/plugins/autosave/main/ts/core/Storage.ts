@@ -1,4 +1,4 @@
-import { Type } from '@ephox/katamari';
+import { Optional, Type } from '@ephox/katamari';
 
 import type Editor from 'tinymce/core/api/Editor';
 import Delay from 'tinymce/core/api/util/Delay';
@@ -24,9 +24,16 @@ const isEmpty = (editor: Editor, html?: string): boolean => {
 };
 
 const hasDraft = (editor: Editor): boolean => {
-  const time = parseInt(LocalStorage.getItem(Options.getAutoSavePrefix(editor) + 'time') ?? '0', 10) || 0;
+  const prefix = Options.getAutoSavePrefix(editor);
+  const draft = LocalStorage.getItem(prefix + 'draft');
+  const time = parseInt(LocalStorage.getItem(prefix + 'time') ?? '0', 10) || 0;
+  const expired = new Date().getTime() - time > Options.getAutoSaveRetention(editor);
 
-  if (new Date().getTime() - time > Options.getAutoSaveRetention(editor)) {
+  if (Type.isNullable(draft)) {
+    return false;
+  }
+
+  if (expired) {
     removeDraft(editor, false);
     return false;
   }
@@ -36,31 +43,52 @@ const hasDraft = (editor: Editor): boolean => {
 
 const removeDraft = (editor: Editor, fire?: boolean): void => {
   const prefix = Options.getAutoSavePrefix(editor);
+  const hadDraft = Type.isNonNullable(LocalStorage.getItem(prefix + 'draft'));
 
   LocalStorage.removeItem(prefix + 'draft');
   LocalStorage.removeItem(prefix + 'time');
 
-  if (fire !== false) {
+  if (fire !== false && hadDraft) {
     Events.fireRemoveDraft(editor);
   }
 };
 
-const storeDraft = (editor: Editor): void => {
-  const prefix = Options.getAutoSavePrefix(editor);
+const isContentAvailable = (editor: Editor): boolean =>
+  editor.initialized && !editor.removed;
 
-  if (!isEmpty(editor) && editor.isDirty()) {
-    LocalStorage.setItem(prefix + 'draft', editor.getContent({ format: 'raw', no_events: true }));
-    LocalStorage.setItem(prefix + 'time', new Date().getTime().toString());
-    Events.fireStoreDraft(editor);
+const storeDraft = (editor: Editor): void => {
+  // Only store a draft if the editor is available, not empty, and has unsaved changes.
+  if (isContentAvailable(editor) && !isEmpty(editor) && editor.isDirty()) {
+    const prefix = Options.getAutoSavePrefix(editor);
+    let draftWritten = false;
+
+    try {
+      LocalStorage.setItem(prefix + 'draft', editor.getContent({ format: 'raw', no_events: true }));
+      draftWritten = true; // Mark draft for cleanup if the timestamp write fails
+      LocalStorage.setItem(prefix + 'time', new Date().getTime().toString());
+      Events.fireStoreDraft(editor);
+    } catch (e: unknown) {
+      if (draftWritten) {
+        removeDraft(editor, false);
+      }
+      // eslint-disable-next-line no-console
+      console.warn('Failed to store an autosave draft.', e);
+    }
   }
 };
 
 const restoreDraft = (editor: Editor): void => {
+  if (!isContentAvailable(editor)) {
+    return;
+  }
+
   const prefix = Options.getAutoSavePrefix(editor);
 
   if (hasDraft(editor)) {
-    editor.setContent(LocalStorage.getItem(prefix + 'draft') ?? '', { format: 'raw' });
-    Events.fireRestoreDraft(editor);
+    Optional.from(LocalStorage.getItem(prefix + 'draft')).each((draft) => {
+      editor.setContent(draft, { format: 'raw' });
+      Events.fireRestoreDraft(editor);
+    });
   }
 };
 

@@ -1,29 +1,29 @@
 import type Editor from 'tinymce/core/api/Editor';
-import EditorManager from 'tinymce/core/api/EditorManager';
-import Tools from 'tinymce/core/api/util/Tools';
+import type { EditorManagerEventMap } from 'tinymce/core/api/EventTypes';
+import type { EditorEvent } from 'tinymce/core/api/util/EventDispatcher';
 
 import * as Options from '../api/Options';
+import * as Storage from '../core/Storage';
 
 const setup = (editor: Editor): void => {
-  editor.editorManager.on('BeforeUnload', (e) => {
-    let msg: string | undefined;
-
-    Tools.each(EditorManager.get(), (editor) => {
-      // Store a draft for each editor instance
-      if (editor.plugins.autosave) {
-        editor.plugins.autosave.storeDraft();
-      }
-
-      // Setup a return message if the editor is dirty
-      if (!msg && editor.isDirty() && Options.shouldAskBeforeUnload(editor)) {
-        msg = editor.translate('You have unsaved changes are you sure you want to navigate away?');
-      }
-    });
-
-    if (msg) {
-      e.preventDefault();
-      e.returnValue = msg;
+  const onBeforeUnload = (e: EditorEvent<EditorManagerEventMap['BeforeUnload']>) => {
+    if (editor.removed) { // Fallback for editors removed without firing the 'remove' event
+      editor.editorManager.off('BeforeUnload', onBeforeUnload);
+      return;
     }
+
+    Storage.storeDraft(editor);
+
+    if (!e.returnValue && editor.isDirty() && Options.shouldAskBeforeUnload(editor)) {
+      e.preventDefault();
+      e.returnValue = editor.translate('You have unsaved changes are you sure you want to navigate away?');
+    }
+  };
+
+  editor.editorManager.on('BeforeUnload', onBeforeUnload);
+
+  editor.on('remove', () => {
+    editor.editorManager.off('BeforeUnload', onBeforeUnload);
   });
 };
 

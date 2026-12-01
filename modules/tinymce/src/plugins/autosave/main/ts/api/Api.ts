@@ -7,7 +7,7 @@ export interface Api {
   readonly storeDraft: () => void;
   readonly restoreDraft: () => void;
   readonly removeDraft: (fire?: boolean) => void;
-  readonly isEmpty: () => boolean;
+  readonly isEmpty: (html?: string) => boolean;
 }
 
 const get = (editor: Editor): Api => ({

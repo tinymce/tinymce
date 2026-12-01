@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: The `RemoveDraft` event fired even when there was no draft to remove, and the `StoreDraft`, `RestoreDraft`, and `RemoveDraft` events were missing from the editor event types.
+time: 2026-11-17T12:00:00.000000+10:30
+custom:
+  Issue: TINYMCE-15158

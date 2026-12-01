@@ -255,6 +255,9 @@ export interface EditorEventMap extends Omit<NativeEventMap, 'blur' | 'focus'> {
   AutocompleterStart: AutocompleterEventArgs;
   AutocompleterUpdate: AutocompleterEventArgs;
   AutocompleterEnd: { };
+  StoreDraft: { };
+  RestoreDraft: { };
+  RemoveDraft: { };
   PastePlainTextToggle: PastePlainTextToggleEvent;
   PastePreProcess: PastePreProcessEvent;
   PastePostProcess: PastePostProcessEvent;
