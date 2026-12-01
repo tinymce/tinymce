@@ -22,11 +22,11 @@ const create = (source: SugarElement<HTMLElement>, config: EscapingConfig): Keyi
 
   const doEscape: KeyRuleHandler<EscapingConfig> = (component: SugarElement<HTMLElement>, event: Event, config: EscapingConfig) => config.onEscape(component, event);
 
-  const getKeydownRules: () => Array<KeyRules.KeyRule<EscapingConfig>> = Fun.constant([]);
-
-  const getKeyupRules = Fun.constant([
+  const getKeydownRules = Fun.constant([
     KeyRules.rule(KeyMatch.inSet(Keys.ESCAPE), doEscape)
   ]);
+
+  const getKeyupRules: () => Array<KeyRules.KeyRule<EscapingConfig>> = Fun.constant([]);
 
   const keyingHandlers = KeyingType.typical<FullSpecialConfig>(partialConfig, getKeydownRules, getKeyupRules, () => Optional.none());
 

@@ -61,12 +61,12 @@ export const create = (source: SugarElement<HTMLElement>, props: SpecialConfig):
     KeyRules.rule(KeyMatch.inSet(Keys.DOWN), config.onDown),
     KeyRules.rule(KeyMatch.inSet(Keys.LEFT), config.onLeft),
     KeyRules.rule(KeyMatch.inSet(Keys.RIGHT), config.onRight),
-    KeyRules.rule(KeyMatch.inSet(Keys.SPACE), config.onSpace)
+    KeyRules.rule(KeyMatch.inSet(Keys.SPACE), config.onSpace),
+    KeyRules.rule(KeyMatch.inSet(Keys.ESCAPE), config.onEscape)
   ];
 
-  const getKeyupRules = (_component: SugarElement<HTMLElement>, _event: Event, config: FullSpecialConfig): Array<KeyRules.KeyRule<FullSpecialConfig>> => [
+  const getKeyupRules = (_component: SugarElement<HTMLElement>, _event: Event, _config: FullSpecialConfig): Array<KeyRules.KeyRule<FullSpecialConfig>> => [
     // ...( [ KeyRules.rule(KeyMatch.inSet(Keys.SPACE), stopEventForFirefox) ] : [ ]),
-    KeyRules.rule(KeyMatch.inSet(Keys.ESCAPE), config.onEscape)
   ];
 
   const toKeyHandler = (fn?: () => any): () => Optional<boolean> => () => {
