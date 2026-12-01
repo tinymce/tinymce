@@ -1,5 +1,5 @@
 import { Assert, UnitTest } from '@ephox/bedrock-client';
-import { Arr, Optional } from '@ephox/katamari';
+import { Arr, Obj, Optional } from '@ephox/katamari';
 import { KAssert } from '@ephox/katamari-assertions';
 import { PlatformDetection } from '@ephox/sand';
 
@@ -82,6 +82,20 @@ UnitTest.test('CssTest', () => {
 
     Css.setAll(d, bulkStyles);
     Assert.eq('getAllRaw', bulkStyles, Css.getAllRaw(d));
+    Attribute.remove(d, 'style');
+
+    Css.setAll(d, { 'color': 'red', '--custom-color': 'blue' });
+    Assert.eq('getAllRaw custom property', { 'color': 'red', '--custom-color': 'blue' }, Css.getAllRaw(d));
+    Attribute.remove(d, 'style');
+
+    // Safari has listed non-standard longhands such as background-repeat-x, so check every value is a string
+    // and that the result can be set on another element to reproduce the same style
+    Css.set(d, 'background-repeat', 'round space');
+    const allRaw = Css.getAllRaw(d);
+    Obj.each(allRaw, (value, name) => Assert.eq(`getAllRaw ${name} is a string`, 'string', typeof value));
+    const d2 = Div();
+    Css.setAll(d2, allRaw);
+    Assert.eq('getAllRaw round trip', 'round space', Css.getRaw(d2, 'background-repeat').getOrDie('Optional expecting: round space'));
     Attribute.remove(d, 'style');
 
     // validate

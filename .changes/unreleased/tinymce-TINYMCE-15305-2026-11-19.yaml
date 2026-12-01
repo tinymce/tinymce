@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: Pressing Enter could set a CSS custom property in the new block's `style` attribute to `undefined`, or remove it when `forced_root_block_attrs` included a style.
+time: 2026-11-19T18:09:02.168017522+11:00
+custom:
+    Issue: TINYMCE-15305

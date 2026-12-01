@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: '`DOMUtils.getStyle` could not read CSS custom properties, and `DOMUtils.setStyle` and `DOMUtils.setStyles` changed custom property names that contain capital letters to lowercase.'
+time: 2026-11-19T18:08:56.299927189+11:00
+custom:
+    Issue: TINYMCE-15305

@@ -1,0 +1,6 @@
+project: sugar
+kind: Fixed
+body: '`Css.getAllRaw` returned `undefined` for CSS custom properties.'
+time: 2026-11-19T14:16:59.002863199+11:00
+custom:
+    Issue: TINYMCE-15305

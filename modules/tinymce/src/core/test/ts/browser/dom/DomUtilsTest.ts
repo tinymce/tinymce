@@ -350,6 +350,23 @@ describe('browser.tinymce.core.dom.DOMUtilsTest', () => {
     DOM.remove('test');
   });
 
+  it('TINYMCE-15305: setGetStyles with mixed case custom properties', () => {
+    const div = DOM.create('div');
+
+    DOM.setStyle(div, '--myColor', 'red');
+    DOM.setStyles(div, { '--myBackground': 'blue' });
+    assert.equal(div.getAttribute('style'), '--myColor: red; --myBackground: blue;');
+    assert.equal(DOM.getStyle(div, '--myColor'), 'red');
+    assert.equal(DOM.getStyle(div, '--myBackground'), 'blue');
+
+    DOM.add(document.body, div);
+    assert.equal(DOM.getStyle(div, '--myColor', true), 'red');
+    DOM.remove(div);
+
+    DOM.setStyle(div, '--myColor', null);
+    assert.equal(div.getAttribute('style'), '--myBackground: blue;');
+  });
+
   it('setStyle/getStyle on a SVG element', () => {
     const svg = createSvgElement('svg');
     DOM.setStyle(svg, 'color', 'red');

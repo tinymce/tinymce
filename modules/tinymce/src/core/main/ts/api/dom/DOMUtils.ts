@@ -215,9 +215,12 @@ const legacySetAttribute = (elm: SugarElement<Element>, name: string, value: str
   }
 };
 
+// Custom property names are case sensitive, so they are never camel cased
+const isCustomProperty = (name: string): boolean => Strings.startsWith(name, '--');
+
 // Convert camel cased names back to hyphenated names
 const camelCaseToHyphens = (name: string): string =>
-  name.replace(/[A-Z]/g, (v) => '-' + v.toLowerCase());
+  isCustomProperty(name) ? name : name.replace(/[A-Z]/g, (v) => '-' + v.toLowerCase());
 
 const findNodeIndex = (node: Node | null, normalized?: boolean) => {
   let idx = 0;
@@ -480,6 +483,8 @@ const DOMUtils = (doc: Document, settings: Partial<DOMUtilsSettings> = {}): DOMU
 
     if (computed) {
       return Css.get(SugarElement.fromDom($elm), camelCaseToHyphens(name));
+    } else if (isCustomProperty(name)) {
+      return $elm.style.getPropertyValue(name);
     } else {
       // Camelcase it, if needed
       name = name.replace(/-(\D)/g, (a, b) => b.toUpperCase());
