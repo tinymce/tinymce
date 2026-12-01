@@ -299,7 +299,7 @@ const insert = (editor: Editor, evt?: EditorEvent<KeyboardEvent>): void => {
   const trimEmptySpacesInLeftLeaf = (newBlock: Element) => {
     const leaf = DomDescent.toLeaf(SugarElement.fromDom(newBlock), 0).element;
 
-    if (SugarNode.isText(leaf) && dom.isEmpty(leaf.dom)) {
+    if (SugarNode.isText(leaf) && isWhitespaceText(leaf.dom.data)) {
       leaf.dom.remove();
     }
   };
