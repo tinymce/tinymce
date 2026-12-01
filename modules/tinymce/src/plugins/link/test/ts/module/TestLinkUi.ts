@@ -1,7 +1,7 @@
 import { FocusTools, Mouse, UiControls, UiFinder, Waiter } from '@ephox/agar';
 import { Obj } from '@ephox/katamari';
 import { Attribute, Class, SugarBody, SugarDocument, type SugarElement, Traverse, Value } from '@ephox/sugar';
-import { TinyAssertions, TinyUiActions } from '@ephox/wrap-mcagar';
+import { TinyAssertions, TinyDom, TinyUiActions } from '@ephox/wrap-mcagar';
 import { assert } from 'chai';
 
 import type Editor from 'tinymce/core/api/Editor';
@@ -16,8 +16,17 @@ const labels = {
   linklist: 'Link list'
 };
 
+// The button is disabled until a NodeChange sees an editable selection; on Safari the caret that setContent leaves in an
+// empty anchor at the start of the content is not editable (the content CSS makes it -webkit-user-modify: read-only)
 const pOpenLinkDialog = async (editor: Editor): Promise<void> => {
-  TinyUiActions.clickOnToolbar(editor, '[aria-label="Insert/edit link"]');
+  const buttonSelector = '[aria-label="Insert/edit link"]';
+  await Waiter.pTryUntil('Wait for the link button to be enabled', () => {
+    const button = UiFinder.findIn<HTMLButtonElement>(TinyDom.container(editor), `.tox-toolbar__primary ${buttonSelector}`).getOrDie();
+    const rng = editor.selection.getRng();
+    assert.equal(Attribute.get(button, 'aria-disabled'), 'false',
+      `Link button should be enabled (caret in ${rng.startContainer.nodeName} at ${rng.startOffset}, selection editable: ${editor.selection.isEditable()})`);
+  });
+  TinyUiActions.clickOnToolbar(editor, buttonSelector);
   await TinyUiActions.pWaitForDialog(editor);
 };
 

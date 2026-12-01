@@ -24,6 +24,27 @@ UnitTest.test('DragDrop.isDraggable', () => {
   check(true, '<img />');
 });
 
+UnitTest.test('TINYMCE-14775: DragnDrop.dragnDrop drops at the position of the target', () => {
+  const draggable = SugarElement.fromHtml<HTMLElement>('<div draggable="true" style="position: absolute; left: 10px; top: 10px; width: 20px; height: 20px;"></div>');
+  const dropzone = SugarElement.fromHtml<HTMLElement>('<div style="position: absolute; left: 200px; top: 150px; width: 20px; height: 20px;"></div>');
+  const dropPositions: Array<[ number, number ]> = [];
+  const dropUnbinder = DomEvent.bind(dropzone, 'drop', (evt) => {
+    dropPositions.push([ evt.raw.screenX - window.screenX, evt.raw.screenY - window.screenY ]);
+  });
+  Insert.append(SugarBody.body(), draggable);
+  Insert.append(SugarBody.body(), dropzone);
+
+  try {
+    dragnDrop(draggable, dropzone, false);
+    const rect = dropzone.dom.getBoundingClientRect();
+    assert.deepEqual(dropPositions, [[ rect.left, rect.top ]], 'The drop should be at the top left corner of the target');
+  } finally {
+    dropUnbinder.unbind();
+    Remove.remove(draggable);
+    Remove.remove(dropzone);
+  }
+});
+
 UnitTest.asynctest('DragnDropTest', (success, failure) => {
   const dropzone = SugarElement.fromHtml('<div class="dropzone"></div>');
   const draggable = SugarElement.fromHtml('<div class="draggable" draggable="true"></div>');

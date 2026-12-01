@@ -55,9 +55,9 @@ UnitTest.asynctest('WaiterChainTest', (success, failure) => {
     StepAssertions.testChain(5, makeTryUntilChain('enough time', 10, 1000)),
     // tryUntil with *NOT* enough time
     StepAssertions.testChainFail(
-      'Waited for 150ms for something to be successful. not enough time: TryUntil counter\ndid not reach number',
+      'Waited for 120ms for something to be successful. not enough time: TryUntil counter\ndid not reach number',
       'dummy initial state',
-      makeTryUntilChain('not enough time', 50, 150)
+      makeTryUntilChain('not enough time', 50, 120)
     ),
 
     // // tryUntilNot with enough time

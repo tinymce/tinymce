@@ -1,0 +1,6 @@
+project: agar
+kind: Fixed
+body: '`dragnDrop` and `dragnDropAny` fired the dragenter, dragover and drop events at the position of the dragged element instead of the target.'
+time: 2026-11-06T14:40:00.000000+11:00
+custom:
+    Issue: TINYMCE-14775

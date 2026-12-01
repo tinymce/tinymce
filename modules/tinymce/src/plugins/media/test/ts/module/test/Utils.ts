@@ -70,7 +70,8 @@ const pAssertSourceValue = pAssertFieldValue(labels.source);
 const pSetValueAndTrigger = (labelText: string, value: string, events: string[]) => async (editor: Editor): Promise<void> => {
   const dialog = await TinyUiActions.pWaitForDialog(editor);
   const elem = findTargetInDialogByLabel(dialog, labelText);                  // get the element
-  Focus.focus(elem);                                            // fire focusin, required by sizeinput to recalc ratios
+  Focus.focus(elem);
+  fakeEvent(elem, 'focusin');                                   // sizeinput recalcs ratios on focusin, which focus() does not fire in a page without document focus
   setValueOn(dialog, labelText, value);                          // change the value
   Arr.map(events, (event) => fakeEvent(elem, event)); // fire [change, input etc],
   await Waiter.pWaitBetweenUserActions();

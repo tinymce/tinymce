@@ -43,7 +43,7 @@ const dragnDropAny = (from: SugarElement<Element>, to: SugarElement<Element>, pr
   const fromWin = getWindowFromElement(from);
   const toWin = getWindowFromElement(to);
   const fromRect = from.dom.getBoundingClientRect();
-  const toRect = from.dom.getBoundingClientRect();
+  const toRect = to.dom.getBoundingClientRect();
   const transfer = createDataTransfer();
 
   const check = prevented ? checkDefaultPrevented : checkNotDefaultPrevented;
