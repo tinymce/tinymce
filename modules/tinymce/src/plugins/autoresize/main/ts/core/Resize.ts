@@ -32,6 +32,7 @@ const toggleScrolling = (editor: Editor, state: boolean): void => {
 interface ResizeData {
   readonly totalHeight: number;
   readonly contentHeight: number;
+  readonly uiHeight: number; // Height of the editor UI around the content area (menubar, toolbar, statusbar)
   readonly set: boolean;
 }
 
@@ -111,12 +112,15 @@ const resize = (editor: Editor, oldSize: Cell<ResizeData>, trigger?: EditorEvent
     editor.dom.setStyles(editor.getBody(), { 'min-height': 'inherit' });
   }
   // Resize content element
-  if (resizeHeight !== old.totalHeight && (contentHeight - resizeBottomMargin !== old.contentHeight || !old.set)) {
+  // Note: old.contentHeight includes the bottom margin, so with a margin > 0 the content clause is always true.
+  // The uiHeight clause is needed for UI-only changes (e.g. the sliding toolbar drawer) when the margin is 0.
+  if (resizeHeight !== old.totalHeight && (contentHeight - resizeBottomMargin !== old.contentHeight || chromeHeight !== old.uiHeight || !old.set)) {
     const deltaSize = (resizeHeight - old.totalHeight);
     dom.setStyle(editor.getContainer(), 'height', resizeHeight + 'px');
     oldSize.set({
       totalHeight: resizeHeight,
       contentHeight,
+      uiHeight: chromeHeight,
       set: true,
     });
     Events.fireResizeEditor(editor);
@@ -170,7 +174,7 @@ const setup = (editor: Editor, oldSize: Cell<ResizeData>): void => {
     resize(editor, oldSize, e, getExtraMarginBottom);
   });
 
-  editor.on('NodeChange SetContent keyup FullscreenStateChanged ResizeContent', (e) => {
+  editor.on('NodeChange SetContent keyup FullscreenStateChanged ResizeContent ToggleToolbarDrawer', (e) => {
     resize(editor, oldSize, e, getExtraMarginBottom);
   });
 };

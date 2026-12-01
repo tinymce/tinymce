@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: The autoresize plugin did not resize the editor when the toolbar height changed, such as when toggling the sliding toolbar drawer, and `autoresize_bottom_margin` was set to `0`.
+time: 2026-11-25T12:00:00.000000+01:00
+custom:
+    Issue: TINYMCE-15196

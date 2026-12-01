@@ -227,4 +227,53 @@ describe('browser.tinymce.plugins.autoresize.AutoresizePluginTest', () => {
     });
   });
 
+  context('TINYMCE-15196: sliding toolbar drawer with autoresize_bottom_margin set to 0', () => {
+    const hook = TinyHooks.bddSetup<Editor>({
+      plugins: 'autoresize',
+      menubar: false,
+      toolbar: 'undo redo | bold italic underline strikethrough | alignleft aligncenter alignright alignjustify | outdent indent | removeformat',
+      toolbar_mode: 'sliding',
+      width: 300,
+      base_url: '/project/tinymce/js/tinymce',
+      autoresize_bottom_margin: 0
+    }, [ AutoresizePlugin ], true);
+
+    const getContainerHeight = (editor: Editor) => editor.getContainer().offsetHeight;
+    const getContentAreaHeight = (editor: Editor) => editor.getContentAreaContainer().offsetHeight;
+
+    const assertApproxHeight = (label: string, actual: number, expected: number, diff: number = 2) =>
+      assert.isAtMost(Math.abs(actual - expected), diff, `${label} should be approx (within ${diff}px): ${actual} ~= ${expected}`);
+
+    const toggleDrawer = (editor: Editor) =>
+      TinyUiActions.clickOnToolbar(editor, 'button[aria-label="Reveal or hide additional toolbar items"]');
+
+    it('TINYMCE-15196: Editor should resize when the toolbar drawer is opened and closed', async () => {
+      const editor = hook.editor();
+      editor.setContent('<p>a</p>');
+      let lastHeight = -1;
+      await Waiter.pTryUntil('wait for the editor height to settle', () => {
+        const height = getContainerHeight(editor);
+        const isStable = height === lastHeight && getContentAreaHeight(editor) > 0;
+        lastHeight = height;
+        assert.isTrue(isStable, 'editor height should be stable');
+      }, 100, 5000);
+      const initialContainerHeight = getContainerHeight(editor);
+      const initialContentAreaHeight = getContentAreaHeight(editor);
+
+      toggleDrawer(editor);
+      const drawer = await TinyUiActions.pWaitForUi(editor, '.tox-toolbar__overflow--open');
+      await Waiter.pTryUntil('wait for the toolbar drawer to finish opening and the editor to grow', () => {
+        const drawerHeight = (drawer.dom as HTMLElement).offsetHeight;
+        assert.isAbove(drawerHeight, 0, 'drawer should have a height');
+        assertApproxHeight('Container height', getContainerHeight(editor), initialContainerHeight + drawerHeight);
+        assertApproxHeight('Content area height', getContentAreaHeight(editor), initialContentAreaHeight);
+      }, 50, 5000);
+
+      toggleDrawer(editor);
+      await Waiter.pTryUntil('wait for the toolbar drawer to close and the editor to shrink back', () => {
+        assertApproxHeight('Container height', getContainerHeight(editor), initialContainerHeight);
+        assertApproxHeight('Content area height', getContentAreaHeight(editor), initialContentAreaHeight);
+      }, 50, 5000);
+    });
+  });
 });

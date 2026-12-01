@@ -27,6 +27,7 @@ export default (): void => {
       const oldSize = Cell<Resize.ResizeData>({
         totalHeight: 0,
         contentHeight: 0,
+        uiHeight: 0,
         set: false,
       });
       Commands.register(editor, oldSize);
