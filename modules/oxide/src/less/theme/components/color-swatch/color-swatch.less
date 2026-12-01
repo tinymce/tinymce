@@ -20,11 +20,6 @@
     --tox-private-swatches-toolbar-margin: var(--tox-private-bar-item-spacing-y) 0 calc(var(--tox-private-bar-item-spacing-y) + 1px) var(--tox-private-bar-padding-x);
   }
 
-  .tox-swatches-menu when (@custom-properties-enabled = true) {
-    // Cancels the padding of the collection group and the menu around it.
-    --tox-private-swatches-menu-collection-margin: calc(var(--tox-private-pad-xs) * -1) calc(var(--tox-private-pad-xs) * -1);
-  }
-
   .tox-toolbar .tox-swatches,
   .tox-toolbar__primary .tox-swatches,
   .tox-toolbar__overflow .tox-swatches {
@@ -34,7 +29,7 @@
   // Remove menu border/padding when swatch is used in a collection list context
   .tox-collection--list .tox-collection__group .tox-swatches-menu {
     border: 0;
-    margin: var(--tox-private-swatches-menu-collection-margin, -@collection-item-separator-margin-y -@menu-item-collection-list-padding);
+    margin: var(--tox-private-collection-fancy-item-margin, -@collection-item-separator-margin-y -@menu-item-collection-list-padding);
   }
 
   .tox-swatches__row {

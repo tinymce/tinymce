@@ -71,11 +71,18 @@
       --tox-private-collection-group-label-background-color: hsl(from var(--tox-private-separator-color) h s calc(l + 10));
       --tox-private-collection-group-label-font-style: normal;
       --tox-private-collection-group-label-text-transform: none;
-      // Pulls the heading up over the padding of its group.
-      --tox-private-collection-group-label-margin-top: calc(var(--tox-private-pad-xs) * -1);
-
       --tox-private-collection-horizontal-item-margin: calc(var(--tox-private-bar-item-spacing-y) + 1px) var(--tox-private-bar-item-spacing-x) var(--tox-private-bar-item-spacing-y) 0;
     }
+  }
+
+  .tox-collection when (@custom-properties-enabled = true) {
+    // The padding of a list: a list menu adds it horizontally, each group vertically (also the space around separators and group headings).
+    --tox-private-collection-list-padding-x: var(--tox-private-pad-xs);
+    --tox-private-collection-list-padding-y: var(--tox-private-pad-xs);
+    // Lets fancy menu items (color swatches, the image selector, the insert table picker) reach the edges of their group by cancelling that padding.
+    --tox-private-collection-fancy-item-margin: calc(var(--tox-private-collection-list-padding-y) * -1) calc(var(--tox-private-collection-list-padding-x) * -1);
+    // Pulls a group heading up over the padding of its group.
+    --tox-private-collection-group-label-margin-top: calc(var(--tox-private-collection-list-padding-y) * -1);
   }
 
   .tox-collection {
@@ -115,7 +122,7 @@
     border-right-width: 0;
     border-style: solid;
     border-top-width: 1px;
-    padding: var(--tox-private-pad-xs, @collection-item-separator-margin-y) 0;
+    padding: var(--tox-private-collection-list-padding-y, @collection-item-separator-margin-y) 0;
     display: flex;
     flex-direction: column;
 
@@ -132,7 +139,7 @@
     font-size: var(--tox-private-font-size-xs, @collection-group-label-font-size);
     font-style: var(--tox-private-collection-group-label-font-style, @collection-group-label-font-style);
     font-weight: var(--tox-private-font-weight-normal, @collection-group-label-font-weight);
-    margin-bottom: var(--tox-private-pad-xs, @collection-item-separator-margin-y);
+    margin-bottom: var(--tox-private-collection-list-padding-y, @collection-item-separator-margin-y);
     margin-top: var(--tox-private-collection-group-label-margin-top, -@collection-item-separator-margin-y);
     padding: var(--tox-private-collection-item-padding, @collection-item-padding);
     text-transform: var(--tox-private-collection-group-label-text-transform, @collection-group-label-text-transform);
@@ -322,7 +329,7 @@
   .tox-collection__item-separator {
     border-bottom: 1px solid var(--tox-private-separator-color, @collection-item-separator-color);
     height: 0;
-    margin: var(--tox-private-pad-xs, @collection-item-separator-margin-y) 0;
+    margin: var(--tox-private-collection-list-padding-y, @collection-item-separator-margin-y) 0;
   }
 
   .tox-collection__item-accessory {

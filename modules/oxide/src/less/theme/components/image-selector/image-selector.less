@@ -24,7 +24,6 @@
 
     --tox-private-image-selector-size: 30px;
     --tox-private-image-selector-menu-padding: var(--tox-private-pad-xs);
-    --tox-private-image-selector-menu-margin: calc(var(--tox-private-pad-xs) * -1) calc(var(--tox-private-pad-xs) * -1);
     --tox-private-image-selector-icon-margin: var(--tox-private-pad-xs);
     --tox-private-image-selector-image-side: 48px;
     --tox-private-image-selector-image-wrapper-side: calc(var(--tox-private-image-selector-image-side) - 2px);
@@ -61,14 +60,14 @@
   .tox-image-selector-menu {
     border: 0;
     border-radius: var(--tox-private-bar-item-border-radius, @collection-item-radius);
-    margin: var(--tox-private-image-selector-menu-margin, -@collection-item-separator-margin-y -@menu-item-collection-list-padding);
+    margin: var(--tox-private-collection-fancy-item-margin, -@collection-item-separator-margin-y -@menu-item-collection-list-padding);
     padding: var(--tox-private-image-selector-menu-padding, @image-selector-menu-padding);
 
     // Remove menu border/padding when image-selector is used in a collection list context
     .tox-collection--list .tox-collection__group {
       border: 0;
       padding: 0;
-      margin: var(--tox-private-image-selector-menu-margin, -@collection-item-separator-margin-y -@menu-item-collection-list-padding);
+      margin: var(--tox-private-collection-fancy-item-margin, -@collection-item-separator-margin-y -@menu-item-collection-list-padding);
     }
 
     .tox-collection__item {

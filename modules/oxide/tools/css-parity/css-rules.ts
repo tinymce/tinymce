@@ -194,6 +194,8 @@ const KNOWN_ANCESTORS: Record<string, string[]> = {
   'tox-swatch': [ 'tox-swatches' ],
   // The dialog dropzone is inside its container.
   'tox-dropzone': [ 'tox-dropzone-container' ],
+  // The image selector menu is a fancy menu item inside a list collection.
+  'tox-image-selector-menu': [ 'tox-collection' ],
   // The image selector is inside its menu, and the item images and their loading spinners inside the image selector.
   'tox-image-selector': [ 'tox-image-selector-menu' ],
   'tox-image-selector-image-wrapper': [ 'tox-image-selector' ],

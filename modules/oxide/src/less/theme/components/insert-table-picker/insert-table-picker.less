@@ -10,20 +10,35 @@
 @insert-table-picker-label-color: contrast(@menu-background-color, @text-color-muted, @color-white);
 
 .tox {
+  .tox-insert-table-picker when (@custom-properties-enabled = true) {
+    --tox-private-insert-table-picker-cell-size: calc(var(--tox-private-base-value) + 1px); // Add 1 to account for the border size
+    // The dark skin uses the separator color for the cell borders.
+    --tox-private-insert-table-picker-border-color: light-dark(
+      var(--tox-private-border-color),
+      var(--tox-private-separator-color)
+    );
+    --tox-private-insert-table-picker-selected-border-color: var(--tox-private-insert-table-picker-border-color);
+    // Contrasts with the menu background the picker sits on: muted text in light mode, white in dark mode.
+    --tox-private-insert-table-picker-label-color: light-dark(
+      var(--tox-private-text-color-muted),
+      var(--tox-private-color-white)
+    );
+  }
+
   .tox-insert-table-picker {
-    background-color: @insert-table-picker-background-color;
+    background-color: var(--tox-private-background-color, @insert-table-picker-background-color);
     display: flex;
     flex-wrap: wrap;
-    width: @insert-table-picker-cell-size * 10;
+    width: calc(var(--tox-private-insert-table-picker-cell-size, @insert-table-picker-cell-size) * 10); // Ten cells per row
 
     // Cell styles
     > div {
-      border-color: @insert-table-picker-border-color;
+      border-color: var(--tox-private-insert-table-picker-border-color, @insert-table-picker-border-color);
       border-style: solid;
       border-width: 0 1px 1px 0;
       box-sizing: border-box;
-      height: @insert-table-picker-cell-size;
-      width: @insert-table-picker-cell-size;
+      height: var(--tox-private-insert-table-picker-cell-size, @insert-table-picker-cell-size);
+      width: var(--tox-private-insert-table-picker-cell-size, @insert-table-picker-cell-size);
 
       // Option for removing colors on bottom row
       &:nth-last-child(-n+10) {
@@ -34,7 +49,7 @@
 
   // Remove menu padding when picker is used in a collection list context
   .tox-collection--list .tox-collection__group .tox-insert-table-picker {
-    margin: -@menu-item-collection-list-padding -@collection-item-separator-margin-y;
+    margin: var(--tox-private-collection-fancy-item-margin, -@menu-item-collection-list-padding -@collection-item-separator-margin-y);
   }
 
   // Selected cell
@@ -45,16 +60,16 @@
       filter: contrast(50%);
     }
 
-    background-color: @insert-table-picker-selected-background-color;
-    border-color: @insert-table-picker-selected-border-color;
+    background-color: var(--tox-private-color-tint, @insert-table-picker-selected-background-color);
+    border-color: var(--tox-private-insert-table-picker-selected-border-color, @insert-table-picker-selected-border-color);
   }
 
   // Label for selected cells
   .tox-insert-table-picker__label {
-    color: @insert-table-picker-label-color;
+    color: var(--tox-private-insert-table-picker-label-color, @insert-table-picker-label-color);
     display: block;
-    font-size: @font-size-sm;
-    padding: @pad-xs;
+    font-size: var(--tox-private-font-size-sm, @font-size-sm);
+    padding: var(--tox-private-pad-xs, @pad-xs);
     text-align: center;
     width: 100%;
   }
