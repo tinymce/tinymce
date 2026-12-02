@@ -51,7 +51,9 @@ export interface TypeaheadDetail extends CommonDropdownDetail<TieredData>, Input
   typeaheadBehaviours: SketchBehaviours;
   onExecute: (sandbox: AlloyComponent, item: AlloyComponent, value: any) => void;
   onItemExecute: (typeahead: AlloyComponent, sandbox: AlloyComponent, item: AlloyComponent, value: any) => void;
+  onClose: (sandbox: AlloyComponent, menu: AlloyComponent) => void;
   dismissOnBlur: boolean;
+  showComboboxRole: boolean;
 
   initialData: Optional<TypeaheadData>;
 
@@ -90,6 +92,8 @@ export interface TypeaheadSpec extends CompositeSketchSpec, InputSpec {
   matchWidth?: boolean;
   useMinWidth?: boolean;
   listRole?: string;
+  // When false, the input has no combobox semantics; use it only when fetch never returns data
+  showComboboxRole?: boolean;
 
   model?: {
     getDisplayText?: (itemData: TypeaheadData) => string;
@@ -104,6 +108,8 @@ export interface TypeaheadSpec extends CompositeSketchSpec, InputSpec {
   dismissOnBlur?: boolean;
   onExecute?: (sandbox: AlloyComponent, item: AlloyComponent, value: any) => void;
   onItemExecute?: (typeahead: AlloyComponent, sandbox: AlloyComponent, item: AlloyComponent, value: any) => void;
+  // Not called when the input is already detached
+  onClose?: (sandbox: AlloyComponent, menu: AlloyComponent) => void;
 
   initialData?: TypeaheadData;
 }

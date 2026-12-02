@@ -28,6 +28,7 @@ const schema = Fun.constant([
   FieldSchema.defaulted('minChars', 5),
   FieldSchema.defaulted('responseTime', 1000),
   Fields.onHandler('onOpen'),
+  Fields.onHandler('onClose'),
   // TODO: Remove dupe with Dropdown
   FieldSchema.defaulted('getHotspot', Optional.some),
   FieldSchema.defaulted('getAnchorOverrides', Fun.constant({ })),
@@ -53,6 +54,7 @@ const schema = Fun.constant([
   Fields.markers([ 'openClass' ]),
   FieldSchema.option('initialData'),
   FieldSchema.option('listRole'),
+  FieldSchema.defaulted('showComboboxRole', true),
 
   SketchBehaviours.field('typeaheadBehaviours', [
     Focusing, Representing, Streaming, Keying, Toggling, Coupling

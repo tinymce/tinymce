@@ -1,0 +1,6 @@
+project: tinymce
+kind: Improved
+body: Screen readers now announce how many suggestions a dialog URL field has, or that there are none.
+time: 2026-11-12T19:04:50.073129+10:00
+custom:
+    Issue: TINYMCE-10975

@@ -67,6 +67,7 @@ export default (sink?: AlloyComponent): UiFactoryBackstage => {
       getHistory: Fun.constant([]),
       addToHistory: Fun.noop,
       getLinkInformation: Optional.none,
+      useTypeaheadUrls: Fun.never,
       getValidationHandler: Optional.none,
       getUrlPicker: (_filetype) => Optional.some((entry: ApiUrlData) => Future.pure(entry))
     },

@@ -30,6 +30,7 @@ export interface UiFactoryBackstageForUrlInput {
   readonly getHistory: (fileType: string) => string[];
   readonly addToHistory: (url: string, fileType: string) => void;
   readonly getLinkInformation: () => Optional<LinkInformation>;
+  readonly useTypeaheadUrls: () => boolean;
   readonly getValidationHandler: () => Optional<FilePickerValidationCallback>;
   readonly getUrlPicker: (filetype: string) => Optional<UrlPicker>;
 }
@@ -102,6 +103,7 @@ export const UrlInputBackstage = (editor: Editor): UiFactoryBackstageForUrlInput
   getHistory,
   addToHistory,
   getLinkInformation: () => getLinkInformation(editor),
+  useTypeaheadUrls: () => Options.useTypeaheadUrls(editor) === true,
   getValidationHandler: () => getValidationHandler(editor),
   getUrlPicker: (filetype: string) => getUrlPicker(editor, filetype)
 });

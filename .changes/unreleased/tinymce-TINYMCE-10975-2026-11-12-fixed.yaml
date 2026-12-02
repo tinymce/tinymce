@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: Screen readers now announce dialog URL fields as plain text fields when URL suggestions are turned off.
+time: 2026-11-12T19:38:07.038846+10:00
+custom:
+    Issue: TINYMCE-10975

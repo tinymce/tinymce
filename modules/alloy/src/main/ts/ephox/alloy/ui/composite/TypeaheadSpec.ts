@@ -294,7 +294,7 @@ const make: CompositeSketchFactory<TypeaheadDetail, TypeaheadSpec> = (detail, co
     Toggling.config({
       toggleClass: detail.markers.openClass,
       aria: {
-        mode: 'expanded'
+        mode: detail.showComboboxRole ? 'expanded' : 'none'
       }
     }),
 
@@ -303,9 +303,12 @@ const make: CompositeSketchFactory<TypeaheadDetail, TypeaheadSpec> = (detail, co
         sandbox: (hotspot) => {
           return DropdownUtils.makeSandbox(detail, hotspot, {
             onOpen: () => Toggling.on(hotspot),
-            onClose: () => {
-              // TINY-9280: Remove aria-activedescendant that is set when menu item is highlighted
-              detail.lazyTypeaheadComp.get().each((input) => Attribute.remove(input.element, 'aria-activedescendant'));
+            onClose: (sandbox, menu) => {
+              detail.lazyTypeaheadComp.get().each((input) => {
+                // TINY-9280: Remove aria-activedescendant that is set when menu item is highlighted
+                Attribute.remove(input.element, 'aria-activedescendant');
+                detail.onClose(sandbox, menu);
+              });
               Toggling.off(hotspot);
             }
           });
@@ -363,11 +366,11 @@ const make: CompositeSketchFactory<TypeaheadDetail, TypeaheadSpec> = (detail, co
     uid: detail.uid,
     dom: InputBase.dom(Merger.deepMerge(detail, {
       // TODO: Add aria-activedescendant attribute
-      inputAttributes: {
+      inputAttributes: detail.showComboboxRole ? {
         'role': 'combobox',
         'aria-autocomplete': 'list',
         'aria-haspopup': detail.listRole.getOr('true')
-      }
+      } : {}
     })),
     behaviours: {
       ...focusBehaviours,

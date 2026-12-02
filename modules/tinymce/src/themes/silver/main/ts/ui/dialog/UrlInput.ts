@@ -1,9 +1,10 @@
 import {
   AddEventsBehaviour, type AlloyComponent, AlloyEvents, type AlloySpec, AlloyTriggers, Behaviour, Composing, type CustomEvent, Disabling, FormField as AlloyFormField,
-  Invalidating, Memento, NativeEvents, Representing, type SketchSpec, type SimpleSpec, SystemEvents, Tabstopping, type TieredData, Typeahead as AlloyTypeahead
+  GuiFactory, Invalidating, Memento, NativeEvents, Replacing, Representing, type SketchSpec, type SimpleSpec, SystemEvents, Tabstopping, type TieredData,
+  Typeahead as AlloyTypeahead
 } from '@ephox/alloy';
 import type { Dialog } from '@ephox/bridge';
-import { Arr, Fun, Future, FutureResult, Id, Merger, Optional, Result } from '@ephox/katamari';
+import { Arr, Cell, Fun, Future, FutureResult, Id, Merger, Obj, Optional, Result, Singleton } from '@ephox/katamari';
 import { Attribute, Traverse, Value } from '@ephox/sugar';
 
 import type { UiFactoryBackstage } from '../../backstage/Backstage';
@@ -21,6 +22,30 @@ import {
 } from '../urlinput/Completions';
 
 type UrlInputSpec = Omit<Dialog.UrlInput, 'type'>;
+
+const urlInputEvents = 'urlinput-events';
+const suggestionsStatusEvents = 'suggestions-status-events';
+const suggestionsStatusClass = 'tox-control-wrap__suggestions-status';
+const noSuggestionsText = 'No suggestions';
+const oneSuggestionText = '1 suggestion is available';
+const manySuggestionsText = '{0} suggestions are available';
+const visuallyHiddenStyles = {
+  'border': '0',
+  'clip': 'rect(0 0 0 0)',
+  'height': '1px',
+  'margin': '-1px',
+  'overflow': 'hidden',
+  'padding': '0',
+  'position': 'absolute',
+  'white-space': 'nowrap',
+  'width': '1px'
+};
+
+const countSuggestions = (tdata: Optional<TieredData>): number =>
+  tdata.fold(
+    Fun.constant(0),
+    (data) => Arr.foldl(Obj.values(data.menus), (count, menu) => count + Arr.filter(menu.items, (item) => item.type === 'item').length, 0)
+  );
 
 const getItems = (fileType: 'image' | 'media' | 'file', input: AlloyComponent, urlBackstage: UiFactoryBackstageForUrlInput) => {
   const urlInputValue = Representing.getValue(input);
@@ -71,6 +96,36 @@ export const renderUrlInput = (
     urlBackstage.addToHistory(urlEntry.value, spec.filetype);
   };
 
+  const isFeatureOn = urlBackstage.useTypeaheadUrls();
+  const suggestionsStatus = Singleton.value<AlloyComponent>();
+  const suggestionCount = Cell(0);
+  const hasTypedSinceFocus = Cell(false);
+
+  const getSuggestionsText = (count: number): string => {
+    if (count === 0) {
+      return providersBackstage.translate(noSuggestionsText);
+    } else if (count === 1) {
+      return providersBackstage.translate(oneSuggestionText);
+    } else {
+      return providersBackstage.translate([ manySuggestionsText, count ]);
+    }
+  };
+
+  const isZeroBeforeTyping = (count: number): boolean => count === 0 && !hasTypedSinceFocus.get();
+
+  const isZeroResultClose = (): boolean => suggestionCount.get() === 0;
+
+  const emptySuggestionsStatus = (): void =>
+    suggestionsStatus.on((status) => Replacing.set(status, []));
+
+  // No timer: aria-live polite asks the screen reader to wait for a pause in typing
+  const updateSuggestionsStatus = (count: number): void => {
+    suggestionCount.set(count);
+    suggestionsStatus.on((status) =>
+      Replacing.set(status, isZeroBeforeTyping(count) ? [] : [ GuiFactory.text(getSuggestionsText(count)) ])
+    );
+  };
+
   // TODO: Make alloy's typeahead only swallow enter and escape if menu is open
   const typeaheadSpec: Parameters<typeof AlloyTypeahead['sketch']>[0] = {
     ...initialData.map((initialData) => ({ initialData })).getOr({}),
@@ -84,6 +139,7 @@ export const renderUrlInput = (
       spellcheck: 'false'
     },
     listRole: 'listbox',
+    showComboboxRole: isFeatureOn,
     minChars: 0,
     responseTime: 0,
     fetch: (input) => {
@@ -97,7 +153,15 @@ export const renderUrlInput = (
           search: Optional.none()
         }
       ).map((data) => listLabel.fold(() => data, (label) => withListLabel(data, label)));
+      if (isFeatureOn) {
+        updateSuggestionsStatus(countSuggestions(tdata));
+      }
       return Future.pure(tdata);
+    },
+    onClose: () => {
+      if (!isZeroResultClose()) {
+        emptySuggestionsStatus();
+      }
     },
 
     getHotspot: (comp) => memUrlBox.getOpt(comp),
@@ -144,10 +208,11 @@ export const renderUrlInput = (
         disabled: () => !spec.enabled || providersBackstage.checkUiComponentContext(spec.context).shouldDisable
       }),
       Tabstopping.config({}),
-      AddEventsBehaviour.config('urlinput-events',
+      AddEventsBehaviour.config(urlInputEvents,
         // We want to get fast feedback for the link dialog, but not sure about others
         [
           AlloyEvents.run(NativeEvents.input(), (comp) => {
+            hasTypedSinceFocus.set(true);
             const currentValue = Value.get(comp.element);
             const trimmedValue = currentValue.trim();
             if (trimmedValue !== currentValue) {
@@ -165,13 +230,18 @@ export const renderUrlInput = (
           AlloyEvents.run(SystemEvents.postPaste(), (comp) => {
             AlloyTriggers.emitWith(comp, formChangeEvent, { name: spec.name });
             updateHistory(comp);
+          }),
+          AlloyEvents.run(SystemEvents.postBlur(), () => {
+            emptySuggestionsStatus();
+            hasTypedSinceFocus.set(false);
           })
         ]
       )
     ]),
 
     eventOrder: {
-      [NativeEvents.input()]: [ 'streaming', 'urlinput-events', 'invalidating' ]
+      [NativeEvents.input()]: [ 'streaming', urlInputEvents, 'invalidating' ],
+      [SystemEvents.postBlur()]: [ 'typeaheadevents', urlInputEvents ]
     },
 
     model: {
@@ -231,6 +301,30 @@ export const renderUrlInput = (
     ]
   });
 
+  const suggestionsStatusSpec: SimpleSpec = {
+    dom: {
+      tag: 'div',
+      classes: [ suggestionsStatusClass ],
+      attributes: {
+        'role': 'status',
+        'aria-live': 'polite',
+        'aria-atomic': 'true'
+      },
+      styles: visuallyHiddenStyles
+    },
+    behaviours: Behaviour.derive([
+      Replacing.config({}),
+      AddEventsBehaviour.config(suggestionsStatusEvents, [
+        AlloyEvents.runOnAttached((status) => {
+          suggestionsStatus.set(status);
+        }),
+        AlloyEvents.runOnDetached(() => {
+          suggestionsStatus.clear();
+        })
+      ])
+    ])
+  };
+
   const optUrlPicker = urlBackstage.getUrlPicker(spec.filetype);
 
   const browseUrlEvent = Id.generate('browser.url.event');
@@ -241,7 +335,7 @@ export const renderUrlInput = (
         tag: 'div',
         classes: [ 'tox-control-wrap' ]
       },
-      components: [ pField, memStatus.asSpec() ],
+      components: [ pField, memStatus.asSpec(), suggestionsStatusSpec ],
       behaviours: Behaviour.derive([
         Disabling.config({
           disabled: () => !spec.enabled || providersBackstage.checkUiComponentContext(spec.context).shouldDisable

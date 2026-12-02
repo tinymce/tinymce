@@ -1,0 +1,6 @@
+project: alloy
+kind: Added
+body: The `Typeahead` spec now accepts an `onClose` handler that runs when its menu closes.
+time: 2026-11-12T19:04:50.089384+10:00
+custom:
+    Issue: TINYMCE-10975

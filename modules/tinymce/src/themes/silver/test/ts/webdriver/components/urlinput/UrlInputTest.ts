@@ -1,7 +1,7 @@
 import { RealKeys, UiControls } from '@ephox/agar';
 import { GuiFactory, Representing } from '@ephox/alloy';
 import { beforeEach, context, describe, it } from '@ephox/bedrock-client';
-import { Future, Optional } from '@ephox/katamari';
+import { Fun, Future, Optional } from '@ephox/katamari';
 import { SelectorFind, SugarDocument, Value } from '@ephox/sugar';
 import { assert } from 'chai';
 
@@ -26,6 +26,7 @@ describe('webdriver.tinymce.themes.silver.components.urlinput.UrlInputTest', () 
       getHistory: (_fileType) => [],
       addToHistory: (_url, _filetype) => store.adder('addToHistory')(),
       getLinkInformation: () => Optional.none(),
+      useTypeaheadUrls: Fun.never,
       getValidationHandler: () => Optional.none(),
       getUrlPicker: (_filetype) => Optional.some((entry: ApiUrlData) => {
         store.adder('urlpicker')();

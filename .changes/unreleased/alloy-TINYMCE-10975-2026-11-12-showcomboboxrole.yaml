@@ -1,0 +1,6 @@
+project: alloy
+kind: Added
+body: The `Typeahead` spec now accepts an option that renders its input as a plain text field.
+time: 2026-11-12T19:38:07.049063+10:00
+custom:
+    Issue: TINYMCE-10975
