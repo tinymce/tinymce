@@ -4,10 +4,13 @@ import {
   Memento, Representing, type SimpleSpec, type SimulatedEvent, Sketcher, type SketchSpec,
   Tabstopping, Tooltipping, type TooltippingTypes, type UiSketcher
 } from '@ephox/alloy';
-import { Cell, Fun, Future, Id, Merger, Optional, Result } from '@ephox/katamari';
-import { Css } from '@ephox/sugar';
+import { Cell, Fun, Future, Id, Merger, Optional, Result, Throttler } from '@ephox/katamari';
+import { Css, Insert, Remove, SugarElement } from '@ephox/sugar';
 
 import * as ColourEvents from '../ColourEvents';
+import type { Untranslated } from '../I18n';
+
+const announcementDelay = 1400;
 
 const validInput = Id.generate('valid-input');
 const invalidInput = Id.generate('invalid-input');
@@ -64,7 +67,7 @@ const uninitiatedTooltipApi: TooltipInteractionApi = {
 };
 
 const rgbFormFactory = (
-  translate: (key: string) => string,
+  translate: (key: Untranslated) => string,
   getClass: (key: string) => string,
   onValidHexx: (component: AlloyComponent) => void,
   onInvalidHexx: (component: AlloyComponent) => void,
@@ -141,8 +144,7 @@ const rgbFormFactory = (
       factory: Input,
       inputAttributes: {
         'type': 'text',
-        'aria-label': description,
-        ...name === 'hex' ? { 'aria-live': 'polite' } : {}
+        'aria-label': description
       },
       inputClasses: [ getClass('textfield') ],
 
@@ -283,6 +285,40 @@ const rgbFormFactory = (
       hex: Cell(Optional.some('ffffff'))
     };
 
+    // editor.announce() puts its live region in the body, outside the aria-modal dialog, where VoiceOver can skip it
+    const memAnnouncement = Memento.record({
+      dom: {
+        tag: 'div',
+        classes: [ getClass('rgb-announcement') ],
+        attributes: {
+          'aria-live': 'polite',
+          'aria-atomic': 'true'
+        },
+        styles: {
+          'position': 'absolute',
+          'width': '1px',
+          'height': '1px',
+          'overflow': 'hidden',
+          'clip-path': 'inset(50%)',
+          'white-space': 'nowrap'
+        }
+      }
+    });
+
+    const announce = (form: AlloyComponent, message: string) => {
+      memAnnouncement.getOpt(form).each((region) => {
+        const messageElement = SugarElement.fromTag('div');
+        Insert.append(messageElement, SugarElement.fromText(message));
+        Remove.empty(region.element);
+        Insert.append(region.element, messageElement);
+      });
+    };
+
+    // Every valid keystroke changes the colour, so wait for typing to pause to avoid queueing an announcement per key
+    const colourAnnouncement = Throttler.last((form: AlloyComponent, hex: ColourTypes.Hex) => {
+      announce(form, translate([ 'Color {0}', '#' + hex.value ]));
+    }, announcementDelay);
+
     const copyHexToRgb = (form: AlloyComponent, hex: ColourTypes.Hex) => {
       const rgb = RgbaColour.fromHex(hex);
       copyRgbToForm(form, rgb);
@@ -315,12 +351,14 @@ const rgbFormFactory = (
       const data = simulatedEvent.event;
       if (data.type !== 'hex') {
         set(data.type, Optional.none());
+        colourAnnouncement.cancel();
       } else {
         onInvalidHexx(form);
       }
     };
 
     const onValidHex = (form: AlloyComponent, value: string) => {
+      colourAnnouncement.cancel();
       onValidHexx(form);
       const hex = HexColour.hexColour(value);
       set('hex', Optional.some(hex.value));
@@ -345,6 +383,11 @@ const rgbFormFactory = (
           hex
         });
         updatePreview(form, hex);
+        // Setting the fields from the hex value or a slider revalidates an invalid field, which is not the user typing in it
+        const isTyping = Form.getField(form, prop).exists(Focusing.isFocused);
+        if (isTyping) {
+          colourAnnouncement.throttle(form, hex);
+        }
       });
     };
 
@@ -390,7 +433,8 @@ const rgbFormFactory = (
           parts.field('hex', FormField.sketch(
             renderTextField(HexColour.isHexString, 'hex', hexStrings.label, hexStrings.description, 'ffffff')
           )),
-          memPreview.asSpec()
+          memPreview.asSpec(),
+          memAnnouncement.asSpec()
         ],
 
         formBehaviours: Behaviour.derive([
@@ -401,13 +445,15 @@ const rgbFormFactory = (
           AddEventsBehaviour.config('rgb-form-events', [
             AlloyEvents.run(validInput, onValidInput),
             AlloyEvents.run(invalidInput, onInvalidInput),
-            AlloyEvents.run(validatingInput, onInvalidInput)
+            AlloyEvents.run(validatingInput, onInvalidInput),
+            AlloyEvents.runOnDetached(colourAnnouncement.cancel)
           ])
         ])
       })),
       {
         apis: {
           updateHex: (form: AlloyComponent, hex: ColourTypes.Hex) => {
+            colourAnnouncement.cancel();
             Representing.setValue(form, {
               hex: hex.value
             });
@@ -439,5 +485,6 @@ const rgbFormFactory = (
 };
 
 export {
+  announcementDelay,
   rgbFormFactory
 };

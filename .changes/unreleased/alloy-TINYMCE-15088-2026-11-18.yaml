@@ -1,0 +1,6 @@
+project: alloy
+kind: Fixed
+body: The focusable spectrum part of `Slider` had no slider semantics. It now has the `slider` role, and `aria-valuemin`, `aria-valuemax` and `aria-valuenow` values that stay in sync with the slider value, and it is labelled by the `label` part when one is provided. Horizontal and vertical sliders also get an `aria-orientation`. In a vertical slider, `aria-valuenow` grows upwards, so it equals `min + max - value` instead of the slider value. A two-dimensional slider has no `aria-orientation` and reports only the x value in `aria-valuenow`, but a human-readable value can be set in `aria-valuetext`.
+time: 2026-11-18T14:19:41+01:00
+custom:
+  Issue: TINYMCE-15088

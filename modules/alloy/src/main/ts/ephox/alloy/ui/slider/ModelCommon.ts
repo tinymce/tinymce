@@ -1,7 +1,8 @@
-import { Fun, Optional } from '@ephox/katamari';
+import { Fun, Num, Optional } from '@ephox/katamari';
 import { SugarPosition } from '@ephox/sugar';
 
 import type { NativeSimulatedEvent } from '../../events/SimulatedEvent';
+import type { SliderAriaValues } from '../types/SliderTypes';
 
 const _sliderChangeEvent = 'slider.change.value';
 const sliderChangeEvent = Fun.constant(_sliderChangeEvent);
@@ -20,7 +21,14 @@ const getEventSource = (simulatedEvent: NativeSimulatedEvent<MouseEvent | TouchE
   }
 };
 
+const getAriaValues = (min: number, max: number, value: number): SliderAriaValues => ({
+  min,
+  max,
+  now: Num.clamp(value, min, max)
+});
+
 export {
   sliderChangeEvent,
-  getEventSource
+  getEventSource,
+  getAriaValues
 };

@@ -1,0 +1,6 @@
+project: alloy
+kind: Fixed
+body: Outside macOS, `ModalDialog` replaced an `id` already set on its `title` part with a generated one, and pointed `aria-labelledby` at itself instead of its title when the dialog element had an `id`.
+time: 2026-11-26T12:00:00+01:00
+custom:
+  Issue: TINYMCE-15088

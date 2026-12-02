@@ -2,7 +2,7 @@ import { Fun, Id } from '@ephox/katamari';
 import { Attribute, type SugarElement } from '@ephox/sugar';
 
 export const labelledBy = (labelledElement: SugarElement<Element>, labelElement: SugarElement<Element>): void => {
-  const labelId = Attribute.getOpt(labelledElement, 'id')
+  const labelId = Attribute.getOpt(labelElement, 'id')
     .fold(() => {
       const id = Id.generate('dialog-label');
       Attribute.set(labelElement, 'id', id);

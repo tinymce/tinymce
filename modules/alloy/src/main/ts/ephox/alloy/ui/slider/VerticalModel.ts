@@ -4,7 +4,7 @@ import { Css, Height } from '@ephox/sugar';
 import type { AlloyComponent } from '../../api/component/ComponentApi';
 import * as AlloyTriggers from '../../api/events/AlloyTriggers';
 import type { NativeSimulatedEvent } from '../../events/SimulatedEvent';
-import type { SliderValueY, VerticalSliderDetail } from '../types/SliderTypes';
+import type { SliderAriaValues, SliderValueY, VerticalSliderDetail } from '../types/SliderTypes';
 
 import * as EdgeActions from './EdgeActions';
 import * as ModelCommon from './ModelCommon';
@@ -123,6 +123,13 @@ const setPositionFromValue = (slider: AlloyComponent, thumb: AlloyComponent, det
   Css.set(thumb.element, 'top', (pos - thumbRadius) + 'px');
 };
 
+const ariaOrientation: Optional<'horizontal' | 'vertical'> = Optional.some('vertical');
+const getAriaValues = (detail: VerticalSliderDetail): SliderAriaValues => {
+  const min = minY(detail);
+  const max = maxY(detail);
+  return ModelCommon.getAriaValues(min, max, min + max - currentValue(detail));
+};
+
 // Key Events
 const onLeft = Optional.none;
 const onRight = Optional.none;
@@ -142,6 +149,8 @@ const edgeActions = {
 };
 
 export {
+  ariaOrientation,
+  getAriaValues,
   setValueFrom,
   setToMin,
   setToMax,

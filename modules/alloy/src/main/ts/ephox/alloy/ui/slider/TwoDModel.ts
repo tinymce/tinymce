@@ -4,7 +4,7 @@ import { Css, Height, type SugarPosition, Width } from '@ephox/sugar';
 import type { AlloyComponent } from '../../api/component/ComponentApi';
 import * as AlloyTriggers from '../../api/events/AlloyTriggers';
 import type { NativeSimulatedEvent } from '../../events/SimulatedEvent';
-import type { SliderModelDetailParts, SliderValueXY, TwoDSliderDetail } from '../types/SliderTypes';
+import type { SliderAriaValues, SliderModelDetailParts, SliderValueXY, TwoDSliderDetail } from '../types/SliderTypes';
 
 import * as EdgeActions from './EdgeActions';
 import * as HorizontalModel from './HorizontalModel';
@@ -91,6 +91,12 @@ const setPositionFromValue = (slider: AlloyComponent, thumb: AlloyComponent, det
   Css.set(thumb.element, 'top', (yPos - thumbYRadius) + 'px');
 };
 
+const ariaOrientation: Optional<'horizontal' | 'vertical'> = Optional.none();
+// A two-dimensional value has no single number, but the slider role requires aria-valuenow, so it reports the x axis.
+// Screen readers announce aria-valuetext instead of the number when it is set, so consumers should set it to describe both axes.
+const getAriaValues = (detail: TwoDSliderDetail): SliderAriaValues =>
+  ModelCommon.getAriaValues(minX(detail), maxX(detail), currentValue(detail).x);
+
 // Key Events
 const onLeft = handleMovement(-1, false);
 const onRight = handleMovement(1, false);
@@ -110,6 +116,8 @@ const edgeActions = {
 };
 
 export {
+  ariaOrientation,
+  getAriaValues,
   setValueFrom,
   setToMin,
   setToMax,

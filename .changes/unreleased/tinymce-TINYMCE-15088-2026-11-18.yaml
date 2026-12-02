@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: Screen readers did not announce color changes made with the keyboard in the custom color picker, and did not announce the dialog `slider` component as a slider.
+time: 2026-11-18T14:19:41+01:00
+custom:
+  Issue: TINYMCE-15088

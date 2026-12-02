@@ -123,11 +123,11 @@ describe('browser.tinymce.themes.silver.editor.color.ColorPickerSanityTest', () 
         await Waiter.pTryUntil('Dialog should close', () => UiFinder.notExists(getBody(editor), dialogSelector));
       };
 
-      const assertAriaValues = (editor: Editor, hue: number, saturation: number, brightness: number) => {
-        const palette = UiFinder.findIn(getBody(editor), '.tox-sv-palette').getOrDie();
-        const slider = UiFinder.findIn(getBody(editor), '.tox-hue-slider').getOrDie();
-        assert.equal(Attribute.get(palette, 'aria-valuetext'), `Saturation ${saturation}%, Brightness ${brightness}%`);
-        assert.equal(Attribute.get(slider, 'aria-valuenow'), '' + hue);
+      const assertAriaValues = (editor: Editor, hue: number, saturation: number, brightness: number, hex: string) => {
+        const palette = UiFinder.findIn(getBody(editor), '.tox-sv-palette-spectrum').getOrDie();
+        const slider = UiFinder.findIn(getBody(editor), '.tox-hue-slider-spectrum').getOrDie();
+        assert.equal(Attribute.get(palette, 'aria-valuetext'), `Saturation ${saturation}%, Brightness ${brightness}%, Color #${hex}`);
+        assert.equal(Attribute.get(slider, 'aria-valuetext'), `${hue} degrees, Color #${hex}`);
       };
 
       it('TBA: Open dialog, click Save and assert color is white', async () => {
@@ -152,13 +152,13 @@ describe('browser.tinymce.themes.silver.editor.color.ColorPickerSanityTest', () 
         // Change color to black
         await pOpenDialog(editor);
         await pSetHexBlack(editor);
-        assertAriaValues(editor, 120, 0, 0);
+        assertAriaValues(editor, 0, 0, 0, '000000');
         TinyUiActions.submitDialog(editor);
         await pWaitForDialogClose(editor);
         // Change color in the dialog but cancel
         await pOpenDialog(editor);
         await pSetHexWhite(editor);
-        assertAriaValues(editor, 120, 0, 100);
+        assertAriaValues(editor, 0, 0, 100, 'FFFFFF');
         await pCancelDialog(editor);
         assertColorBlack();
       });

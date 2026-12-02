@@ -24,6 +24,8 @@ const english: Record<string, string> = {
   'colorcustom.rgb.invalid': 'Numbers only, 0 to 255',
   'colorcustom.rgb.invalidHex': 'Hexadecimal only, 000000 to FFFFFF',
   'aria.color.picker': 'Color Picker',
+  'aria.color.hue': 'Hue',
+  'aria.color.palette': 'Saturation and brightness',
   'aria.input.invalid': 'Invalid input'
 };
 

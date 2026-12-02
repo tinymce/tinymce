@@ -1,10 +1,11 @@
-import { type ColourTypes, HsvColour, RgbaColour, Transformations } from '@ephox/acid';
+import { type ColourTypes, HexColour, HsvColour, RgbaColour, Transformations } from '@ephox/acid';
 import {
   AddEventsBehaviour, type AlloyComponent, AlloyEvents, Behaviour, Composing, Keying, Memento, type RawDomSchema,
   type SimulatedEvent, Sketcher, Slider
 } from '@ephox/alloy';
 import { FieldSchema } from '@ephox/boulder';
 import { Arr, Cell, Fun } from '@ephox/katamari';
+import { Attribute, SelectorFind } from '@ephox/sugar';
 
 import * as ColourEvents from './ColourEvents';
 import * as HueSlider from './components/HueSlider';
@@ -37,13 +38,14 @@ const makeFactory = (
     const rgbForm = RgbForm.rgbFormFactory(translate, getClass, detail.onValidHex, detail.onInvalidHex, tooltipConfig, makeIcon);
     const sbPalette = SaturationBrightnessPalette.paletteFactory(translate, getClass);
 
-    const hueSliderToDegrees = (hue: number): number => (100 - hue) / 100 * 360;
-    const hueDegreesToSlider = (hue: number): number => 100 - (hue / 360) * 100;
+    const hueSliderToDegrees = (hue: number): number => 360 - hue;
+    const hueDegreesToSlider = (hue: number): number => 360 - hue;
 
     const state = {
       paletteRgba: Cell(RgbaColour.red),
       paletteHue: Cell(0)
     };
+    const ariaInitialised = Cell(false);
 
     const memSlider = Memento.record(
       HueSlider.sliderFactory(translate, getClass)
@@ -86,11 +88,29 @@ const makeFactory = (
       state.paletteHue.set(hue);
     };
 
-    const runUpdates = (anyInSystem: AlloyComponent, hex: ColourTypes.Hex, hue: number, updates: ((anyInSystem: AlloyComponent, hex: ColourTypes.Hex, hue: number) => void)[]) => {
-      updateState(hex, hue);
-      Arr.each(updates, (update) => {
-        update(anyInSystem, hex, hue);
+    const setAriaValueText = (slider: AlloyComponent, text: string) => {
+      SelectorFind.child(slider.element, '[role="slider"]').each((spectrum) => {
+        Attribute.set(spectrum, 'aria-valuetext', text);
       });
+    };
+
+    const updateAria = (anyInSystem: AlloyComponent, hex: ColourTypes.Hex, hsv: ColourTypes.Hsv) => {
+      ariaInitialised.set(true);
+      const colour = '#' + HexColour.fromRgba(RgbaColour.fromHex(hex)).value;
+      memSlider.getOpt(anyInSystem).each((slider) => {
+        setAriaValueText(slider, translate([ '{0} degrees, Color {1}', Math.round(hsv.hue), colour ]));
+      });
+      memPalette.getOpt(anyInSystem).each((palette) => {
+        setAriaValueText(palette, translate([ 'Saturation {0}%, Brightness {1}%, Color {2}', Math.round(hsv.saturation), Math.round(hsv.value), colour ]));
+      });
+    };
+
+    const runUpdates = (anyInSystem: AlloyComponent, hex: ColourTypes.Hex, hsv: ColourTypes.Hsv, updates: ((anyInSystem: AlloyComponent, hex: ColourTypes.Hex, hue: number) => void)[]) => {
+      updateState(hex, hsv.hue);
+      Arr.each(updates, (update) => {
+        update(anyInSystem, hex, hsv.hue);
+      });
+      updateAria(anyInSystem, hex, hsv);
     };
 
     const onPaletteUpdate = () => {
@@ -101,7 +121,7 @@ const makeFactory = (
         const newHsv = HsvColour.hsvColour(oldHue, value.x, (100 - value.y));
         const newHex = Transformations.hsvToHex(newHsv);
 
-        runUpdates(form, newHex, oldHue, updates);
+        runUpdates(form, newHex, newHsv, updates);
       };
     };
 
@@ -114,7 +134,7 @@ const makeFactory = (
         const newHsv = HsvColour.hsvColour(hue, oldHsv.saturation, oldHsv.value);
         const newHex = Transformations.hsvToHex(newHsv);
 
-        runUpdates(form, newHex, hue, updates);
+        runUpdates(form, newHex, newHsv, updates);
       };
     };
 
@@ -124,7 +144,7 @@ const makeFactory = (
         const hex = simulatedEvent.event.hex;
         const hsv = Transformations.hexToHsv(hex);
 
-        runUpdates(form, hex, hsv.hue, updates);
+        runUpdates(form, hex, hsv, updates);
       };
     };
 
@@ -139,6 +159,12 @@ const makeFactory = (
 
       behaviours: Behaviour.derive([
         AddEventsBehaviour.config('colour-picker-events', [
+          AlloyEvents.runOnAttached((comp) => {
+            if (!ariaInitialised.get()) {
+              const initialHsv = HsvColour.hsvColour(hueSliderToDegrees(0), 0, 100);
+              updateAria(comp, Transformations.hsvToHex(initialHsv), initialHsv);
+            }
+          }),
           AlloyEvents.run(ColourEvents.fieldsUpdate, onFieldsUpdate()),
           AlloyEvents.run(ColourEvents.paletteUpdate, onPaletteUpdate()),
           AlloyEvents.run(ColourEvents.sliderUpdate, onSliderUpdate())

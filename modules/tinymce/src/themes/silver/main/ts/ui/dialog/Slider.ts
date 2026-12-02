@@ -22,10 +22,7 @@ export const renderSlider = (spec: SliderSpec, providerBackstage: UiFactoryBacks
   const spectrum = Slider.parts.spectrum({
     dom: {
       tag: 'div',
-      classes: [ 'tox-slider__rail' ],
-      attributes: {
-        role: 'presentation'
-      }
+      classes: [ 'tox-slider__rail' ]
     }
   });
 

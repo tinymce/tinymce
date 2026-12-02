@@ -43,7 +43,15 @@ export interface EdgeActions {
   'left': Optional<(edge: AlloyComponent, detail: SliderDetail) => void>;
 }
 
+export interface SliderAriaValues {
+  readonly min: number;
+  readonly max: number;
+  readonly now: number;
+}
+
 export interface Manager {
+  ariaOrientation: Optional<'horizontal' | 'vertical'>;
+  getAriaValues: (detail: SliderDetail) => SliderAriaValues;
   setValueFrom: (spectrum: AlloyComponent, detail: SliderDetail, value: number | SugarPosition) => void;
   setToMin: (spectrum: AlloyComponent, detail: SliderDetail) => void;
   setToMax: (spectrum: AlloyComponent, detail: SliderDetail) => void;

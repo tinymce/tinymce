@@ -1,7 +1,6 @@
 import { type ColourTypes, HsvColour, RgbaColour } from '@ephox/acid';
 import { type AlloyComponent, AlloyTriggers, Behaviour, Composing, Focusing, Sketcher, type SketchSpec, Slider, type SliderTypes, type UiSketcher } from '@ephox/alloy';
-import { Fun, Optional, Type } from '@ephox/katamari';
-import { Attribute } from '@ephox/sugar';
+import { Fun, Optional } from '@ephox/katamari';
 
 import * as ColourEvents from '../ColourEvents';
 import type { Untranslated } from '../I18n';
@@ -25,7 +24,7 @@ const paletteFactory = (translate: (key: Untranslated) => string, getClass: (key
     dom: {
       tag: 'canvas',
       attributes: {
-        role: 'presentation'
+        'aria-label': translate('aria.color.palette')
       },
       classes: [ getClass('sv-palette-spectrum') ]
     }
@@ -75,7 +74,6 @@ const paletteFactory = (translate: (key: Untranslated) => string, getClass: (key
   const setPaletteThumb = (slider: AlloyComponent, hex: ColourTypes.Hex): void => {
     const hsv = HsvColour.fromRgb(RgbaColour.fromHex(hex));
     Slider.setValue(slider, { x: hsv.saturation, y: 100 - hsv.value });
-    Attribute.set(slider.element, 'aria-valuetext', translate([ 'Saturation {0}%, Brightness {1}%', hsv.saturation, hsv.value ]));
   };
 
   const factory: UiSketcher.SingleSketchFactory<SaturationBrightnessPaletteDetail, SaturationBrightnessPaletteSpec> = (_detail): SketchSpec => {
@@ -85,9 +83,6 @@ const paletteFactory = (translate: (key: Untranslated) => string, getClass: (key
     });
 
     const onChange = (slider: AlloyComponent, _thumb: AlloyComponent, value: number | SliderTypes.SliderValue) => {
-      if (!Type.isNumber(value)) {
-        Attribute.set(slider.element, 'aria-valuetext', translate([ 'Saturation {0}%, Brightness {1}%', Math.floor(value.x), Math.floor(100 - value.y) ]));
-      }
       AlloyTriggers.emitWith(slider, ColourEvents.paletteUpdate, {
         value
       });
@@ -109,8 +104,7 @@ const paletteFactory = (translate: (key: Untranslated) => string, getClass: (key
       dom: {
         tag: 'div',
         attributes: {
-          'role': 'slider',
-          'aria-valuetext': translate([ 'Saturation {0}%, Brightness {1}%', 0, 0 ])
+          role: 'presentation'
         },
         classes: [ getClass('sv-palette') ]
       },

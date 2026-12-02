@@ -107,6 +107,12 @@ const spectrumPart = PartType.required({
       model.getValueFromEvent(simulatedEvent).map((value: number | SugarPosition) => model.setValueFrom(component, detail, value));
 
     return {
+      dom: {
+        attributes: {
+          role: 'slider',
+          ...model.ariaOrientation.fold(() => ({}), (orientation) => ({ 'aria-orientation': orientation }))
+        }
+      },
       behaviours: Behaviour.derive([
         // Move left and right along the spectrum
         Keying.config(

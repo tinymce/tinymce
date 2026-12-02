@@ -1,7 +1,9 @@
-import { ApproxStructure, Assertions } from '@ephox/agar';
-import { GuiFactory } from '@ephox/alloy';
+import { ApproxStructure, Assertions, UiFinder } from '@ephox/agar';
+import { GuiFactory, Slider } from '@ephox/alloy';
 import { describe, it } from '@ephox/bedrock-client';
 import { Optional } from '@ephox/katamari';
+import { Attribute, TextContent } from '@ephox/sugar';
+import { assert } from 'chai';
 
 import { renderSlider } from 'tinymce/themes/silver/ui/dialog/Slider';
 
@@ -40,5 +42,21 @@ describe('headless.tinymce.themes.silver.components.slider.SliderTest', () => {
       })),
       hook.component().element
     );
+  });
+
+  it('TINYMCE-15088: the focusable rail is a slider named by the label', () => {
+    const component = hook.component();
+    const rail = UiFinder.findIn(component.element, '.tox-slider__rail').getOrDie();
+    const label = UiFinder.findIn(component.element, '.tox-label').getOrDie();
+
+    assert.equal(Attribute.get(rail, 'role'), 'slider');
+    assert.equal(Attribute.get(rail, 'aria-orientation'), 'horizontal');
+    assert.equal(Attribute.get(rail, 'aria-labelledby'), Attribute.get(label, 'id'));
+    assert.equal(TextContent.get(label), 'test label');
+    assert.equal(Attribute.get(rail, 'aria-valuemin'), '0');
+    assert.equal(Attribute.get(rail, 'aria-valuemax'), '100');
+
+    Slider.setValue(component, 30);
+    assert.equal(Attribute.get(rail, 'aria-valuenow'), '30');
   });
 });

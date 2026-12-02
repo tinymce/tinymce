@@ -1,4 +1,5 @@
 import { Optional } from '@ephox/katamari';
+import { Attribute } from '@ephox/sugar';
 
 import { Keying } from '../../api/behaviour/Keying';
 import { Receiving } from '../../api/behaviour/Receiving';
@@ -10,6 +11,7 @@ import * as AlloyEvents from '../../api/events/AlloyEvents';
 import * as NativeEvents from '../../api/events/NativeEvents';
 import * as Channels from '../../api/messages/Channels';
 import type { CompositeSketchFactory } from '../../api/ui/UiSketcher';
+import * as AriaLabel from '../../aria/AriaLabel';
 import type { EventFormat, NativeSimulatedEvent } from '../../events/SimulatedEvent';
 import * as AlloyParts from '../../parts/AlloyParts';
 import type { SliderDetail, SliderSpec, SliderUpdateEvent, SliderValue } from '../types/SliderTypes';
@@ -27,6 +29,15 @@ const sketch: CompositeSketchFactory<SliderDetail, SliderSpec> = (detail: Slider
   const modelDetail = detail.model;
   const model = modelDetail.manager;
 
+  const updateAriaValues = (slider: AlloyComponent): void => {
+    const { min, max, now } = model.getAriaValues(detail);
+    Attribute.setAll(getSpectrum(slider).element, {
+      'aria-valuemin': min,
+      'aria-valuemax': max,
+      'aria-valuenow': now
+    });
+  };
+
   const refresh = (slider: AlloyComponent, thumb: AlloyComponent): void => {
     model.setPositionFromValue(slider, thumb, detail, {
       getLeftEdge,
@@ -35,6 +46,7 @@ const sketch: CompositeSketchFactory<SliderDetail, SliderSpec> = (detail: Slider
       getBottomEdge,
       getSpectrum
     });
+    updateAriaValues(slider);
   };
 
   const setValue = (slider: AlloyComponent, newValue: SliderValue): void => {
@@ -136,6 +148,9 @@ const sketch: CompositeSketchFactory<SliderDetail, SliderSpec> = (detail: Slider
         refresh(slider, thumb);
 
         const spectrum = getSpectrum(slider);
+        AlloyParts.getPart(slider, detail, 'label').each((label) => {
+          AriaLabel.labelledBy(spectrum.element, label.element);
+        });
         // Call onInit instead of onChange for the first value.
         detail.onInit(slider, thumb, spectrum, modelDetail.value.get());
       }),
