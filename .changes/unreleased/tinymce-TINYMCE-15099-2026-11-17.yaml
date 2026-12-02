@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: Screen readers announced URL fields in dialogs as invalid for relative URLs, anchors, URLs without a scheme or partial input. The `urlinput` component now uses `type="text"` with `inputmode="url"` instead of `type="url"`.
+time: 2026-11-17T12:00:00.000000+01:00
+custom:
+    Issue: TINYMCE-15099

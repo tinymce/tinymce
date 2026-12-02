@@ -11,6 +11,25 @@ describe('browser.tinymce.core.newline.NewlineInLiTest', () => {
     base_url: '/project/tinymce/js/tinymce'
   }, [], true);
 
+  const testEnterMidTextAboveNestedList = (listTag: 'ul' | 'ol') => {
+    const editor = hook.editor();
+    editor.setContent(`<${listTag}><li>abc 123<${listTag}><li>nested</li></${listTag}></li></${listTag}>`);
+    TinySelections.setCursor(editor, [ 0, 0, 0 ], 'abc'.length);
+    TinyContentActions.keydown(editor, Keys.enter());
+
+    TinyAssertions.assertContent(editor, [
+      `<${listTag}>`,
+      '<li>abc</li>',
+      '<li>&nbsp;123',
+      `<${listTag}>`,
+      '<li>nested</li>',
+      `</${listTag}>`,
+      '</li>',
+      `</${listTag}>`
+    ].join('\n'));
+    TinyAssertions.assertCursor(editor, [ 0, 1, 0 ], 0);
+  };
+
   it('TINY-12102: pressing enter in p inside li should insert a bogus br in new li', () => {
     const editor = hook.editor();
     editor.setContent(
@@ -225,6 +244,33 @@ describe('browser.tinymce.core.newline.NewlineInLiTest', () => {
     ].join('\n');
     TinyAssertions.assertContent(editor, expectedContent);
     TinyAssertions.assertCursor(editor, [ 0, 2, 0, 0, 0, 0, 0 ], 'abc'.length);
+  });
+
+  it('TINYMCE-15397: pressing Enter mid-text in an unordered list item above a nested list should move the text after the caret into the new item', () =>
+    testEnterMidTextAboveNestedList('ul')
+  );
+
+  it('TINYMCE-15397: pressing Enter mid-text in an ordered list item above a nested list should move the text after the caret into the new item', () =>
+    testEnterMidTextAboveNestedList('ol')
+  );
+
+  it('TINYMCE-15397: pressing Enter mid-text in formatted text above a nested list should keep the text and its formatting in the new item', () => {
+    const editor = hook.editor();
+    editor.setContent('<ul><li><strong>abc 123</strong><ul><li>nested</li></ul></li></ul>');
+    TinySelections.setCursor(editor, [ 0, 0, 0, 0 ], 'abc'.length);
+    TinyContentActions.keydown(editor, Keys.enter());
+
+    TinyAssertions.assertContent(editor, [
+      '<ul>',
+      '<li><strong>abc</strong></li>',
+      '<li><strong>&nbsp;123</strong>',
+      '<ul>',
+      '<li>nested</li>',
+      '</ul>',
+      '</li>',
+      '</ul>'
+    ].join('\n'));
+    TinyAssertions.assertCursor(editor, [ 0, 1, 0, 0 ], 0);
   });
 
   Arr.each([

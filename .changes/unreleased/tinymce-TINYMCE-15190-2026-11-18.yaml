@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: Toggling underline or strikethrough on subscript or superscript text inside a `code` element left empty `code` elements behind, which added extra whitespace around the text.
+time: 2026-11-18T12:00:00.000000+01:00
+custom:
+  Issue: TINYMCE-15190

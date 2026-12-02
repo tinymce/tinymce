@@ -1,9 +1,10 @@
-import { Arr, Optional, Type } from '@ephox/katamari';
+import { Arr, Optional, Strings, Type } from '@ephox/katamari';
 import { Compare, Css, Insert, PredicateExists, PredicateFilter, Remove, Replication, SugarElement, SugarNode, Traverse } from '@ephox/sugar';
 
 import type DOMUtils from '../api/dom/DOMUtils';
 import type Editor from '../api/Editor';
 import type Formatter from '../api/Formatter';
+import * as Bookmarks from '../bookmark/Bookmarks';
 import * as NodeStructureBookmark from '../bookmark/NodeStructureBookmark';
 
 import * as ApplyElementFormat from './ApplyElementFormat';
@@ -16,6 +17,7 @@ interface WrapperData {
   readonly container: SugarElement<Element>;
   readonly innerWrapper: SugarElement<Element>;
   readonly outerWrappers: SugarElement<Element>[];
+  readonly pathToScope: SugarElement<Node>[];
 }
 
 interface NormalizeRule {
@@ -66,8 +68,52 @@ const gatherWrapperData = (
       })
     ];
 
-    return { container, innerWrapper, outerWrappers };
+    return { container, innerWrapper, outerWrappers, pathToScope: [ scope, ...parents.slice(0, index) ] };
   });
+};
+
+const isBookmark = (node: SugarElement<Node>): boolean => Bookmarks.isBookmarkNode(node.dom);
+
+const isIgnorableSibling = (node: SugarElement<Node>): boolean =>
+  isBookmark(node) || SugarNode.isText(node) && Strings.isEmpty(node.dom.data);
+
+const hasOnlyIgnorableSiblings = (pathToScope: SugarElement<Node>[], getSiblings: (node: SugarElement<Node>) => SugarElement<Node>[]): boolean =>
+  Arr.forall(pathToScope, (node) => Arr.forall(getSiblings(node), isIgnorableSibling));
+
+const getSiblingsUntil = (
+  node: SugarElement<Node>,
+  getSibling: (node: SugarElement<Node>) => Optional<SugarElement<Node>>,
+  boundary: Optional<SugarElement<Node>>
+): SugarElement<Node>[] =>
+  getSibling(node)
+    .filter((sibling) => !boundary.exists((boundaryNode) => Compare.eq(boundaryNode, sibling)))
+    .map((sibling) => [ sibling, ...getSiblingsUntil(sibling, getSibling, boundary) ])
+    .getOr([]);
+
+const removeSplitRemnants = (remnants: SugarElement<Node>[]): void =>
+  Arr.each(remnants, (remnant) => {
+    if (!isBookmark(remnant)) {
+      Arr.each(PredicateFilter.descendants(remnant, isBookmark), (bookmark) => Insert.before(remnant, bookmark));
+      Remove.remove(remnant);
+    }
+  });
+
+// Splitting keeps empty clones of non-empty elements, such as code, so a side without content would leave empty wrappers behind
+const splitAroundScope = (domUtils: DOMUtils, container: SugarElement<Element>, scope: SugarElement<Element>, pathToScope: SugarElement<Node>[]): void => {
+  const isBeforeEmpty = hasOnlyIgnorableSiblings(pathToScope, Traverse.prevSiblings);
+  const isAfterEmpty = hasOnlyIgnorableSiblings(pathToScope, Traverse.nextSiblings);
+  const prevBoundary = Traverse.prevSibling(container);
+  const nextBoundary = Traverse.nextSibling(container);
+
+  if (Type.isNonNullable(domUtils.split(container.dom, scope.dom))) {
+    if (isBeforeEmpty) {
+      removeSplitRemnants(getSiblingsUntil(scope, Traverse.prevSibling, prevBoundary));
+    }
+
+    if (isAfterEmpty) {
+      removeSplitRemnants(getSiblingsUntil(scope, Traverse.nextSibling, nextBoundary));
+    }
+  }
 };
 
 const wrapChildrenInInnerWrapper = (
@@ -122,8 +168,8 @@ const normalizeFontSizeElementsInternal = (
       keepsDecoration,
       createFormatElement,
       removeFormatFromElement
-    ).each(({ container, innerWrapper, outerWrappers }) => {
-      domUtils.split(container.dom, fontSizeElement.dom);
+    ).each(({ container, innerWrapper, outerWrappers, pathToScope }) => {
+      splitAroundScope(domUtils, container, fontSizeElement, pathToScope);
       wrapChildrenInInnerWrapper(fontSizeElement, innerWrapper, hasFormat, keepsDecoration, removeFormatFromElement);
       wrapInOuterWrappers(fontSizeElement, outerWrappers);
     });

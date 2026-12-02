@@ -78,7 +78,10 @@ export const renderUrlInput = (
     inputClasses: [ 'tox-textfield' ],
     sandboxClasses: [ 'tox-dialog__popups' ],
     inputAttributes: {
-      type: 'url'
+      inputmode: 'url',
+      autocapitalize: 'none',
+      autocorrect: 'off',
+      spellcheck: 'false'
     },
     listRole: 'listbox',
     minChars: 0,
@@ -172,7 +175,7 @@ export const renderUrlInput = (
     },
 
     model: {
-      getDisplayText: (itemData) => itemData.value,
+      getDisplayText: (itemData) => itemData.value.trim(),
       selectsOver: false,
       populateFromBrowse: false
     },

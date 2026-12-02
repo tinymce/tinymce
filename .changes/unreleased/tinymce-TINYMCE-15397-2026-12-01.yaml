@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: Pressing Enter in the middle of a list item with a nested list removed the text after the caret.
+time: 2026-12-01T14:48:50.386808+10:00
+custom:
+    Issue: TINYMCE-15397

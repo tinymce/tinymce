@@ -2,7 +2,7 @@ import { ApproxStructure, Assertions, Keyboard, Keys, Mouse, type TestStore, UiC
 import { type AlloyComponent, Container, Disabling, Focusing, GuiFactory, Representing } from '@ephox/alloy';
 import { beforeEach, describe, it } from '@ephox/bedrock-client';
 import { Arr, Future, Optional } from '@ephox/katamari';
-import { Attribute, type SugarElement, SelectorFind, SugarDocument, Value } from '@ephox/sugar';
+import { Attribute, SelectorFind, SugarDocument, type SugarElement, Value } from '@ephox/sugar';
 import { assert } from 'chai';
 
 import type { ApiUrlData } from 'tinymce/themes/silver/backstage/UrlInputBackstage';
@@ -363,6 +363,35 @@ describe('headless.tinymce.themes.silver.components.urlinput.UrlInputTest', () =
     const sink = await pOpenSuggestionsForEmptyInput(getUnlabelledInput());
     assert.isUndefined(getListboxAriaLabel(sink));
     closeMenu();
+  });
+
+  it('TINYMCE-15099: should render a text input that still requests the URL keyboard and no text correction', () => {
+    const input = getInput().element;
+    assert.equal(Attribute.get(input, 'type'), 'text');
+    assert.equal(Attribute.get(input, 'inputmode'), 'url');
+    assert.equal(Attribute.get(input, 'autocapitalize'), 'none');
+    assert.equal(Attribute.get(input, 'autocorrect'), 'off');
+    assert.equal(Attribute.get(input, 'spellcheck'), 'false');
+  });
+
+  it('TINYMCE-15099: should not mark values the dialog accepts as invalid', () => {
+    const input: SugarElement<HTMLInputElement> = getInput().element;
+    Arr.each([ 'a', '#a', '/page', 'www', '' ], (value) => {
+      UiControls.setValue(input, value);
+      assert.isTrue(input.dom.validity.valid, `"${value}" should be natively valid`);
+    });
+  });
+
+  it('TINYMCE-15099: should trim values set by code', () => {
+    const input = getInput();
+
+    Representing.setValue(input, { value: '  http://tiny.cloud/a  ', meta: {}});
+    assert.equal(Value.get(input.element), 'http://tiny.cloud/a', 'Value set on the input');
+    assert.equal(Representing.getValue(input).value, 'http://tiny.cloud/a', 'Value set on the input');
+
+    Representing.setValue(getFirstComponent(), { value: '\thttp://tiny.cloud/b \n', meta: {}});
+    assert.equal(Value.get(input.element), 'http://tiny.cloud/b', 'Value set on the form field');
+    assert.equal(Representing.getValue(input).value, 'http://tiny.cloud/b', 'Value set on the form field');
   });
 
   // TINY-10465 - Address tests below, these are using custom tooltips so querying for title attributes are no longer relevant
