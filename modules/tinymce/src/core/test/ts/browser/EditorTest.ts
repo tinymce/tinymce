@@ -1,6 +1,6 @@
 import { UiFinder, Waiter } from '@ephox/agar';
 import { context, describe, it } from '@ephox/bedrock-client';
-import { Fun, Obj } from '@ephox/katamari';
+import { Arr, Fun, Obj } from '@ephox/katamari';
 import { PlatformDetection } from '@ephox/sand';
 import { Attribute, Class, SugarBody } from '@ephox/sugar';
 import { McEditor, TinyAssertions, TinyHooks, TinySelections } from '@ephox/wrap-mcagar';
@@ -105,6 +105,42 @@ describe('browser.tinymce.core.EditorTest', () => {
 
     editor.setContent(`<p><a href="${nonHttpLink}">test</a></p>`);
     assert.equal(editor.getContent(), `<p><a href="${nonHttpLink}">test</a></p>`, 'urls - relativeURLs: TINY-10153');
+  });
+
+  it('TINYMCE-15348: urls - URLs that URI reads as the document host but the browser reads as another origin should not be converted', () => {
+    const editor = hook.editor();
+    editor.documentBaseURI = new URI('http://www.site.com/dirA/');
+    const urls = [ 'http://www.somesite.com\\@www.site.com/test.html', 'http://www.somesite.com?@www.site.com/test.html', 'http://www.somesite.com#@www.site.com/test.html' ];
+
+    Arr.each([[ true, false ], [ false, true ], [ false, false ]], ([ relativeUrls, removeScriptHost ]) => {
+      editor.options.set('relative_urls', relativeUrls);
+      editor.options.set('remove_script_host', removeScriptHost);
+      Arr.each(urls, (url) => {
+        assert.equal(editor.convertURL(url, 'href', 'a'), url, `"${url}" with relative_urls: ${relativeUrls}, remove_script_host: ${removeScriptHost}`);
+      });
+    });
+
+    editor.options.unset('relative_urls');
+    editor.options.unset('remove_script_host');
+  });
+
+  it('TINYMCE-15348: urls - URLs that would convert into a URL for another origin should not be converted', () => {
+    const editor = hook.editor();
+    editor.documentBaseURI = new URI('http://www.site.com/');
+
+    Arr.each([
+      { relativeUrls: true, removeScriptHost: false, urls: [ 'http://www.site.com///www.somesite.com/test.html' ] },
+      { relativeUrls: false, removeScriptHost: true, urls: [ 'http://www.site.com///www.somesite.com/test.html', 'http://www.site.com/\\www.somesite.com/test.html' ] }
+    ], ({ relativeUrls, removeScriptHost, urls }) => {
+      editor.options.set('relative_urls', relativeUrls);
+      editor.options.set('remove_script_host', removeScriptHost);
+      Arr.each(urls, (url) => {
+        assert.equal(editor.convertURL(url, 'src', 'iframe'), url, `"${url}" with relative_urls: ${relativeUrls}, remove_script_host: ${removeScriptHost}`);
+      });
+    });
+
+    editor.options.unset('relative_urls');
+    editor.options.unset('remove_script_host');
   });
 
   it('TBA: urls - absoluteURLs', () => {

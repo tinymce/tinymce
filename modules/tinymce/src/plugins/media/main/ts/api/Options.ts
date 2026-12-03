@@ -64,6 +64,9 @@ const getUrlResolver = option<MediaResolver | undefined>('media_url_resolver');
 const hasAltSource = option<boolean>('media_alt_source');
 const hasPoster = option<boolean>('media_poster');
 const hasDimensions = option<boolean>('media_dimensions');
+const shouldSandboxIframes = option('sandbox_iframes');
+const getSandboxIframesExclusions = option('sandbox_iframes_exclusions');
+const shouldConvertUnsafeEmbeds = option('convert_unsafe_embeds');
 
 export {
   register,
@@ -75,5 +78,8 @@ export {
   getUrlResolver,
   hasAltSource,
   hasPoster,
-  hasDimensions
+  hasDimensions,
+  shouldSandboxIframes,
+  getSandboxIframesExclusions,
+  shouldConvertUnsafeEmbeds
 };

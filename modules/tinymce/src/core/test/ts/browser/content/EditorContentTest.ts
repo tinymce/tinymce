@@ -423,6 +423,130 @@ describe('browser.tinymce.core.content.EditorContentTest', () => {
               TinyAssertions.assertContent(editor, '<p><iframe src="https://tiny.cloud"></iframe></p>');
             });
           });
+
+          context('sandbox_iframes_exclusions with relative_urls', () => {
+            const hook = TinyHooks.bddSetupLight<Editor>({
+              ...options,
+              base_url: '/project/tinymce/js/tinymce',
+              sandbox_iframes: true,
+              sandbox_iframes_exclusions: [ 'tiny.cloud' ],
+              document_base_url: 'https://example.com/editor/',
+              relative_urls: true
+            }, []);
+
+            it('TINYMCE-15348: Iframe src for an excluded host that URI reads as the document host should not be converted to a relative URL', () => {
+              const editor = hook.editor();
+              Arr.each([ 'https://tiny.cloud\\@example.com/payload', 'https://tiny.cloud?@example.com/payload', 'https://tiny.cloud#@example.com/payload' ], (src) => {
+                editor.setContent(`<iframe src="${src}"></iframe>`);
+                TinyAssertions.assertContent(editor, `<p><iframe src="${src}"></iframe></p>`);
+              });
+            });
+
+            it('TINYMCE-15348: Iframe with an excluded host should not be sandboxed and keep its absolute URL', () => {
+              const editor = hook.editor();
+              editor.setContent('<iframe src="https://tiny.cloud/embed/abc"></iframe>');
+              TinyAssertions.assertContent(editor, '<p><iframe src="https://tiny.cloud/embed/abc"></iframe></p>');
+            });
+          });
+
+          context('sandbox_iframes_exclusions with the document host excluded and relative_urls', () => {
+            const hook = TinyHooks.bddSetupLight<Editor>({
+              ...options,
+              base_url: '/project/tinymce/js/tinymce',
+              sandbox_iframes: true,
+              sandbox_iframes_exclusions: [ 'tiny.cloud' ],
+              document_base_url: 'https://tiny.cloud/',
+              relative_urls: true
+            }, []);
+
+            it('TINYMCE-15348: Unsandboxed iframe src should not be converted to a URL for another origin', () => {
+              const editor = hook.editor();
+              editor.setContent('<iframe src="https://tiny.cloud///attacker.invalid/payload"></iframe>');
+              TinyAssertions.assertContent(editor, '<p><iframe src="https://tiny.cloud///attacker.invalid/payload"></iframe></p>');
+            });
+          });
+
+          context('sandbox_iframes_exclusions with the document host excluded and absolute urls without the script host', () => {
+            const hook = TinyHooks.bddSetupLight<Editor>({
+              ...options,
+              base_url: '/project/tinymce/js/tinymce',
+              sandbox_iframes: true,
+              sandbox_iframes_exclusions: [ 'tiny.cloud' ],
+              document_base_url: 'https://tiny.cloud/',
+              relative_urls: false,
+              remove_script_host: true
+            }, []);
+
+            it('TINYMCE-15348: Unsandboxed iframe src should not be converted to a URL for another origin', () => {
+              const editor = hook.editor();
+              editor.setContent('<iframe src="https://tiny.cloud///attacker.invalid/payload"></iframe>');
+              TinyAssertions.assertContent(editor, '<p><iframe src="https://tiny.cloud///attacker.invalid/payload"></iframe></p>');
+
+              editor.setContent('<iframe src="https://tiny.cloud/\\attacker.invalid/payload"></iframe>');
+              TinyAssertions.assertContent(editor, '<p><iframe src="https://tiny.cloud/\\attacker.invalid/payload"></iframe></p>');
+            });
+          });
+
+          context('sandbox_iframes_exclusions defaults', () => {
+            const hook = TinyHooks.bddSetupLight<Editor>({
+              ...options,
+              base_url: '/project/tinymce/js/tinymce'
+            }, []);
+
+            // The editor's own parser is used so that no iframe is added to the document and loaded
+            const parseIframe = (editor: Editor, html: string): AstNode => {
+              const iframes = editor.parser.parse(html).getAll('iframe');
+              assert.lengthOf(iframes, 1, `"${html}" should be parsed to one iframe`);
+              return iframes[0];
+            };
+
+            const assertSandboxed = (editor: Editor, src: string, expected: boolean) => {
+              const iframe = parseIframe(editor, `<iframe src="${src}"></iframe>`);
+              assert.equal(iframe.attr('src'), src, 'src should not be modified');
+              assert.equal(iframe.attr('sandbox'), expected ? '' : undefined, `iframe with src "${src}" should ${expected ? '' : 'not '}be sandboxed`);
+            };
+
+            it('TINYMCE-15348: Iframe with an absolute URL for a default excluded host should not be sandboxed, with or without "www."', () => {
+              const editor = hook.editor();
+              Arr.each([ 'https://youtube.com/embed/abc', 'https://www.youtube.com/embed/abc', 'http://youtube.com/embed/abc' ], (src) => {
+                assertSandboxed(editor, src, false);
+              });
+            });
+
+            it('TINYMCE-15348: Iframe with a genuine video embed URL should not be sandboxed and should keep its URL', () => {
+              const editor = hook.editor();
+              editor.setContent('<iframe src="https://www.youtube.com/embed/abc?rel=0" width="560" height="314" allowfullscreen="allowfullscreen"></iframe>');
+              TinyAssertions.assertContent(editor, '<p><iframe src="https://www.youtube.com/embed/abc?rel=0" width="560" height="314" allowfullscreen="allowfullscreen"></iframe></p>');
+            });
+
+            it('TINYMCE-15348: Iframe with a default excluded host outside the host of an absolute URL, or in a relative URL, should be sandboxed', () => {
+              const editor = hook.editor();
+              Arr.each([
+                'https://example.com?@youtube.com/',
+                'https://example.com?@www.youtube.com/',
+                'www.youtube.com/embed/abc',
+                'user@youtube.com/embed/abc',
+                'http:user@youtube.com/embed/abc',
+                '//www.youtube.com/embed/abc'
+              ], (src) => {
+                assertSandboxed(editor, src, true);
+              });
+            });
+
+            it('TINYMCE-15348: Iframe with a host that is not excluded or a malformed URL should be sandboxed', () => {
+              const editor = hook.editor();
+              Arr.each([ 'https://example.com/embed/abc', 'https://www.example.com/', 'https://', 'https://youtube.com:port/', 'abc' ], (src) => {
+                assertSandboxed(editor, src, true);
+              });
+            });
+
+            it('TINYMCE-15348: Converted object and embed elements should use the same exclusion check as iframes', () => {
+              const editor = hook.editor();
+              assert.equal(parseIframe(editor, '<object data="www.youtube.com/embed/abc"></object>').attr('sandbox'), '');
+              assert.equal(parseIframe(editor, '<embed src="user@youtube.com/embed/abc">').attr('sandbox'), '');
+              assert.isUndefined(parseIframe(editor, '<object data="https://www.youtube.com/embed/abc"></object>').attr('sandbox'));
+            });
+          });
         });
 
         context('Convert unsafe embeds', () => {

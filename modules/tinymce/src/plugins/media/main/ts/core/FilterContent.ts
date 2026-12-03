@@ -3,6 +3,8 @@ import { Arr, Obj, Optional, Type } from '@ephox/katamari';
 import type Editor from 'tinymce/core/api/Editor';
 import type AstNode from 'tinymce/core/api/html/Node';
 
+import * as Options from '../api/Options';
+
 import * as Nodes from './Nodes';
 import * as Sanitize from './Sanitize';
 
@@ -17,6 +19,12 @@ const createNonScriptingDocument = () => {
 
   nonNonScriptingDocument = new DOMParser().parseFromString('', 'text/html');
   return nonNonScriptingDocument;
+};
+
+// TINYMCE-15349: An object or embed is replaced with another element by the parser when convert_unsafe_embeds is enabled
+const findConvertedEmbed = (editor: Editor, realElmName: string, fragment: AstNode): AstNode | undefined => {
+  const isConverted = (realElmName === 'object' || realElmName === 'embed') && Options.shouldConvertUnsafeEmbeds(editor);
+  return isConverted ? Arr.find(fragment.children(), (child) => child.type === 1).getOrUndefined() : undefined;
 };
 
 const buildMediaElement = (editor: Editor, node: AstNode) => {
@@ -79,7 +87,7 @@ const buildMediaElement = (editor: Editor, node: AstNode) => {
   }
 
   const fragment = Sanitize.parseAndSanitize(editor, element.outerHTML);
-  const newElement = fragment.getAll(realElmName)[0];
+  const newElement = fragment.getAll(realElmName)[0] ?? findConvertedEmbed(editor, realElmName, fragment);
 
   if (Type.isNonNullable(newElement)) {
     if (!Type.isString(innerHtml)) {

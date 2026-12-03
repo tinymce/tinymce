@@ -33,7 +33,8 @@ describe('browser.tinymce.plugins.media.SanitizationTest', () => {
 
   it('TINY-14357: javascript urls in object should not be allowed', () => runTest({
     inputHtml: '<p data-mce-object="object" data-mce-p-data="javascript:alert(1)">x</p>',
-    expectedHtml: '<object></object>'
+    // TINYMCE-15349: convert_unsafe_embeds is enabled by default, so the object is converted in the same way as other content
+    expectedHtml: '<iframe sandbox=""></iframe>'
   }));
 
   it('TINY-14357: scripts as data-mce-object should not be allowed', () => runTest({
