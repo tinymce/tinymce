@@ -1,0 +1,6 @@
+project: tinymce
+kind: Security
+body: Fixed media content bypassing the `sandbox_iframes`, `sandbox_iframes_exclusions` and `convert_unsafe_embeds` options when embedded inside `video` or `audio` elements or restored from saved media content.
+time: 2026-11-26T12:57:48.000000+10:00
+custom:
+    Issue: TINYMCE-15349

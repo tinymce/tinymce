@@ -1,0 +1,6 @@
+project: tinymce
+kind: Security
+body: Fixed iframes from hosts not listed in `sandbox_iframes_exclusions` not being sandboxed in some cases.
+time: 2026-11-26T12:35:00.000000+10:00
+custom:
+    Issue: TINYMCE-15348

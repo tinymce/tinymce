@@ -83,6 +83,22 @@ export interface EditorConstructor {
 const DOM = DOMUtils.DOM;
 const extend = Tools.extend, each = Tools.each;
 
+// TINYMCE-15348: URI can parse a URL differently than the browser, e.g. it reads `example.com` as the host of `https://youtube.com\@example.com/`
+// and keeps `\` and repeated `/` in paths, so a converted URL like `//attacker.invalid/x` or `/\attacker.invalid/x` can resolve to another origin.
+// So the browser decides whether the converted URL still points to the same origin as the original.
+const keepsOrigin = (url: string, converted: string, documentBaseURI: URI): boolean => {
+  try {
+    const base = new URL(documentBaseURI.getURI());
+    if (base.protocol !== 'http:' && base.protocol !== 'https:') {
+      return true;
+    }
+    const origin = new URL(url, base).origin;
+    return origin === base.origin && new URL(converted, base).origin === origin;
+  } catch {
+    return true;
+  }
+};
+
 /**
  * Include Editor API docs.
  *
@@ -1112,15 +1128,11 @@ class Editor implements EditorObservable {
       return url;
     }
 
-    // Convert to relative
-    if (getOption('relative_urls')) {
-      return self.documentBaseURI.toRelative(url);
-    }
+    const converted = getOption('relative_urls')
+      ? self.documentBaseURI.toRelative(url)
+      : self.documentBaseURI.toAbsolute(url, getOption('remove_script_host'));
 
-    // Convert to absolute
-    url = self.documentBaseURI.toAbsolute(url, getOption('remove_script_host'));
-
-    return url;
+    return keepsOrigin(url, converted, self.documentBaseURI) ? converted : url;
   }
 
   /**

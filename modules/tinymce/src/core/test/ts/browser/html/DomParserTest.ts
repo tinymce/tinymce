@@ -1006,6 +1006,24 @@ describe('browser.tinymce.core.html.DomParserTest', () => {
         blobCache.destroy();
       });
 
+      it('does not extract base64 uris from non-image elements or from urls that only contain data: in their path', () => {
+        const blobCache = BlobCache();
+        const parser = DomParser({ blob_cache: blobCache, allow_svg_data_urls: true, ...scenario.settings });
+        const payload = btoa('<script>alert(1)</script>');
+        const pathUri = `https://www.youtube.com/data:text/html;base64,${payload}`;
+        const svgUri = `data:image/svg+xml;base64,${payload}`;
+        const serializedHtml = serializer.serialize(parser.parse(
+          `<iframe src="${pathUri}"></iframe>` +
+          `<iframe src="${svgUri}"></iframe>` +
+          `<p><img src="${pathUri}"></p>`
+        ));
+
+        assert.isUndefined(blobCache.findFirst((bi) => bi.base64() === payload), 'Nothing should be added to the blob cache');
+        assert.notInclude(serializedHtml, 'blob:', 'No src should be rewritten to a blob uri');
+        assert.include(serializedHtml, `src="${pathUri}"`, 'URL with data: in its path should be left as is');
+        blobCache.destroy();
+      });
+
       it('duplicate base64 uris added only once to blobcache if blob cache is provided', () => {
         const blobCache = BlobCache();
         const parser = DomParser({ blob_cache: blobCache, ...scenario.settings });
@@ -1632,6 +1650,56 @@ describe('browser.tinymce.core.html.DomParserTest', () => {
           it('TINY-10350: iframes with no src should be sandboxed when sandbox_iframes: true', () => {
             const serialized = serializer.serialize(parser.parse('<iframe></iframe>'));
             assert.equal(serialized, '<iframe sandbox=""></iframe>');
+          });
+
+          it('TINYMCE-15348: iframes should not be sandboxed when the URL is an absolute http(s) URL for an excluded host', () => {
+            Arr.each([
+              'https://tiny.cloud/embed/abc',
+              'http://www.tiny.cloud/embed/abc',
+              'https://tiny.cloud:8443/embed/abc?rel=0#t=1',
+              'https://user@tiny.cloud/embed/abc'
+            ], (src) => testSandboxIframeExclusions(src, `<iframe src="${src}"></iframe>`)());
+          });
+
+          it('TINYMCE-15348: iframes should be sandboxed when the excluded host is not the host of the URL', () => {
+            Arr.each([
+              'https://example.com?@tiny.cloud/',
+              'https://example.com?a=b@www.tiny.cloud/embed/abc',
+              'https://example.com#@tiny.cloud/',
+              'https://example.com/tiny.cloud/',
+              'https://tiny.cloud@example.com/'
+            ], (src) => testSandboxIframeExclusions(src, `<iframe src="${src}" sandbox=""></iframe>`)());
+          });
+
+          it('TINYMCE-15348: iframes with a relative or schemeless URL should be sandboxed', () => {
+            Arr.each([
+              'www.tiny.cloud/embed/abc',
+              'www.tiny.cloud/../embed/abc',
+              'user@tiny.cloud/embed/abc',
+              'http:user@tiny.cloud/embed/abc',
+              'https:/www.tiny.cloud/embed/abc',
+              '//www.tiny.cloud/embed/abc'
+            ], (src) => testSandboxIframeExclusions(src, `<iframe src="${src}" sandbox=""></iframe>`)());
+          });
+
+          it('TINYMCE-15348: iframes with a malformed URL should be sandboxed', () => {
+            Arr.each([
+              'https://',
+              'https://tiny.cloud:port/',
+              'https://[tiny.cloud]/'
+            ], (src) => testSandboxIframeExclusions(src, `<iframe src="${src}" sandbox=""></iframe>`)());
+          });
+
+          it('TINYMCE-15348: converted object and embed elements should use the same exclusion check as iframes', () => {
+            const convertParser = DomParser({ ...scenario.settings, convert_unsafe_embeds: true, sandbox_iframes: true, sandbox_iframes_exclusions: exclusions });
+            const convert = (html: string) => serializer.serialize(convertParser.parse(html));
+
+            assert.equal(convert('<object data="https://www.tiny.cloud/embed/abc"></object>'), '<iframe src="https://www.tiny.cloud/embed/abc"></iframe>');
+            assert.equal(convert('<embed src="https://www.tiny.cloud/embed/abc">'), '<iframe src="https://www.tiny.cloud/embed/abc"></iframe>');
+            assert.equal(convert('<object data="www.tiny.cloud/embed/abc"></object>'), '<iframe src="www.tiny.cloud/embed/abc" sandbox=""></iframe>');
+            assert.equal(convert('<embed src="www.tiny.cloud/embed/abc">'), '<iframe src="www.tiny.cloud/embed/abc" sandbox=""></iframe>');
+            assert.equal(convert('<object data="https://example.com?@tiny.cloud/"></object>'), '<iframe src="https://example.com?@tiny.cloud/" sandbox=""></iframe>');
+            assert.equal(convert('<embed src="user@tiny.cloud/embed/abc">'), '<iframe src="user@tiny.cloud/embed/abc" sandbox=""></iframe>');
           });
         });
       });

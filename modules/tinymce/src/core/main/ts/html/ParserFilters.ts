@@ -20,7 +20,7 @@ const registerBase64ImageFilter = (parser: DomParser, settings: DomParserSetting
     const processImage = (img: AstNode): void => {
       const inputSrc = img.attr('src');
 
-      if (isInternalImageSource(img) || isBogusImage(img) || Type.isNullable(inputSrc)) {
+      if (img.name !== 'img' || isInternalImageSource(img) || isBogusImage(img) || Type.isNullable(inputSrc)) {
         return;
       }
 

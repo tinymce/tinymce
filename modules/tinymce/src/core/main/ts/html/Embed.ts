@@ -1,6 +1,5 @@
 
-import { Arr, Optional, Strings, Type } from '@ephox/katamari';
-import { Url } from '@ephox/polaris';
+import { Arr, Strings, Type } from '@ephox/katamari';
 
 import AstNode from '../api/html/Node';
 
@@ -11,8 +10,43 @@ interface EmbedAttrs {
   readonly height?: string;
 }
 
+const isAbsoluteHttpUrl = (src: string): boolean => {
+  const lowerSrc = src.toLowerCase();
+  return Strings.startsWith(lowerSrc, 'http://') || Strings.startsWith(lowerSrc, 'https://');
+};
+
+const removeWwwPrefix = (host: string): string =>
+  Strings.startsWith(host, 'www.') ? host.substring(4) : host;
+
+// TINYMCE-15348: The host is read with the platform URL parser, so it is the same host the browser will request.
+// Only a src written as an absolute http(s) URL has a host. Anything that could be resolved against the
+// document URL (relative, schemeless, or a scheme without `//`) has none and so can never match an exclusion.
+const getIframeHost = (src: string): string | undefined => {
+  if (!isAbsoluteHttpUrl(src)) {
+    return undefined;
+  }
+
+  try {
+    return new URL(src).hostname;
+  } catch {
+    return undefined;
+  }
+};
+
+const isExcludedHost = (host: string, exclusions: string[]): boolean => {
+  const normalizedHost = removeWwwPrefix(host);
+  return Arr.exists(exclusions, (exclusion) => exclusion.toLowerCase() === normalizedHost);
+};
+
+const isExcludedSrc = (src: string, exclusions: string[]): boolean => {
+  const host = getIframeHost(src);
+  return Type.isString(host) && isExcludedHost(host, exclusions);
+};
+
 const sandboxIframe = (iframeNode: AstNode, exclusions: string[]): void => {
-  if (Optional.from(iframeNode.attr('src')).bind(Url.extractHost).forall((host) => !Arr.contains(exclusions, host))) {
+  const src = iframeNode.attr('src');
+
+  if (!Type.isString(src) || !isExcludedSrc(src, exclusions)) {
     iframeNode.attr('sandbox', '');
   }
 };
@@ -51,5 +85,7 @@ const createSafeEmbed = ({ type, src, width, height }: EmbedAttrs = {}, sandboxI
 
 export {
   createSafeEmbed,
+  isExcludedSrc,
+  removeWwwPrefix,
   sandboxIframe
 };
