@@ -10,6 +10,7 @@ export interface FancyActionArgsMap {
   inserttable: { numRows: number; numColumns: number };
   colorswatch: { value: string };
   imageselect: { value: string };
+  choicegrid: { value: string };
 }
 
 interface BaseFancyMenuItemSpec<T extends keyof FancyActionArgsMap> {
@@ -43,7 +44,16 @@ export interface ImageSelectMenuItemSpec extends BaseFancyMenuItemSpec<'imagesel
   };
 }
 
-export type FancyMenuItemSpec = InsertTableMenuItemSpec | ColorSwatchMenuItemSpec | ImageSelectMenuItemSpec;
+export interface ChoiceGridMenuItemSpec extends BaseFancyMenuItemSpec<'choicegrid'> {
+  fancytype: 'choicegrid';
+  select?: (value: string) => boolean;
+  initData: {
+    columns: number;
+    items: ChoiceMenuItemSpec[];
+  };
+}
+
+export type FancyMenuItemSpec = InsertTableMenuItemSpec | ColorSwatchMenuItemSpec | ImageSelectMenuItemSpec | ChoiceGridMenuItemSpec;
 
 interface BaseFancyMenuItem<T extends keyof FancyActionArgsMap> {
   type: 'fancymenuitem';
@@ -76,7 +86,16 @@ export interface ImageSelectMenuItem extends BaseFancyMenuItem<'imageselect'> {
   };
 }
 
-export type FancyMenuItem = InsertTableMenuItem | ColorSwatchMenuItem | ImageSelectMenuItem;
+export interface ChoiceGridMenuItem extends BaseFancyMenuItem<'choicegrid'> {
+  fancytype: 'choicegrid';
+  select: Optional<(value: string) => boolean>;
+  initData: {
+    columns: number;
+    items: ChoiceMenuItemSpec[];
+  };
+}
+
+export type FancyMenuItem = InsertTableMenuItem | ColorSwatchMenuItem | ImageSelectMenuItem | ChoiceGridMenuItem;
 
 const baseFields = [
   ComponentSchema.type,
@@ -107,10 +126,20 @@ const imageSelectFields = [
   ])
 ].concat(baseFields);
 
+const choiceGridFields = [
+  FieldSchema.optionFunction('select'),
+  FieldSchema.requiredObjOf('initData', [
+    FieldSchema.requiredNumber('columns'),
+    // Note: We don't validate the items as they are instead validated by choiceschema when rendering
+    FieldSchema.defaultedArrayOf('items', [], ValueType.anyValue())
+  ])
+].concat(baseFields);
+
 export const fancyMenuItemSchema = StructureSchema.choose('fancytype', {
   inserttable: insertTableFields,
   colorswatch: colorSwatchFields,
-  imageselect: imageSelectFields
+  imageselect: imageSelectFields,
+  choicegrid: choiceGridFields
 });
 
 export const createFancyMenuItem = (spec: FancyMenuItemSpec): Result<FancyMenuItem, StructureSchema.SchemaError<any>> =>

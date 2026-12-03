@@ -7,7 +7,7 @@ import { type ChoiceMenuItem, type ChoiceMenuItemInstanceApi, type ChoiceMenuIte
 import type { ContextMenuApi, ContextMenuContents, ContextMenuItem, ContextSubMenu } from '../components/menu/ContextMenu';
 import {
   createFancyMenuItem, type ColorSwatchMenuItem, type ColorSwatchMenuItemSpec, type FancyActionArgsMap, type FancyMenuItem, type FancyMenuItemSpec, type InsertTableMenuItem,
-  type InsertTableMenuItemSpec, type ImageSelectMenuItem, type ImageSelectMenuItemSpec
+  type InsertTableMenuItemSpec, type ImageSelectMenuItem, type ImageSelectMenuItemSpec, type ChoiceGridMenuItem, type ChoiceGridMenuItemSpec
 } from '../components/menu/FancyMenuItem';
 import { type ResetImageItem, type ResetImageItemSpec, createResetImageItem, type ImageMenuItem, type ImageMenuItemInstanceApi, type ImageMenuItemSpec, createImageMenuItem } from '../components/menu/ImageMenuItem';
 import { createMenuItem, type MenuItem, type MenuItemInstanceApi, type MenuItemSpec } from '../components/menu/MenuItem';
@@ -45,6 +45,8 @@ export type {
   ResetImageItemSpec,
   ImageSelectMenuItem,
   ImageSelectMenuItemSpec,
+  ChoiceGridMenuItem,
+  ChoiceGridMenuItemSpec,
   SeparatorMenuItem,
   SeparatorMenuItemSpec,
   ContextMenuApi,

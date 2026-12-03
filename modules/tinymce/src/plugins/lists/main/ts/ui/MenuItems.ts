@@ -26,6 +26,23 @@ const register = (editor: Editor): void => {
       return Util.isOlNode(parentList) ? [ 'listprops' ] : [ ];
     }
   });
+
+  if (!editor.hasPlugin('advlist')) {
+    const exec = (command: string) => () => editor.execCommand(command);
+    editor.ui.registry.addToggleMenuItem('numlist', {
+      text: 'Numbered list',
+      icon: 'ordered-list',
+      onAction: exec('InsertOrderedList'),
+      onSetup: Util.setupToggleHandler(editor, 'OL')
+    });
+
+    editor.ui.registry.addToggleMenuItem('bullist', {
+      text: 'Bullet list',
+      icon: 'unordered-list',
+      onAction: exec('InsertUnorderedList'),
+      onSetup: Util.setupToggleHandler(editor, 'UL')
+    });
+  }
 };
 
 export {

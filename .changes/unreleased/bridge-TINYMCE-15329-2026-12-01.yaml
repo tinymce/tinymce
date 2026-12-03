@@ -1,0 +1,6 @@
+project: bridge
+kind: Added
+body: New `choicegrid` fancy menu item type that shows a grid of choice items with icons.
+time: 2026-12-01T14:12:08.501407+01:00
+custom:
+    Issue: TINYMCE-15329

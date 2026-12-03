@@ -1,5 +1,3 @@
-import { Arr, Obj, Type } from '@ephox/katamari';
-
 import type Editor from 'tinymce/core/api/Editor';
 import type { NodeChangeEvent } from 'tinymce/core/api/EventTypes';
 import type { Menu, Toolbar } from 'tinymce/core/api/ui/Ui';
@@ -7,22 +5,9 @@ import Tools from 'tinymce/core/api/util/Tools';
 
 import * as Options from '../api/Options';
 import * as Actions from '../core/Actions';
+import * as ListStyles from '../core/ListStyles';
+import { ListType } from '../core/ListStyles';
 import * as ListUtils from '../core/ListUtils';
-
-const enum ListType {
-  OrderedList = 'OL',
-  UnorderedList = 'UL'
-}
-
-// <ListStyles>
-const styleValueToText = (styleValue: string): string => {
-  return styleValue.replace(/\-/g, ' ').replace(/\b\w/g, (chr) => {
-    return chr.toUpperCase();
-  });
-};
-
-const normalizeStyleValue = (styleValue: string | undefined): string =>
-  Type.isNullable(styleValue) || styleValue === 'default' ? '' : styleValue;
 
 const makeSetupHandler = (editor: Editor, nodeName: ListType) => (api: Toolbar.ToolbarSplitButtonInstanceApi | Toolbar.ToolbarToggleButtonInstanceApi) => {
   const updateButtonState = (editor: Editor, parents: Node[]) => {
@@ -36,13 +21,7 @@ const makeSetupHandler = (editor: Editor, nodeName: ListType) => (api: Toolbar.T
 };
 
 const addSplitButton = (editor: Editor, id: string, tooltip: string, cmd: string, nodeName: ListType, styles: string[]): void => {
-  const listStyleTypeAliases: Record<string, string> = {
-    'lower-latin': 'lower-alpha',
-    'upper-latin': 'upper-alpha',
-    'lower-alpha': 'lower-latin',
-    'upper-alpha': 'upper-latin'
-  };
-  const stylesContainsAliasMap = Obj.map(listStyleTypeAliases, (alias) => Arr.contains(styles, alias));
+  const isStyleSelected = ListStyles.makeStyleSelectedPredicate(editor, styles);
 
   editor.ui.registry.addSplitButton(id, {
     tooltip,
@@ -52,15 +31,11 @@ const addSplitButton = (editor: Editor, id: string, tooltip: string, cmd: string
     columns: nodeName === ListType.OrderedList ? 3 : 4,
     fetch: (callback) => {
       const items = Tools.map(styles, (styleValue): Menu.ChoiceMenuItemSpec => {
-        const iconStyle = nodeName === ListType.OrderedList ? 'num' : 'bull';
-        const iconName = styleValue === 'decimal' ? 'default' : styleValue;
-        const itemValue = normalizeStyleValue(styleValue);
-        const displayText = styleValueToText(styleValue);
         return {
           type: 'choiceitem',
-          value: itemValue,
-          icon: 'list-' + iconStyle + '-' + iconName,
-          text: displayText
+          value: ListStyles.normalizeStyleValue(styleValue),
+          icon: ListStyles.getStyleIconName(nodeName, styleValue),
+          text: ListStyles.styleValueToText(styleValue)
         };
       });
       callback(items);
@@ -69,22 +44,19 @@ const addSplitButton = (editor: Editor, id: string, tooltip: string, cmd: string
     onItemAction: (_splitButtonApi, value) => {
       Actions.applyListFormat(editor, nodeName, value);
     },
-    select: (value) => {
-      const listStyleType = ListUtils.getSelectedStyleType(editor);
-      return listStyleType.exists((listStyle) => value === listStyle || (listStyleTypeAliases[listStyle] === value && !stylesContainsAliasMap[value]));
-    },
+    select: isStyleSelected,
     onSetup: makeSetupHandler(editor, nodeName)
   });
 };
 
-const addButton = (editor: Editor, id: string, tooltip: string, cmd: string, nodeName: ListType, styleValue: string): void => {
+const addButton = (editor: Editor, id: string, tooltip: string, nodeName: ListType, styleValue: string): void => {
   editor.ui.registry.addToggleButton(id, {
     active: false,
     tooltip,
     icon: nodeName === ListType.OrderedList ? 'ordered-list' : 'unordered-list',
     onSetup: makeSetupHandler(editor, nodeName),
     // Need to make sure the button removes rather than applies if a list of the same type is selected
-    onAction: () => editor.queryCommandState(cmd) || styleValue === '' ? editor.execCommand(cmd) : Actions.applyListFormat(editor, nodeName, styleValue)
+    onAction: () => Actions.toggleListFormat(editor, nodeName, styleValue)
   });
 };
 
@@ -92,7 +64,7 @@ const addControl = (editor: Editor, id: string, tooltip: string, cmd: string, no
   if (styles.length > 1) {
     addSplitButton(editor, id, tooltip, cmd, nodeName, styles);
   } else {
-    addButton(editor, id, tooltip, cmd, nodeName, normalizeStyleValue(styles[0]));
+    addButton(editor, id, tooltip, nodeName, ListStyles.normalizeStyleValue(styles[0]));
   }
 };
 

@@ -1,4 +1,4 @@
-import { UiFinder } from '@ephox/agar';
+import { Keys, UiFinder } from '@ephox/agar';
 import { context, describe, it } from '@ephox/bedrock-client';
 import { SugarBody } from '@ephox/sugar';
 import { TinyAssertions, TinyDom, TinyHooks, TinySelections, TinyState, TinyUiActions } from '@ephox/wrap-mcagar';
@@ -12,6 +12,7 @@ describe('browser.tinymce.plugins.advlist.NoneditableRootTest', () => {
     plugins: 'lists advlist',
     toolbar: 'numlist bullist | outdent indent',
     contextmenu: 'lists',
+    menubar: 'format',
     indent: false,
     base_url: '/project/tinymce/js/tinymce'
   }, [ ListPlugin, AdvListPlugin ], true);
@@ -50,6 +51,23 @@ describe('browser.tinymce.plugins.advlist.NoneditableRootTest', () => {
 
         await TinyUiActions.pTriggerContextMenu(editor, 'li', '.tox-silver-sink [role="menuitem"]:contains("List properties…")');
         UiFinder.exists(SugarBody.body(), '[role="menuitem"][aria-disabled="true"]:contains("List properties…")');
+      });
+    });
+
+    it('TINYMCE-15329: Menubar Numbered list/Bullet list menu items should be disabled', async () => {
+      await TinyState.withNoneditableRootEditorAsync<Editor>(hook.editor(), async (editor) => {
+        setupEditor(editor);
+
+        TinyUiActions.clickOnMenu(editor, 'button:contains("Format")');
+        try {
+          await TinyUiActions.pWaitForUi(editor, '[role="menuitem"][aria-label="Numbered list"]');
+          UiFinder.exists(SugarBody.body(), '[role="menuitem"][aria-label="Numbered list"][aria-disabled="true"]');
+          UiFinder.exists(SugarBody.body(), '[role="menuitem"][aria-label="Bullet list"][aria-disabled="true"]');
+        } finally {
+          // Close the menu even when an assertion fails, so later tests start without an open menu
+          TinyUiActions.keyup(editor, Keys.escape());
+          await UiFinder.pWaitForNotExists('Menu should be closed', SugarBody.body(), '.tox-menu');
+        }
       });
     });
   });

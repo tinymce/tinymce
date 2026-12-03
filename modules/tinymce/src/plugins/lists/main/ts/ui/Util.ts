@@ -3,6 +3,7 @@ import { Arr, Type } from '@ephox/katamari';
 import type Editor from 'tinymce/core/api/Editor';
 import type { NodeChangeEvent } from 'tinymce/core/api/EventTypes';
 import type Schema from 'tinymce/core/api/html/Schema';
+import type { Menu, Toolbar } from 'tinymce/core/api/ui/Ui';
 
 import { getForcedRootBlock } from '../api/Options';
 
@@ -66,10 +67,20 @@ const getClosestListHost = (editor: Editor, elm: Node, isCollapsed: boolean): HT
 const isListHost = (schema: Schema, node: Node): boolean =>
   !isListNode(node) && !isListItemNode(node) && Arr.exists(listNames, (listName) => schema.isValidChild(node.nodeName, listName));
 
+const setupToggleHandler = (editor: Editor, listName: string) => (api: Menu.ToggleMenuItemInstanceApi | Toolbar.ToolbarToggleButtonInstanceApi): () => void => {
+  const toggleHandler = (e: NodeChangeEvent) => {
+    api.setActive(inList(e.parents, listName));
+    api.setEnabled(!isWithinNonEditableList(editor, e.element) && editor.selection.isEditable());
+  };
+
+  return setNodeChangeHandler(editor, toggleHandler);
+};
+
 export {
   getParentList,
   inList,
   isOlNode,
   isWithinNonEditableList,
-  setNodeChangeHandler
+  setNodeChangeHandler,
+  setupToggleHandler
 };

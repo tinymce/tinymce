@@ -131,6 +131,21 @@
     }
   }
 
+  // A toolbar collection shown as a fancy menu item of a list (the `choicegrid` grid in a submenu): remove its menu border
+  // and cancel the padding of the list around it, like the swatches menu, and keep its rows horizontal, as the list group
+  // rule above also matches them.
+  .tox-collection--list .tox-fancymenuitem .tox-menu.tox-collection--toolbar {
+    border: 0;
+    box-shadow: none;
+    margin: calc(var(--tox-private-pad-xs, @collection-item-separator-margin-y) * -1) calc(var(--tox-private-pad-xs, @menu-item-collection-list-padding) * -1);
+  }
+
+  .tox-collection--list .tox-fancymenuitem .tox-collection--toolbar .tox-collection__group {
+    border-width: 0;
+    flex-direction: row;
+    padding: 0;
+  }
+
   // Group headings should only be used on collection lists.
   .tox-collection__group-heading {
     background-color: var(--tox-private-collection-group-label-background-color, @collection-group-label-background-color);

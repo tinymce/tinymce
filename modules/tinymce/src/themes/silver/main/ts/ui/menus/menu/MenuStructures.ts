@@ -160,7 +160,7 @@ const forCollection = (columns: number | 'auto', initItems: ItemTypes.ItemSpec[]
       columns === 1 ? [ 'tox-collection--list' ] : [ 'tox-collection--grid' ]
     ),
     attributes: {
-      // widget item can be inserttable, colorswatch or imageselect - all of them are navigated with arrow keys
+      // widget item can be inserttable, colorswatch, imageselect or choicegrid - all of them are navigated with arrow keys
       ...hasWidget(initItems) ? { 'aria-label': I18n.translate(widgetAriaLabel) } : {}
     },
   },
