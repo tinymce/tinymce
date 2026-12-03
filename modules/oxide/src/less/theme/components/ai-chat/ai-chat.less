@@ -54,7 +54,7 @@
     height: 100%;
     justify-content: center;
     width: 100%;
-    z-index: @z-index-loading;
+    z-index: var(--tox-private-z-index-loading, @z-index-loading);
   }
 
   .tox-sidebar-content__title {
@@ -401,7 +401,7 @@
     // Since we don't have defined line-height variables, we use the same raw values provided by the design
     // c.f: https://www.figma.com/design/utz67QpX0v3NDG36hzSawt/🚀-TinyMCE---UX-UI-Design?node-id=20649-19617&m=dev
     line-height: calc(var(--tox-private-font-size-sm, @font-size-sm) * 1.28572);
-    padding-bottom: @pad-xs;
+    padding-bottom: var(--tox-private-pad-xs, @pad-xs);
   }
 
   .tox-ai__models-menu__item__description__content {
@@ -426,7 +426,7 @@
 
   .tox-ai__models-menu__item__description__ability {
     color: var(--tox-private-text-color, @text-color);
-    padding-bottom: @pad-xs;
+    padding-bottom: var(--tox-private-pad-xs, @pad-xs);
   }
 
   .tox-ai__models-menu__item__description__ability__enabled {

@@ -86,21 +86,55 @@
     // .tox-dialog-wrap holds the backdrop of modal dialogs; .tox-dialog covers inline dialogs, which have no wrap.
     .tox-dialog-wrap,
     .tox-dialog {
+      --tox-private-dialog-wrap-inset-top: 0;
+      --tox-private-dialog-wrap-inset-right: 0;
+      --tox-private-dialog-wrap-inset-bottom: 0;
+      --tox-private-dialog-wrap-inset-left: 0;
+      // Stacked on top of --tox-private-z-index-dialogs
+      --tox-private-dialog-wrap-backdrop-z-index: 1;
+      --tox-private-dialog-z-index: 2;
+      --tox-private-dialog-busy-spinner-z-index: 3;
+
       --tox-private-dialog-backdrop-background-color: hsl(from var(--tox-private-background-color) h s l / 75%);
       --tox-private-dialog-header-padding: var(--tox-private-pad-sm) var(--tox-private-pad-md) 0 var(--tox-private-pad-md);
       --tox-private-dialog-body-padding: var(--tox-private-pad-md) var(--tox-private-pad-md);
       --tox-private-dialog-footer-padding: var(--tox-private-pad-sm) var(--tox-private-pad-md);
       --tox-private-dialog-background-color: var(--tox-private-background-elevated);
       --tox-private-dialog-border-radius: 10px;
+      --tox-private-dialog-border-width: 0;
       --tox-private-dialog-box-shadow: var(--tox-private-modal-box-shadow);
+      --tox-private-dialog-header-separator-border: none;
+      --tox-private-dialog-footer-separator-border: none;
       --tox-private-dialog-tab-max-width: 13em;
+      --tox-private-dialog-tab-column-max-width: 11em;
       --tox-private-dialog-nav-focus-background-color: hsl(from var(--tox-private-color-tint) h s l / 10%);
       --tox-private-dialog-table-border-color: hsl(from var(--tox-private-border-color) h s calc(l - 55));
 
+      --tox-private-dialog-title-font-style: normal;
+      --tox-private-dialog-title-text-transform: none;
+
+      --tox-private-dialog-body-font-style: normal;
+      --tox-private-dialog-body-text-align: left;
+      --tox-private-dialog-body-text-transform: none;
+
+      --tox-private-dialog-body-h1-font-style: normal;
+      --tox-private-dialog-body-h1-letter-spacing: normal;
+      --tox-private-dialog-body-h1-text-transform: none;
+      --tox-private-dialog-body-h2-font-style: normal;
+      --tox-private-dialog-body-h2-letter-spacing: normal;
+      --tox-private-dialog-body-h2-text-transform: none;
+
+      --tox-private-dialog-body-link-text-decoration: underline;
+      --tox-private-dialog-body-link-hover-text-decoration: underline;
+      --tox-private-dialog-body-link-active-text-decoration: underline;
       --tox-private-dialog-body-link-color: var(--tox-private-link-color);
       --tox-private-dialog-body-link-hover-color: var(--tox-private-link-hover-color);
       --tox-private-dialog-body-link-active-color: var(--tox-private-link-active-color);
       --tox-private-dialog-body-link-focus-outline-border-radius: var(--tox-private-link-focus-outline-border-radius);
+    }
+
+    .tox-navobj-bordered {
+      --tox-private-navobj-bordered-focus-outline: none;
     }
   }
 
@@ -109,10 +143,10 @@
     display: flex;
     justify-content: center;
     position: fixed;
-    top: @dialog-wrap-inset-top;
-    right: @dialog-wrap-inset-right;
-    bottom: @dialog-wrap-inset-bottom;
-    left: @dialog-wrap-inset-left;
+    top: var(--tox-private-dialog-wrap-inset-top, @dialog-wrap-inset-top);
+    right: var(--tox-private-dialog-wrap-inset-right, @dialog-wrap-inset-right);
+    bottom: var(--tox-private-dialog-wrap-inset-bottom, @dialog-wrap-inset-bottom);
+    left: var(--tox-private-dialog-wrap-inset-left, @dialog-wrap-inset-left);
     z-index: var(--tox-private-z-index-dialogs, @z-index-dialogs);
   }
 
@@ -123,7 +157,7 @@
     position: absolute;
     right: 0;
     top: 0;
-    z-index: @z-index-dialogs-offset-wrap-background;
+    z-index: var(--tox-private-dialog-wrap-backdrop-z-index, @z-index-dialogs-offset-wrap-background);
   }
 
   // modal backdrop with 100% full opacity for mobile
@@ -136,7 +170,7 @@
     border-color: var(--tox-private-border-color, @dialog-border-color);
     border-radius: var(--tox-private-dialog-border-radius, @dialog-border-radius);
     border-style: solid;
-    border-width: @dialog-border-width;
+    border-width: var(--tox-private-dialog-border-width, @dialog-border-width);
     box-shadow: var(--tox-private-dialog-box-shadow, @dialog-box-shadow);
     display: flex;
     flex-direction: column;
@@ -145,14 +179,14 @@
     overflow: hidden;
     position: relative;
     width: 95vw;
-    z-index: @z-index-dialogs-offset-dialog;
+    z-index: var(--tox-private-dialog-z-index, @z-index-dialogs-offset-dialog);
 
     @media @breakpoint-sm {
       body:not(.tox-force-desktop) & {
         align-self: flex-start;
-        margin: @pad-sm auto;
-        max-height: calc(100vh - @pad-sm * 2);
-        width: calc(100vw - @pad-md);
+        margin: var(--tox-private-pad-sm, @pad-sm) auto;
+        max-height: calc(100vh - var(--tox-private-pad-sm, @pad-sm) * 2);
+        width: calc(100vw - var(--tox-private-pad-md, @pad-md));
       }
     }
   }
@@ -165,7 +199,7 @@
   .tox-dialog__header {
     align-items: center;
     background-color: var(--tox-private-dialog-background-color, @dialog-header-background-color);
-    border-bottom: @dialog-header-separator-border;
+    border-bottom: var(--tox-private-dialog-header-separator-border, @dialog-header-separator-border);
     color: var(--tox-private-text-color, @dialog-title-text-color);
     display: flex;
     font-size: var(--tox-private-font-size-base, @font-size-base);
@@ -198,11 +232,11 @@
   .tox-dialog__title {
     font-family: var(--tox-private-font-stack, @dialog-title-font-family);
     font-size: var(--tox-private-font-size-lg, @dialog-title-font-size);
-    font-style: @dialog-title-font-style;
+    font-style: var(--tox-private-dialog-title-font-style, @dialog-title-font-style);
     font-weight: var(--tox-private-font-weight-normal, @dialog-title-font-weight);
     line-height: var(--tox-private-line-height-base, @dialog-title-line-height);
     margin: 0;
-    text-transform: @dialog-title-text-transform;
+    text-transform: var(--tox-private-dialog-title-text-transform, @dialog-title-text-transform);
   }
 
   .tox-dialog__body {
@@ -210,12 +244,12 @@
     display: flex;
     flex: 1;
     font-size: var(--tox-private-font-size-md, @dialog-body-font-size);
-    font-style: @dialog-body-font-style;
+    font-style: var(--tox-private-dialog-body-font-style, @dialog-body-font-style);
     font-weight: var(--tox-private-font-weight-normal, @dialog-body-font-weight);
     line-height: var(--tox-private-line-height-base, @dialog-body-line-height);
     min-width: 0;
-    text-align: @dialog-body-text-align;
-    text-transform: @dialog-body-text-transform;
+    text-align: var(--tox-private-dialog-body-text-align, @dialog-body-text-align);
+    text-transform: var(--tox-private-dialog-body-text-transform, @dialog-body-text-transform);
 
     @media @breakpoint-sm {
       body:not(.tox-force-desktop) & {
@@ -232,7 +266,7 @@
     padding: var(--tox-private-dialog-body-padding, @dialog-body-padding);
 
     @media @breakpoint-gt-sm {
-      max-width: @dialog-tab-column-max-width;
+      max-width: var(--tox-private-dialog-tab-column-max-width, @dialog-tab-column-max-width);
     }
 
     @media @breakpoint-sm {
@@ -302,12 +336,12 @@
     a {
       color: var(--tox-private-dialog-body-link-color, @dialog-body-link-color);
       cursor: pointer;
-      text-decoration: @dialog-body-link-text-decoration;
+      text-decoration: var(--tox-private-dialog-body-link-text-decoration, @dialog-body-link-text-decoration);
 
       &:hover,
       &:focus {
         color: var(--tox-private-dialog-body-link-hover-color, @dialog-body-link-hover-color);
-        text-decoration: @dialog-body-link-hover-text-decoration;
+        text-decoration: var(--tox-private-dialog-body-link-hover-text-decoration, @dialog-body-link-hover-text-decoration);
       }
 
       &:focus-visible {
@@ -318,7 +352,7 @@
 
       &:active {
         color: var(--tox-private-dialog-body-link-active-color, @dialog-body-link-active-color);
-        text-decoration: @dialog-body-link-active-text-decoration;
+        text-decoration: var(--tox-private-dialog-body-link-active-text-decoration, @dialog-body-link-active-text-decoration);
       }
     }
 
@@ -359,23 +393,23 @@
     .tox-form__group h1 {
       color: var(--tox-private-text-color, @dialog-body-h1-text-color);
       font-size: var(--tox-private-font-size-lg, @dialog-body-h1-font-size);
-      font-style: @dialog-body-h1-font-style;
+      font-style: var(--tox-private-dialog-body-h1-font-style, @dialog-body-h1-font-style);
       font-weight: var(--tox-private-font-weight-bold, @dialog-body-h1-font-weight);
-      letter-spacing: @dialog-body-h1-letter-spacing;
+      letter-spacing: var(--tox-private-dialog-body-h1-letter-spacing, @dialog-body-h1-letter-spacing);
       margin-bottom: var(--tox-private-pad-md, @pad-md);
       margin-top: 2rem;
-      text-transform: @dialog-body-h1-text-transform;
+      text-transform: var(--tox-private-dialog-body-h1-text-transform, @dialog-body-h1-text-transform);
     }
 
     .tox-form__group h2 {
       color: var(--tox-private-text-color, @dialog-body-h2-text-color);
       font-size: var(--tox-private-font-size-md, @dialog-body-h2-font-size);
-      font-style: @dialog-body-h2-font-style;
+      font-style: var(--tox-private-dialog-body-h2-font-style, @dialog-body-h2-font-style);
       font-weight: var(--tox-private-font-weight-bold, @dialog-body-h2-font-weight);
-      letter-spacing: @dialog-body-h2-letter-spacing;
+      letter-spacing: var(--tox-private-dialog-body-h2-letter-spacing, @dialog-body-h2-letter-spacing);
       margin-bottom: var(--tox-private-pad-md, @pad-md);
       margin-top: 2rem;
-      text-transform: @dialog-body-h2-text-transform;
+      text-transform: var(--tox-private-dialog-body-h2-text-transform, @dialog-body-h2-text-transform);
     }
 
     .tox-form__group p {
@@ -443,7 +477,7 @@
   .tox-dialog__footer {
     align-items: center;
     background-color: var(--tox-private-dialog-background-color, @dialog-footer-background-color);
-    border-top: @dialog-footer-separator-border;
+    border-top: var(--tox-private-dialog-footer-separator-border, @dialog-footer-separator-border);
     display: flex;
     justify-content: space-between;
     padding: var(--tox-private-dialog-footer-padding, @dialog-footer-padding);
@@ -465,7 +499,7 @@
     position: absolute;
     right: 0;
     top: 0;
-    z-index: @z-index-dialogs-offset-busy-spinner;
+    z-index: var(--tox-private-dialog-busy-spinner-z-index, @z-index-dialogs-offset-busy-spinner);
   }
 
   // the blocking div for dialogs
@@ -539,7 +573,7 @@
   .tox-navobj-bordered-focus.tox-navobj-bordered::before {
     border-color: var(--tox-private-color-tint, @textfield-focus-border-color);
     box-shadow: var(--tox-private-field-focus-box-shadow, @textfield-focus-box-shadow);
-    outline: @textfield-focus-outline;
+    outline: var(--tox-private-navobj-bordered-focus-outline, @textfield-focus-outline);
   }
 
   // Make popups in a dialog appear over other dialog (urlinput, colorinput etc)
@@ -603,7 +637,7 @@
     @media @breakpoint-sm {
       body:not(.tox-force-desktop) & {
         &:not(:first-child) {
-          margin-left: @pad-sm;
+          margin-left: var(--tox-private-pad-sm, @pad-sm);
         }
       }
     }
@@ -613,7 +647,7 @@
     .tox-dialog__footer-start,
     .tox-dialog__footer-end {
       >* {
-        margin-left: @pad-sm;
+        margin-left: var(--tox-private-pad-sm, @pad-sm);
       }
     }
   }
@@ -639,7 +673,7 @@
     @media @breakpoint-sm {
       body:not(.tox-force-desktop) & {
         &:not(:first-child) {
-          margin-right: @pad-sm;
+          margin-right: var(--tox-private-pad-sm, @pad-sm);
         }
       }
     }
@@ -649,7 +683,7 @@
     .tox-dialog__footer-start,
     .tox-dialog__footer-end {
       >* {
-        margin-right: @pad-sm;
+        margin-right: var(--tox-private-pad-sm, @pad-sm);
       }
     }
   }

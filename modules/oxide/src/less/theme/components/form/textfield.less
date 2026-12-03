@@ -28,20 +28,41 @@
 @toolbar-textfield-height: @toolbar-button-height;
 @toolbar-textfield-margin: @toolbar-button-spacing-y 0 (@toolbar-button-spacing-y + 1px) 0;
 
+// The textfield styles are shared by other components, listed in the rules below:
+// - elements that look like a textfield: the toolbar textfield, the listbox select button (listbox.less) and the textarea (textarea.less);
+// - wrappers that show the textfield focus styles: the textarea wrapper (textarea.less), the code editor wrapper (well.less)
+//   and the toolbar's focusable wrapper (toolbar.less).
 .tox {
-  .tox-textfield when (@custom-properties-enabled = true) {
-    --tox-private-textfield-disabled-background-color: hsl(from var(--tox-private-field-background-color) h s calc(l - 5));
-    --tox-private-textfield-min-height: calc(var(--tox-private-control-height) - var(--tox-private-control-border-width) * 2);
+  & when (@custom-properties-enabled = true) {
+    .tox-textfield,
+    .tox-toolbar-textfield,
+    .tox-listboxfield .tox-listbox--select,
+    .tox-textarea,
+    .tox-textarea-wrap,
+    .tox-custom-editor,
+    .tox-focusable-wrapper {
+      --tox-private-textfield-border-style: solid;
+      --tox-private-textfield-box-shadow: none;
+      --tox-private-textfield-outline: none;
+      --tox-private-textfield-focus-outline: none;
+      --tox-private-textfield-disabled-background-color: hsl(from var(--tox-private-field-background-color) h s calc(l - 5));
+      --tox-private-textfield-min-height: calc(var(--tox-private-control-height) - var(--tox-private-control-border-width) * 2);
+    }
   }
 
-  .tox-textfield {
+  // `.tox-textarea-wrap .tox-textarea:focus`: a wrapped textarea keeps its unfocused styles, the wrapper shows the focus styles
+  .tox-textfield,
+  .tox-toolbar-textfield,
+  .tox-listboxfield .tox-listbox--select,
+  .tox-textarea,
+  .tox-textarea-wrap .tox-textarea:focus {
     appearance: none;
     background-color: var(--tox-private-field-background-color, @textfield-background-color);
     border-color: var(--tox-private-border-color, @textfield-border-color);
     border-radius: var(--tox-private-control-border-radius, @textfield-border-radius);
-    border-style: @textfield-border-style;
+    border-style: var(--tox-private-textfield-border-style, @textfield-border-style);
     border-width: var(--tox-private-control-border-width, @textfield-border-width);
-    box-shadow: @textfield-box-shadow;
+    box-shadow: var(--tox-private-textfield-box-shadow, @textfield-box-shadow);
     box-sizing: border-box;
     color: var(--tox-private-text-color, @textfield-text-color);
     font-family: var(--tox-private-font-stack, @textfield-font-family);
@@ -49,30 +70,42 @@
     line-height: var(--tox-private-control-line-height, @textfield-line-height);
     margin: 0;
     min-height: var(--tox-private-textfield-min-height, (@textfield-height - (@textfield-border-width * 2)));
-    outline: @textfield-outline;
+    outline: var(--tox-private-textfield-outline, @textfield-outline);
     padding: var(--tox-private-field-padding-y, @textfield-pad-y) var(--tox-private-field-padding-x, @textfield-pad-x);
     resize: none;
     width: 100%;
   }
 
-  .tox-textfield[disabled], .tox-toolbar-textfield[disabled] {
+  .tox-textfield[disabled],
+  .tox-toolbar-textfield[disabled],
+  .tox-textarea[disabled] {
     background-color: var(--tox-private-textfield-disabled-background-color, @textfield-disabled-background-color);
     color: var(--tox-private-field-disabled-text-color, @textfield-disabled-text-color);
     cursor: not-allowed;
   }
 
-  .tox-textfield:focus, .tox-toolbar-textfield:focus {
+  .tox-textfield:focus,
+  .tox-toolbar-textfield:focus,
+  .tox-listboxfield .tox-listbox--select:focus,
+  .tox-textarea-wrap:focus-within,
+  .tox-textarea:focus,
+  .tox-focusable-wrapper:focus,
+  .tox-custom-editor:focus-within {
     background-color: var(--tox-private-field-background-color, @textfield-focus-background-color);
     border-color: var(--tox-private-color-tint, @textfield-focus-border-color);
     box-shadow: var(--tox-private-field-focus-box-shadow, @textfield-focus-box-shadow);
-    outline: @textfield-focus-outline;
+    outline: var(--tox-private-textfield-focus-outline, @textfield-focus-outline);
   }
 
-  .tox-toolbar-textfield:extend(.tox .tox-textfield) {
+  .tox-toolbar-textfield when (@custom-properties-enabled = true) {
+    --tox-private-toolbar-textfield-margin: var(--tox-private-bar-item-spacing-y) 0 calc(var(--tox-private-bar-item-spacing-y) + 1px) 0;
+  }
+
+  .tox-toolbar-textfield {
     max-width: 250px;
     min-height: unset;
-    height: @toolbar-textfield-height;
-    margin: @toolbar-textfield-margin;
+    height: var(--tox-private-bar-item-height, @toolbar-textfield-height);
+    margin: var(--tox-private-toolbar-textfield-margin, @toolbar-textfield-margin);
   }
 
   .tox-naked-btn {

@@ -27,6 +27,10 @@
 
 .tox {
   .tox-selectfield when (@custom-properties-enabled = true) {
+    --tox-private-selectfield-border-style: solid;
+    --tox-private-selectfield-box-shadow: none;
+    --tox-private-selectfield-outline: none;
+    --tox-private-selectfield-focus-outline: none;
     --tox-private-selectfield-disabled-background-color: hsl(from var(--tox-private-background-color) h s calc(l - 5));
     --tox-private-selectfield-min-height: calc(var(--tox-private-control-height) - var(--tox-private-control-border-width) * 2);
   }
@@ -41,9 +45,9 @@
     background-color: var(--tox-private-field-background-color, @selectbox-background-color);
     border-color: var(--tox-private-border-color, @selectbox-border-color);
     border-radius: var(--tox-private-control-border-radius, @selectbox-border-radius);
-    border-style: @selectbox-border-style;
+    border-style: var(--tox-private-selectfield-border-style, @selectbox-border-style);
     border-width: var(--tox-private-control-border-width, @selectbox-border-width);
-    box-shadow: @selectbox-box-shadow;
+    box-shadow: var(--tox-private-selectfield-box-shadow, @selectbox-box-shadow);
     box-sizing: border-box;
     color: var(--tox-private-text-color, @selectbox-text-color);
     font-family: var(--tox-private-font-stack, @selectbox-font-family);
@@ -51,7 +55,7 @@
     line-height: var(--tox-private-control-line-height, @selectbox-line-height);
     margin: 0;
     min-height: var(--tox-private-selectfield-min-height, (@selectbox-height - (@selectbox-border-width * 2)));
-    outline: @selectbox-outline;
+    outline: var(--tox-private-selectfield-outline, @selectbox-outline);
     padding: var(--tox-private-field-padding-y, @selectbox-pad-y) var(--tox-private-field-padding-x, @selectbox-pad-x);
     resize: none;
     width: 100%;
@@ -72,7 +76,7 @@
     background-color: var(--tox-private-field-background-color, @selectbox-focus-background-color);
     border-color: var(--tox-private-color-tint, @selectbox-focus-border-color);
     box-shadow: var(--tox-private-field-focus-box-shadow, @selectbox-focus-box-shadow);
-    outline: @selectbox-focus-outline;
+    outline: var(--tox-private-selectfield-focus-outline, @selectbox-focus-outline);
   }
 
   .tox-selectfield svg {

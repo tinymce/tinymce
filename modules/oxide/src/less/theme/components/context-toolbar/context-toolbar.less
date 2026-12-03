@@ -12,11 +12,11 @@
       flip-block,
       flip-inline,
       flip-block flip-inline;
-    z-index: @z-index-menu;
+    z-index: var(--tox-private-z-index-menu, @z-index-menu);
 
     background-color: var(--tox-private-background-color, @background-color);
     color: var(--tox-private-text-color, @text-color);
-    border: 1px solid @border-color-light;
+    border: 1px solid var(--tox-private-border-color-light, @border-color-light);
     border-radius: 6px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     padding: 8px;

@@ -36,6 +36,7 @@
   }
 
   // TODO - Revisit styles & classes for code editor wrapper
+  // The textfield focus styles are shared in textfield.less
   .tox-custom-editor {
     border: var(--tox-private-well-border-width, @well-border-width) solid var(--tox-private-border-color, @well-border-color);
     border-radius: var(--tox-private-panel-border-radius, @well-border-radius);
@@ -43,9 +44,5 @@
     flex: 1;
     overflow: hidden;
     position: relative;
-
-    &:focus-within {
-      &:extend(.tox .tox-textfield:focus);
-    }
   }
 }

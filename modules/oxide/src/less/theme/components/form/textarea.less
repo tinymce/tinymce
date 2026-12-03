@@ -6,35 +6,22 @@
   .tox-textarea-wrap {
     border-color: var(--tox-private-border-color, @textfield-border-color);
     border-radius: var(--tox-private-control-border-radius, @textfield-border-radius);
-    border-style: @textfield-border-style;
+    border-style: var(--tox-private-textfield-border-style, @textfield-border-style);
     border-width: var(--tox-private-control-border-width, @textfield-border-width);
     display: flex;
     flex: 1;
 
     // This is needed to clip the scrollbars by the border-radius see #TINY-9331
     overflow: hidden;
-
-    &:focus-within {
-      &:extend(.tox .tox-textfield:focus);
-    }
   }
 
+  // The textfield styles, including focus and disabled, are shared in textfield.less
   .tox-textarea {
-    &:extend(.tox .tox-textfield);
-
     // restore appearance for scrollbars
     appearance: textarea;
 
     // This is required to allow white-spaces and new lines within textareas in Firefox
     white-space: pre-wrap;
-
-    &:focus {
-      &:extend(.tox .tox-textfield:focus);
-    }
-  }
-
-  .tox-textarea[disabled] {
-    &:extend(.tox .tox-textfield[disabled]);
   }
 
   // Remove border and focus styling when textarea is wrapped since that is applied to the wrapper
@@ -43,8 +30,6 @@
     border: none;
 
     &:focus {
-      &:extend(.tox .tox-textfield);
-
       border: none;
     }
   }

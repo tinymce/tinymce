@@ -58,6 +58,10 @@
 
     --tox-private-notification-border-radius: var(--tox-private-panel-border-radius);
     --tox-private-notification-font-size: var(--tox-private-font-size-sm);
+    --tox-private-notification-box-shadow: none;
+    --tox-private-notification-link-text-decoration: underline;
+    --tox-private-notification-link-hover-text-decoration: underline;
+    --tox-private-notification-link-active-text-decoration: underline;
 
     --tox-private-notification-success-background-color: color-mix(in srgb, var(--tox-private-background-color) 80%, var(--tox-private-color-success));
     --tox-private-notification-success-border-color: color-mix(in srgb, var(--tox-private-background-color) 70%, var(--tox-private-color-success));
@@ -111,7 +115,7 @@
     border-radius: var(--tox-private-notification-border-radius, @notification-border-radius);
     border-style: solid;
     border-width: 1px;
-    box-shadow: @notification-box-shadow;
+    box-shadow: var(--tox-private-notification-box-shadow, @notification-box-shadow);
     box-sizing: border-box;
     display: grid;
     font-size: var(--tox-private-notification-font-size, @notification-font-size);
@@ -127,7 +131,7 @@
 
     a {
       cursor: pointer;
-      text-decoration: @notification-link-text-decoration;
+      text-decoration: var(--tox-private-notification-link-text-decoration, @notification-link-text-decoration);
     }
 
     p {
@@ -160,7 +164,7 @@
       &:hover,
       &:focus {
         color: var(--tox-private-notification-success-link-hover-color, @notification-success-link-hover-color);
-        text-decoration: @notification-link-hover-text-decoration;
+        text-decoration: var(--tox-private-notification-link-hover-text-decoration, @notification-link-hover-text-decoration);
       }
 
       &:focus-visible {
@@ -171,7 +175,7 @@
 
       &:active {
         color: var(--tox-private-notification-success-link-active-color, @notification-success-link-active-color);
-        text-decoration: @notification-link-active-text-decoration;
+        text-decoration: var(--tox-private-notification-link-active-text-decoration, @notification-link-active-text-decoration);
       }
     }
 
@@ -195,7 +199,7 @@
       &:hover,
       &:focus {
         color: var(--tox-private-notification-error-link-hover-color, @notification-error-link-hover-color);
-        text-decoration: @notification-link-hover-text-decoration;
+        text-decoration: var(--tox-private-notification-link-hover-text-decoration, @notification-link-hover-text-decoration);
       }
 
       &:focus-visible {
@@ -206,7 +210,7 @@
 
       &:active {
         color: var(--tox-private-notification-error-link-active-color, @notification-error-link-active-color);
-        text-decoration: @notification-link-active-text-decoration;
+        text-decoration: var(--tox-private-notification-link-active-text-decoration, @notification-link-active-text-decoration);
       }
     }
 
@@ -231,7 +235,7 @@
       &:hover,
       &:focus {
         color: var(--tox-private-notification-warn-link-hover-color, @notification-warn-link-hover-color);
-        text-decoration: @notification-link-hover-text-decoration;
+        text-decoration: var(--tox-private-notification-link-hover-text-decoration, @notification-link-hover-text-decoration);
       }
 
       &:focus-visible {
@@ -242,7 +246,7 @@
 
       &:active {
         color: var(--tox-private-notification-warn-link-active-color, @notification-warn-link-active-color);
-        text-decoration: @notification-link-active-text-decoration;
+        text-decoration: var(--tox-private-notification-link-active-text-decoration, @notification-link-active-text-decoration);
       }
     }
 
@@ -266,7 +270,7 @@
       &:hover,
       &:focus {
         color: var(--tox-private-notification-info-link-hover-color, @notification-info-link-hover-color);
-        text-decoration: @notification-link-hover-text-decoration;
+        text-decoration: var(--tox-private-notification-link-hover-text-decoration, @notification-link-hover-text-decoration);
       }
 
       &:focus-visible {
@@ -277,7 +281,7 @@
 
       &:active {
         color: var(--tox-private-notification-info-link-active-color, @notification-info-link-active-color);
-        text-decoration: @notification-link-active-text-decoration;
+        text-decoration: var(--tox-private-notification-link-active-text-decoration, @notification-link-active-text-decoration);
       }
     }
 
