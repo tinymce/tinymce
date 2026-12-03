@@ -9,6 +9,12 @@
 @advtemplate-iframe-margin: 0 10px;
 
 .tox {
+  .tox-advtemplate when (@custom-properties-enabled = true) {
+    --tox-private-advtemplate-iframe-border-style: solid;
+    --tox-private-advtemplate-iframe-border-width: 1px;
+    --tox-private-advtemplate-iframe-margin: 0 10px;
+  }
+
   .tox-advtemplate {
     .tox-form__grid {
       flex: 1;
@@ -33,11 +39,11 @@
     }
 
     iframe {
-      border-color: @advtemplate-iframe-border-color;
-      border-radius: @advtemplate-iframe-border-radius;
-      border-style: @advtemplate-iframe-border-style;
-      border-width: @advtemplate-iframe-border-width;
-      margin: @advtemplate-iframe-margin;
+      border-color: var(--tox-private-border-color, @advtemplate-iframe-border-color);
+      border-radius: var(--tox-private-tinymce-border-radius, @advtemplate-iframe-border-radius);
+      border-style: var(--tox-private-advtemplate-iframe-border-style, @advtemplate-iframe-border-style);
+      border-width: var(--tox-private-advtemplate-iframe-border-width, @advtemplate-iframe-border-width);
+      margin: var(--tox-private-advtemplate-iframe-margin, @advtemplate-iframe-margin);
     }
   }
 }

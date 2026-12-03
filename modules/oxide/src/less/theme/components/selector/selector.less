@@ -6,16 +6,22 @@
 @selector-handle-touch-size: @selector-handle-size + 2;
 
 .tox {
+  .tox-selector when (@custom-properties-enabled = true) {
+    --tox-private-selector-handle-color: #4099ff;
+    --tox-private-selector-handle-size: 10px;
+    --tox-private-selector-handle-touch-size: calc(var(--tox-private-selector-handle-size) + 2px);
+  }
+
   .tox-selector {
-    background-color: @selector-handle-color;
-    border-color: @selector-handle-color;
+    background-color: var(--tox-private-selector-handle-color, @selector-handle-color);
+    border-color: var(--tox-private-selector-handle-color, @selector-handle-color);
     border-style: solid;
     border-width: 1px;
     box-sizing: border-box;
     display: inline-block;
-    height: @selector-handle-size;
+    height: var(--tox-private-selector-handle-size, @selector-handle-size);
     position: absolute;
-    width: @selector-handle-size;
+    width: var(--tox-private-selector-handle-size, @selector-handle-size);
     // Don't include a z-index as the selector will be in the sink, which already has
     // a z-index. So adding one makes it appear above other items in the sink.
   }
@@ -23,6 +29,6 @@
 
 // Increase the selector size marginally on touch devices
 .tox.tox-platform-touch .tox-selector {
-  height: @selector-handle-touch-size;
-  width: @selector-handle-touch-size;
+  height: var(--tox-private-selector-handle-touch-size, @selector-handle-touch-size);
+  width: var(--tox-private-selector-handle-touch-size, @selector-handle-touch-size);
 }

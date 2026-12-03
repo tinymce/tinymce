@@ -12,10 +12,26 @@
 @profile-badge-overlap: -4px;
 
 .tox {
+  .tox-profile when (@custom-properties-enabled = true) {
+    --tox-private-profile-heading-font-weight: var(--tox-private-font-weight-bold);
+    --tox-private-profile-heading-line-height: 18px;
+    --tox-private-profile-subheading-font-weight: var(--tox-private-font-weight-normal);
+    --tox-private-profile-subheading-line-height: 16px;
+    --tox-private-profile-subheading-height: 24px;
+    // Centers the line box vertically in the subheading height.
+    --tox-private-profile-subheading-padding-y: calc((var(--tox-private-profile-subheading-height) - var(--tox-private-profile-subheading-line-height)) / 2);
+    --tox-private-profile-subheading-icon-color: light-dark(
+      hsl(from var(--tox-private-color-black) h s l / 50%),
+      hsl(from var(--tox-private-color-white) h s l / 50%)
+    );
+    --tox-private-profile-avatar-size: 36px;
+    --tox-private-profile-badge-overlap: -4px;
+  }
+
   .tox-profile {
     align-items: center;
     display: flex;
-    gap: @profile-gap;
+    gap: var(--tox-private-pad-sm, @profile-gap);
   }
 
   .tox-profile__image {
@@ -27,9 +43,9 @@
   .tox-profile__badge {
     display: flex;
     flex-shrink: 0;
-    height: @profile-avatar-size;
-    margin-inline-start: @profile-badge-overlap;
-    width: @profile-avatar-size;
+    height: var(--tox-private-profile-avatar-size, @profile-avatar-size);
+    margin-inline-start: var(--tox-private-profile-badge-overlap, @profile-badge-overlap);
+    width: var(--tox-private-profile-avatar-size, @profile-avatar-size);
 
     svg {
       display: block;
@@ -39,8 +55,8 @@
   }
 
   .tox-user-avatar {
-    width: @profile-avatar-size;
-    height: @profile-avatar-size;
+    width: var(--tox-private-profile-avatar-size, @profile-avatar-size);
+    height: var(--tox-private-profile-avatar-size, @profile-avatar-size);
     border-radius: 50%;
     overflow: hidden;
     display: flex;
@@ -63,23 +79,23 @@
   }
 
   .tox-profile__heading {
-    color: @profile-heading-text-color;
-    font-size: @profile-heading-font-size;
-    font-weight: @profile-heading-font-weight;
-    line-height: @profile-heading-line-height;
+    color: var(--tox-private-text-color, @profile-heading-text-color);
+    font-size: var(--tox-private-font-size-sm, @profile-heading-font-size);
+    font-weight: var(--tox-private-profile-heading-font-weight, @profile-heading-font-weight);
+    line-height: var(--tox-private-profile-heading-line-height, @profile-heading-line-height);
     text-transform: none;
   }
 
   .tox-profile__subheading {
-    color: @profile-subheading-text-color;
-    font-size: @profile-subheading-font-size;
-    font-weight: @profile-subheading-font-weight;
-    line-height: @profile-subheading-line-height;
-    padding-block: ((@profile-subheading-height - @profile-subheading-line-height) / 2);
+    color: var(--tox-private-text-color, @profile-subheading-text-color);
+    font-size: var(--tox-private-font-size-xs, @profile-subheading-font-size);
+    font-weight: var(--tox-private-profile-subheading-font-weight, @profile-subheading-font-weight);
+    line-height: var(--tox-private-profile-subheading-line-height, @profile-subheading-line-height);
+    padding-block: var(--tox-private-profile-subheading-padding-y, ((@profile-subheading-height - @profile-subheading-line-height) / 2));
     text-transform: none;
 
     .tox-icon svg {
-      fill: contrast(@background-color, fade(@color-black, 50%), fade(@color-white, 50%));
+      fill: var(--tox-private-profile-subheading-icon-color, contrast(@background-color, fade(@color-black, 50%), fade(@color-white, 50%)));
       margin-block: -4px;
       vertical-align: top;
     }

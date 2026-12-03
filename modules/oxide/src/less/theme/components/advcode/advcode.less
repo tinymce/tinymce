@@ -6,10 +6,15 @@
 @advcode-codemirror-inline-margin: 8px;
 
 .tox {
+  .mce-codemirror when (@custom-properties-enabled = true) {
+    --tox-private-advcode-codemirror-default-font-size: 13px;
+    --tox-private-advcode-codemirror-inline-margin: 8px;
+  }
+
   .mce-codemirror {
     background: #fff;
     bottom: 0;
-    font-size: @advcode-codemirror-default-font-size;
+    font-size: var(--tox-private-advcode-codemirror-default-font-size, @advcode-codemirror-default-font-size);
     left: 0;
     position: absolute;
     right: 0;
@@ -17,7 +22,7 @@
     z-index: 1;
 
     &.tox-inline-codemirror {
-      margin: @advcode-codemirror-inline-margin;
+      margin: var(--tox-private-advcode-codemirror-inline-margin, @advcode-codemirror-inline-margin);
       position: absolute;
     }
   }

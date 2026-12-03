@@ -5,13 +5,17 @@
 @throbber-busy-background-color: fade(@background-color, 60);
 
 .tox {
+  .tox-throbber when (@custom-properties-enabled = true) {
+    --tox-private-throbber-busy-background-color: hsl(from var(--tox-private-background-color) h s l / 60%);
+  }
+
   .tox-throbber {
-    z-index: @z-index-throbber;
+    z-index: var(--tox-private-z-index-throbber, @z-index-throbber);
   }
 
   .tox-throbber__busy-spinner {
     align-items: center;
-    background-color: @throbber-busy-background-color;
+    background-color: var(--tox-private-throbber-busy-background-color, @throbber-busy-background-color);
     bottom: 0;
     display: flex;
     justify-content: center;

@@ -16,13 +16,26 @@
 @tooltip-max-width: min(80%, 15em);
 
 .tox {
+  .tox-tooltip when (@custom-properties-enabled = true) {
+    --tox-private-tooltip-arrow-size: calc(var(--tox-private-base-value) / 2);
+    // The dark skin uses a lighter background so the tooltip stands out from the editor
+    --tox-private-tooltip-background-color: light-dark(var(--tox-private-color-black), #324053);
+    --tox-private-tooltip-text-color: var(--tox-private-color-white);
+    --tox-private-tooltip-box-shadow: none;
+    --tox-private-tooltip-font-weight: 600;
+    --tox-private-tooltip-font-style: normal;
+    --tox-private-tooltip-padding-x: 6px;
+    --tox-private-tooltip-text-transform: none;
+    --tox-private-tooltip-max-width: ~"min(80%, 15em)";
+  }
+
   .tox-tooltip {
     display: inline-block;
-    max-width: @tooltip-max-width;
-    padding: @tooltip-arrow-size 0 0 0;
+    max-width: var(--tox-private-tooltip-max-width, @tooltip-max-width);
+    padding: var(--tox-private-tooltip-arrow-size, @tooltip-arrow-size) 0 0 0;
     position: relative;
     width: max-content;
-    z-index: @z-index-menu;
+    z-index: var(--tox-private-z-index-menu, @z-index-menu);
 
     &.tox-tooltip--anchor {
       display: none;
@@ -50,16 +63,16 @@
   }
 
   .tox-tooltip__body {
-    background-color: @tooltip-background-color;
-    border-radius: @tooltip-border-radius;
-    box-shadow: @tooltip-box-shadow;
-    color: @tooltip-text-color;
-    font-size: @tooltip-font-size;
-    font-style: @tooltip-font-style;
-    font-weight: @tooltip-font-weight;
+    background-color: var(--tox-private-tooltip-background-color, @tooltip-background-color);
+    border-radius: var(--tox-private-panel-border-radius, @tooltip-border-radius);
+    box-shadow: var(--tox-private-tooltip-box-shadow, @tooltip-box-shadow);
+    color: var(--tox-private-tooltip-text-color, @tooltip-text-color);
+    font-size: var(--tox-private-font-size-xs, @tooltip-font-size);
+    font-style: var(--tox-private-tooltip-font-style, @tooltip-font-style);
+    font-weight: var(--tox-private-tooltip-font-weight, @tooltip-font-weight);
     overflow-wrap: break-word;
-    padding: @tooltip-padding-y @tooltip-padding-x;
-    text-transform: @tooltip-text-transform;
+    padding: var(--tox-private-pad-xs, @tooltip-padding-y) var(--tox-private-tooltip-padding-x, @tooltip-padding-x);
+    text-transform: var(--tox-private-tooltip-text-transform, @tooltip-text-transform);
 
     @media (forced-colors: active) {
       outline: outset 1px;
@@ -71,9 +84,9 @@
   }
 
   .tox-tooltip--down .tox-tooltip__arrow {
-    border-left: @tooltip-arrow-size solid transparent;
-    border-right: @tooltip-arrow-size solid transparent;
-    border-top: @tooltip-arrow-size solid @tooltip-background-color;
+    border-left: var(--tox-private-tooltip-arrow-size, @tooltip-arrow-size) solid transparent;
+    border-right: var(--tox-private-tooltip-arrow-size, @tooltip-arrow-size) solid transparent;
+    border-top: var(--tox-private-tooltip-arrow-size, @tooltip-arrow-size) solid var(--tox-private-tooltip-background-color, @tooltip-background-color);
     bottom: 0;
     left: 50%;
     position: absolute;
@@ -81,9 +94,9 @@
   }
 
   .tox-tooltip--up .tox-tooltip__arrow {
-    border-bottom: @tooltip-arrow-size solid @tooltip-background-color;
-    border-left: @tooltip-arrow-size solid transparent;
-    border-right: @tooltip-arrow-size solid transparent;
+    border-bottom: var(--tox-private-tooltip-arrow-size, @tooltip-arrow-size) solid var(--tox-private-tooltip-background-color, @tooltip-background-color);
+    border-left: var(--tox-private-tooltip-arrow-size, @tooltip-arrow-size) solid transparent;
+    border-right: var(--tox-private-tooltip-arrow-size, @tooltip-arrow-size) solid transparent;
     left: 50%;
     position: absolute;
     top: 0;
@@ -91,9 +104,9 @@
   }
 
   .tox-tooltip--right .tox-tooltip__arrow {
-    border-bottom: @tooltip-arrow-size solid transparent;
-    border-left: @tooltip-arrow-size solid @tooltip-background-color;
-    border-top: @tooltip-arrow-size solid transparent;
+    border-bottom: var(--tox-private-tooltip-arrow-size, @tooltip-arrow-size) solid transparent;
+    border-left: var(--tox-private-tooltip-arrow-size, @tooltip-arrow-size) solid var(--tox-private-tooltip-background-color, @tooltip-background-color);
+    border-top: var(--tox-private-tooltip-arrow-size, @tooltip-arrow-size) solid transparent;
     position: absolute;
     right: 0;
     top: 50%;
@@ -101,9 +114,9 @@
   }
 
   .tox-tooltip--left .tox-tooltip__arrow {
-    border-bottom: @tooltip-arrow-size solid transparent;
-    border-right: @tooltip-arrow-size solid @tooltip-background-color;
-    border-top: @tooltip-arrow-size solid transparent;
+    border-bottom: var(--tox-private-tooltip-arrow-size, @tooltip-arrow-size) solid transparent;
+    border-right: var(--tox-private-tooltip-arrow-size, @tooltip-arrow-size) solid var(--tox-private-tooltip-background-color, @tooltip-background-color);
+    border-top: var(--tox-private-tooltip-arrow-size, @tooltip-arrow-size) solid transparent;
     left: 0;
     position: absolute;
     top: 50%;

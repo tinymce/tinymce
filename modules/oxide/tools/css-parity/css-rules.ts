@@ -202,6 +202,12 @@ const KNOWN_ANCESTORS: Record<string, string[]> = {
   'tox-image-selector-loading-spinner': [ 'tox-image-selector' ],
   // tinymceai / suggestededits: the diff preview frame is inside the host (the `tox-diff-preview` block class isn't rendered).
   'tox-diff-preview__frame': [ 'tox-diff-preview__host' ],
+  // The profile avatar is inside the profile.
+  'tox-user-avatar': [ 'tox-profile' ],
+  // mentions: the avatar, username and description are inside the autocompleter (or the hover card, `.tox.tox-mentions__card`).
+  'tox-mentions__avatar': [ 'tox-autocompleter' ],
+  'tox-mentions__username': [ 'tox-autocompleter' ],
+  'tox-mentions__description': [ 'tox-autocompleter' ],
   // a11ychecker: the issue panel's own elements aren't `tox-` prefixed.
   'accessibility-issue__description': [ 'tox-accessibility-issue' ],
   'accessibility-issue__repair': [ 'tox-accessibility-issue' ],

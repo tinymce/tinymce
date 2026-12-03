@@ -6,15 +6,21 @@
 @spinner-size: (@base-value / 2);
 
 .tox {
+  .tox-spinner when (@custom-properties-enabled = true) {
+    --tox-private-spinner-dots-size: calc(var(--tox-private-base-value) / 2);
+    // The space between the dots: half a dot
+    --tox-private-spinner-dots-spacing: calc(var(--tox-private-spinner-dots-size) / 2);
+  }
+
   .tox-spinner {
     display: flex;
 
     > div {
       animation: tam-bouncing-dots 1.5s ease-in-out 0s infinite both;
-      background-color: @spinner-color;
+      background-color: var(--tox-private-text-color-muted, @spinner-color);
       border-radius: 100%;
-      height: @spinner-size;
-      width: @spinner-size;
+      height: var(--tox-private-spinner-dots-size, @spinner-size);
+      width: var(--tox-private-spinner-dots-size, @spinner-size);
 
       &:nth-child(1) { animation-delay: -.32s; }
       &:nth-child(2) { animation-delay: -.16s; }
@@ -36,13 +42,13 @@
 
 .tox:not([dir=rtl]) {
   .tox-spinner > div:not(:first-child) {
-    margin-left: (@spinner-size / 2);
+    margin-left: var(--tox-private-spinner-dots-spacing, (@spinner-size / 2));
   }
 }
 
 // RTL
 .tox[dir=rtl] {
   .tox-spinner > div:not(:first-child) {
-    margin-right: (@spinner-size / 2);
+    margin-right: var(--tox-private-spinner-dots-spacing, (@spinner-size / 2));
   }
 }

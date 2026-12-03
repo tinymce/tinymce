@@ -8,10 +8,18 @@
 @well-border-radius: @panel-border-radius;
 
 .tox {
+  // The code editor wrapper is styled like a well
+  .tox-well,
+  .tox-custom-editor {
+    & when (@custom-properties-enabled = true) {
+      --tox-private-well-border-width: 1px;
+    }
+  }
+
   .tox-well {
-    border: @well-border-width solid @well-border-color;
-    border-radius: @well-border-radius;
-    padding: @well-padding;
+    border: var(--tox-private-well-border-width, @well-border-width) solid var(--tox-private-border-color, @well-border-color);
+    border-radius: var(--tox-private-panel-border-radius, @well-border-radius);
+    padding: var(--tox-private-pad-sm, @well-padding);
     width: 100%;
 
     > *:first-child {
@@ -29,8 +37,8 @@
 
   // TODO - Revisit styles & classes for code editor wrapper
   .tox-custom-editor {
-    border: @well-border-width solid @well-border-color;
-    border-radius: @well-border-radius;
+    border: var(--tox-private-well-border-width, @well-border-width) solid var(--tox-private-border-color, @well-border-color);
+    border-radius: var(--tox-private-panel-border-radius, @well-border-radius);
     display: flex;
     flex: 1;
     overflow: hidden;

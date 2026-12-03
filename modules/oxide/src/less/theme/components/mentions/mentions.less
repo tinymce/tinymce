@@ -7,39 +7,48 @@
 }
   
 .tox {
+  &.tox-mentions__card,
+  .tox-autocompleter {
+    & when (@custom-properties-enabled = true) {
+      --tox-private-mentions-avatar-width: 42px;
+      --tox-private-mentions-avatar-height: 42px;
+      --tox-private-mentions-line-height: 21px;
+    }
+  }
+
   // Unique to mentions hover card
   &.tox-mentions__card {
-    background: @background-color;
-    border: 1px solid @border-color;
+    background: var(--tox-private-background-color, @background-color);
+    border: 1px solid var(--tox-private-border-color, @border-color);
     display: flex;
-    padding: @pad-xs @pad-sm;
+    padding: var(--tox-private-pad-xs, @pad-xs) var(--tox-private-pad-sm, @pad-sm);
 
     .tox-mentions__container {
       display: flex;
       flex-direction: column;
       align-self: center;
-      margin: 0 @pad-xs;
+      margin: 0 var(--tox-private-pad-xs, @pad-xs);
     }
   }
 
   // Shared between mentions hover card and autocompleter items
   .tox-mentions__avatar {
-    width: @mentions-avatar-width;
-    height: @mentions-avatar-height;
+    width: var(--tox-private-mentions-avatar-width, @mentions-avatar-width);
+    height: var(--tox-private-mentions-avatar-height, @mentions-avatar-height);
     border-radius: 50%;
-    margin-right: @pad-xs;
+    margin-right: var(--tox-private-pad-xs, @pad-xs);
   }
 
   .tox-mentions__username {
-    font-size: @font-size-sm;
-    line-height: @mentions-line-height;
-    color: @text-color;
+    font-size: var(--tox-private-font-size-sm, @font-size-sm);
+    line-height: var(--tox-private-mentions-line-height, @mentions-line-height);
+    color: var(--tox-private-text-color, @text-color);
   }
 
   .tox-mentions__description {
-    font-size: @font-size-xs;
-    line-height: @mentions-line-height;
-    color: @text-color-muted;
+    font-size: var(--tox-private-font-size-xs, @font-size-xs);
+    line-height: var(--tox-private-mentions-line-height, @mentions-line-height);
+    color: var(--tox-private-text-color-muted, @text-color-muted);
   }
 
   .tox-collection__item--active {
