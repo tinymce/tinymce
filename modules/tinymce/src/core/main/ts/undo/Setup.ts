@@ -1,12 +1,39 @@
-import { Cell } from '@ephox/katamari';
+import { Arr, Cell, Type, Unicode } from '@ephox/katamari';
 
 import type Editor from '../api/Editor';
 import Env from '../api/Env';
 import type { EditorEvent } from '../api/util/EventDispatcher';
+import VK from '../api/util/VK';
 
 import * as Levels from './Levels';
 import { endTyping, setTyping } from './TypingState';
-import type { Locks, UndoLevel, UndoManager } from './UndoManagerTypes';
+import type { Locks, NewUndoLevel, UndoLevel, UndoManager } from './UndoManagerTypes';
+
+// The kind of keyboard edit the current typing state is made of. Switching kind ends the undo level.
+type TypingRun = 'insert' | 'delete' | 'selection' | 'modified';
+
+const isDeleteKey = (e: KeyboardEvent): boolean => e.keyCode === VK.BACKSPACE || e.keyCode === VK.DELETE;
+
+// Ctrl, Meta and Alt (including Ctrl+Alt/AltGr) all change what a delete removes on some platform
+const isModifiedDelete = (e: KeyboardEvent): boolean => isDeleteKey(e) && (e.ctrlKey || e.metaKey || e.altKey);
+
+// IME composition keys report keyCode 229 ("Process")
+const isImeProcessKey = (e: KeyboardEvent): boolean => e.keyCode === 229;
+
+// Named keys such as Escape, Tab, F-keys and Dead have a multi-character key value.
+// Enter and the delete keys keep their own handling.
+const isNamedNonEditingKey = (e: KeyboardEvent): boolean =>
+  Type.isString(e.key) && e.key.length !== 1 && e.key !== 'Enter' && !isDeleteKey(e);
+
+// Keys that don't type a character. They can still start a typing state, so IME text
+// gets a level, but they never switch the run kind.
+const isNonPrintingKey = (e: KeyboardEvent): boolean =>
+  isImeProcessKey(e) || isNamedNonEditingKey(e);
+
+const nbspPattern = new RegExp(`&nbsp;|${Unicode.nbsp}`, 'g');
+
+const getContentIgnoringNbsp = (level: NewUndoLevel): string =>
+  (level.type === 'fragmented' ? level.fragments.join('') : level.content).replace(nbspPattern, ' ');
 
 // Avoid adding non-typing undo levels for commands that could cause duplicate undo levels to be created
 // or do not alter the editor content or selection in any way
@@ -23,10 +50,46 @@ const shouldIgnoreCommand = (cmd: string): boolean => {
 
 export const registerEvents = (editor: Editor, undoManager: UndoManager, locks: Locks): void => {
   const isFirstTypedCharacter = Cell(false);
+  const typingRun = Cell<TypingRun>('insert');
 
   const addNonTypingUndoLevel = (e?: EditorEvent<any>) => {
     setTyping(undoManager, false, locks);
     undoManager.add({}, e);
+  };
+
+  // A modified delete leaves an empty format caret, and removing it on the next keydown or mouseup rewrites the
+  // whitespace around it (for example "one&nbsp; three" to "one &nbsp;three"). That isn't an edit, so a key
+  // that only sees that change adds no undo level, otherwise undoing it would appear to do nothing.
+  const isOnlyNbspChange = (): boolean =>
+    !undoManager.hasRedo() && Arr.last(undoManager.data).exists((lastLevel) => {
+      const level = Levels.createFromEditor(editor);
+      return !Levels.isEq(editor.readonly, lastLevel, level) && getContentIgnoringNbsp(lastLevel) === getContentIgnoringNbsp(level);
+    });
+
+  const addKeyUndoLevel = (e?: EditorEvent<any>) => {
+    if (isOnlyNbspChange()) {
+      setTyping(undoManager, false, locks);
+    } else {
+      addNonTypingUndoLevel(e);
+    }
+  };
+
+  const getTypingRun = (e: KeyboardEvent): TypingRun => {
+    if (!isDeleteKey(e)) {
+      return 'insert';
+    } else if (isModifiedDelete(e)) {
+      return 'modified';
+    } else {
+      return editor.selection.isCollapsed() ? 'delete' : 'selection';
+    }
+  };
+
+  // setTyping is a no-op while the undo manager is locked, so the run kind may not apply then
+  const startTyping = (run: TypingRun) => {
+    undoManager.beforeChange();
+    setTyping(undoManager, true, locks);
+    typingRun.set(run);
+    isFirstTypedCharacter.set(true);
   };
 
   // Add initial undo level when the editor is initialized
@@ -71,12 +134,11 @@ export const registerEvents = (editor: Editor, undoManager: UndoManager, locks: 
 
     const isMeta = Env.os.isMacOS() && e.key === 'Meta';
 
-    if ((keyCode >= 33 && keyCode <= 36) || (keyCode >= 37 && keyCode <= 40) || keyCode === 45 || e.ctrlKey || isMeta) {
-      addNonTypingUndoLevel();
+    // Alt only ends the level for a delete, so Alt-typed characters still group into one level
+    if ((keyCode >= 33 && keyCode <= 36) || (keyCode >= 37 && keyCode <= 40) || keyCode === 45 || e.ctrlKey || isMeta || isModifiedDelete(e)) {
+      addKeyUndoLevel();
       editor.nodeChanged();
-    }
-
-    if (keyCode === 46 || keyCode === 8) {
+    } else if (isDeleteKey(e)) {
       editor.nodeChanged();
     }
 
@@ -110,19 +172,27 @@ export const registerEvents = (editor: Editor, undoManager: UndoManager, locks: 
       return;
     }
 
+    const isModifierKey = (keyCode >= 16 && keyCode <= 20) || keyCode === 224 || keyCode === 91;
     // If key isn't Ctrl+Alt/AltGr
     const modKey = (e.ctrlKey && !e.altKey) || e.metaKey;
-    if ((keyCode < 16 || keyCode > 20) && keyCode !== 224 && keyCode !== 91 && !undoManager.typing && !modKey) {
-      undoManager.beforeChange();
-      setTyping(undoManager, true, locks);
-      undoManager.add({} as UndoLevel, e);
-      isFirstTypedCharacter.set(true);
+    if (isModifierKey || (modKey && !isDeleteKey(e))) {
       return;
     }
 
-    const hasMetaOrCtrlModifier = Env.os.isMacOS() ? e.metaKey : e.ctrlKey && !e.altKey;
-    if (hasMetaOrCtrlModifier && (e.key === 'Backspace' || e.key === 'Delete')) {
-      undoManager.beforeChange();
+    const run = getTypingRun(e);
+    // Selection and modifier deletes are standalone levels
+    const isStandalone = run === 'selection' || run === 'modified';
+    if (!undoManager.typing) {
+      const isUnchanged = isOnlyNbspChange();
+      startTyping(run);
+      if (!isUnchanged) {
+        undoManager.add({} as UndoLevel, e);
+      }
+    } else if (!e.repeat && !isNonPrintingKey(e) && (run !== typingRun.get() || isStandalone)) {
+      // Switching between typing and deleting, or a standalone delete. A held key (repeat) keeps the run
+      // it started in, so holding Backspace over a selection stays one level even once the selection is gone.
+      addNonTypingUndoLevel(e);
+      startTyping(run);
     }
   });
 
