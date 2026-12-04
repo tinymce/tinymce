@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: Content matched by the `protect` option could show `-->` in the editor after an undo or redo.
+time: 2026-12-02T21:45:58.86499+10:00
+custom:
+    Issue: TINYMCE-13181

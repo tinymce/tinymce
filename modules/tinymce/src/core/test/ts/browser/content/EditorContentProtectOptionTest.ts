@@ -50,10 +50,13 @@ describe('browser.tinymce.core.content.EditorContentProtectOptionTest', () => {
     const testInnerContent = (testCase: { innerContent: string; expected: string }) => {
       const editor = hook.editor();
 
-      editor.setContent(`<!--mce:protected ${encodeURIComponent(testCase.innerContent)}-->`);
+      editor.setContent(`<!--mce:protected-base64 ${window.btoa(testCase.innerContent)}-->`);
       TinyAssertions.assertContent(editor, testCase.expected);
 
-      editor.setContent(`<!--mce:protected ${encodeURIComponent(testCase.innerContent)}-->`, { format: 'raw' });
+      editor.setContent(`<!--mce:protected-base64 ${window.btoa(testCase.innerContent)}-->`, { format: 'raw' });
+      TinyAssertions.assertContent(editor, testCase.expected);
+
+      editor.setContent(`<!--mce:protected ${window.escape(testCase.innerContent)}-->`, { format: 'raw' });
       TinyAssertions.assertContent(editor, testCase.expected);
     };
 
@@ -76,5 +79,23 @@ describe('browser.tinymce.core.content.EditorContentProtectOptionTest', () => {
       innerContent: '<if>',
       expected: platform.browser.isFirefox() ? '<p>&nbsp;</p><if>' : '<if>'
     }));
+  });
+
+  context('Legacy escaped comments', () => {
+    it('TINYMCE-13181: Legacy and base64 protected comments should both be restored from raw content', () => {
+      const editor = hook.editor();
+      const legacy = `<!--mce:protected ${window.escape('<?php echo 1; ?>')}-->`;
+      const current = `<!--mce:protected-base64 ${window.btoa('<?php echo 2; ?>')}-->`;
+      editor.setContent(`<p>A ${legacy} B ${current} C</p>`, { format: 'raw' });
+
+      TinyAssertions.assertContent(editor, '<p>A <?php echo 1; ?> B <?php echo 2; ?> C</p>');
+    });
+
+    it('TINYMCE-13181: Base64 payload in a legacy comment should not be decoded as base64', () => {
+      const editor = hook.editor();
+      editor.setContent(`<p>A<!--mce:protected ${window.btoa('<?php echo 1; ?>')}-->B</p>`, { format: 'raw' });
+
+      TinyAssertions.assertContent(editor, '<p>AB</p>');
+    });
   });
 });
