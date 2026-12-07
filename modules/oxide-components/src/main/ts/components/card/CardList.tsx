@@ -1,5 +1,5 @@
-import { Optional, Type } from '@ephox/katamari';
-import type { SugarElement } from '@ephox/sugar';
+import { Arr, Fun, Optional, Strings, Type } from '@ephox/katamari';
+import { Compare, Css, DomEvent, PredicateFind, SelectorFind, Selectors, SugarElement, SugarNode } from '@ephox/sugar';
 import { useCallback, useEffect, useMemo, useRef, useState, type FC, type PropsWithChildren } from 'react';
 
 import * as KeyboardNavigationHooks from '../../keynav/KeyboardNavigationHooks';
@@ -80,6 +80,47 @@ const defaultExecute = (focused: SugarElement<HTMLElement>): Optional<boolean> =
   return Optional.some(true);
 };
 
+const getScrollPadding = (container: SugarElement<HTMLElement>, side: 'top' | 'bottom'): number => {
+  // `auto` computes to no padding for a scroll container
+  return Strings.toFloat(Css.get(container, `scroll-padding-${side}`)).getOr(0);
+};
+
+const isScrollable = (element: SugarElement<Node>): element is SugarElement<HTMLElement> =>
+  SugarNode.isHTMLElement(element)
+  && Arr.contains([ 'auto', 'scroll' ], Css.get(element, 'overflow-y'))
+  && element.dom.scrollHeight > element.dom.clientHeight;
+
+// Unlike scrollIntoView, this only scrolls the list's own scroll container, so the page never moves to the list
+const scrollToCard = (list: SugarElement<HTMLElement>, card: SugarElement<HTMLElement>): void => {
+  const isDocumentScroller = (element: SugarElement<Node>): boolean => element.dom === list.dom.ownerDocument.scrollingElement;
+  const isListScroller = (element: SugarElement<Node>): element is SugarElement<HTMLElement> =>
+    !isDocumentScroller(element) && isScrollable(element);
+
+  PredicateFind.closest(list, isListScroller, isDocumentScroller).each((container) => {
+    const { dom } = container;
+    const containerTop = dom.getBoundingClientRect().top + dom.clientTop;
+    const visibleTop = containerTop + getScrollPadding(container, 'top');
+    const visibleBottom = containerTop + dom.clientHeight - getScrollPadding(container, 'bottom');
+    const { top, bottom } = card.dom.getBoundingClientRect();
+
+    // Align the nearest edge, keeping the top in view when the card is taller than the visible area
+    if (top < visibleTop) {
+      dom.scrollTo({ top: dom.scrollTop + top - visibleTop, behavior: 'smooth' });
+    } else if (bottom > visibleBottom) {
+      dom.scrollTo({ top: dom.scrollTop + Math.min(bottom - visibleBottom, top - visibleTop), behavior: 'smooth' });
+    } else {
+      // Stop a smooth scroll from an earlier focus, otherwise it can carry this card out of view
+      dom.scrollTo({ top: dom.scrollTop, behavior: 'instant' });
+    }
+  });
+};
+
+// Nested cards have their own expansions, so only count the card's own one
+const isOwnExpansion = (card: SugarElement<HTMLElement>, element: SugarElement<Node>): boolean =>
+  SugarNode.isElement(element)
+  && Selectors.is(element, '.tox-card__expansion-content')
+  && SelectorFind.closest(element, '.tox-card').exists((closest) => Compare.eq(closest, card));
+
 export const CardListController: FC<CardListControllerProps> = ({
   children,
   focusedIndex,
@@ -127,8 +168,25 @@ const CardListImpl: FC<CardListImplProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const card = containerRef.current?.querySelectorAll<HTMLElement>('.tox-card')[focusedIndex];
-    card?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const list = containerRef.current;
+    const card = list?.querySelectorAll<HTMLElement>('.tox-card')[focusedIndex];
+    if (Type.isNullable(list) || Type.isNullable(card)) {
+      return Fun.noop;
+    }
+
+    const listElement = SugarElement.fromDom(list);
+    const cardElement = SugarElement.fromDom(card);
+    scrollToCard(listElement, cardElement);
+
+    // Selecting a card expands it, which can start a render later, so the first scroll can fall short.
+    // Scroll again once it is full height. Without a transition this never fires and cleanup removes it.
+    const expanded = DomEvent.bind<TransitionEvent>(cardElement, 'transitionend', (e) => {
+      if (e.raw.propertyName === 'grid-template-rows' && isOwnExpansion(cardElement, e.target)) {
+        expanded.unbind();
+        scrollToCard(listElement, cardElement);
+      }
+    });
+    return expanded.unbind;
   }, [ focusedIndex ]);
 
   const contextValue = useMemo<CardListContextValue>(() => ({
