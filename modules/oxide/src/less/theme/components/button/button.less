@@ -86,10 +86,9 @@
   
     // Focus colours are set by the variants. button-primary.less styles the bare .tox-button,
     // so it also covers buttons without a variant class.
-    &:focus:not(:disabled) {
-      &::before {
-        opacity: 1;
-      }
+    // A focused aria-disabled button keeps its focus ring
+    &:focus::before {
+      opacity: 1;
     }
   
     &.tox-button--icon, &:has(.tox-icon:only-child) {    

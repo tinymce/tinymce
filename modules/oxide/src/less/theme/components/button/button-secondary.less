@@ -165,7 +165,7 @@
     text-transform: @button-secondary-text-transform;
     // end of variables that need to be removed
 
-    &[disabled] {
+    &[disabled], &[aria-disabled="true"] {
       background-color: var(--tox-private-button-secondary-disabled-background-color, @button-secondary-disabled-background-color);
       background-image: @button-secondary-disabled-background-image;
       border-color: var(--tox-private-button-secondary-disabled-border-color, @button-secondary-disabled-border-color);
@@ -173,7 +173,7 @@
       cursor: not-allowed;
     }
 
-    &:focus:not(:disabled) {
+    &:focus:not(:disabled):not([aria-disabled="true"]) {
       background-color: var(--tox-private-button-secondary-focus-background-color, @button-secondary-focus-background-color);
       border-color: var(--tox-private-button-secondary-focus-border-color, @button-secondary-focus-border-color);
       color: var(--tox-private-button-secondary-focus-text-color, @button-secondary-focus-text-color);
@@ -181,7 +181,7 @@
       box-shadow: @button-secondary-focus-box-shadow;
     }
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not([aria-disabled="true"]) {
       background-color: var(--tox-private-button-secondary-hover-background-color, @button-secondary-hover-background-color);
       border-color: var(--tox-private-button-secondary-hover-border-color, @button-secondary-hover-border-color);
       color: var(--tox-private-button-secondary-hover-text-color, @button-secondary-hover-text-color);
@@ -189,7 +189,7 @@
       box-shadow: @button-secondary-hover-box-shadow;
     }
 
-    &:active:not(:disabled) {
+    &:active:not(:disabled):not([aria-disabled="true"]) {
       background-color: var(--tox-private-button-secondary-active-background-color, @button-secondary-active-background-color);
       border-color: var(--tox-private-button-secondary-active-border-color, @button-secondary-active-border-color);
       color: var(--tox-private-button-secondary-active-text-color, @button-secondary-active-text-color);
@@ -205,12 +205,12 @@
       background-image: @button-secondary-enabled-background-image;
       box-shadow: @button-secondary-enabled-box-shadow;
 
-      &[disabled] {
+      &[disabled], &[aria-disabled="true"] {
         color: var(--tox-private-button-secondary-disabled-text-color, @button-secondary-disabled-text-color);
         cursor: not-allowed;
       }
 
-      &:focus:not(:disabled) {
+      &:focus:not(:disabled):not([aria-disabled="true"]) {
         background-color: var(--tox-private-button-secondary-enabled-focus-background-color, @button-secondary-enabled-focus-background-color);
         border-color: var(--tox-private-button-secondary-enabled-focus-border-color, @button-secondary-enabled-focus-border-color);
         color: var(--tox-private-button-secondary-enabled-focus-text-color, @button-secondary-enabled-focus-text-color);
@@ -218,7 +218,7 @@
         box-shadow: @button-secondary-enabled-focus-box-shadow;
       }
 
-      &:hover:not(:disabled) {
+      &:hover:not(:disabled):not([aria-disabled="true"]) {
         background-color: var(--tox-private-button-secondary-enabled-hover-background-color, @button-secondary-enabled-hover-background-color);
         border-color: var(--tox-private-button-secondary-enabled-hover-border-color, @button-secondary-enabled-hover-border-color);
         color: var(--tox-private-button-secondary-enabled-hover-text-color, @button-secondary-enabled-hover-text-color);
@@ -226,7 +226,7 @@
         box-shadow: @button-secondary-enabled-hover-box-shadow;
       }
 
-      &:active:not(:disabled) {
+      &:active:not(:disabled):not([aria-disabled="true"]) {
         background-color: var(--tox-private-button-secondary-enabled-active-background-color, @button-secondary-enabled-active-background-color);
         border-color: var(--tox-private-button-secondary-enabled-active-border-color, @button-secondary-enabled-active-border-color);
         color: var(--tox-private-button-secondary-enabled-active-text-color, @button-secondary-enabled-active-text-color);

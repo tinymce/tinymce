@@ -34,6 +34,9 @@
     },
     {
       "path": "../sugar/tsconfig.json"
+    },
+    {
+      "path": "../persona/tsconfig.json"
     }
   ]
 }

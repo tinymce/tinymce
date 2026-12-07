@@ -54,6 +54,11 @@
     }
   }
 
+  // Without an avatar, the badge has nothing to overlap
+  .tox-profile > .tox-profile__badge:first-child {
+    margin-inline-start: 0;
+  }
+
   .tox-user-avatar {
     width: var(--tox-private-profile-avatar-size, @profile-avatar-size);
     height: var(--tox-private-profile-avatar-size, @profile-avatar-size);

@@ -47,6 +47,18 @@ describe('visual.ButtonTest', () => {
         await expect.poll(() => document.activeElement).toBe(screen.getByRole('button').element());
         await screen.expectScreenshot(`button-${variant}-focused`);
       });
+
+      it('TINYMCE-15105: renders the aria-disabled state', async () => {
+        const screen = renderVisual(<Button variant={variant} disabled focusableWhenDisabled>Aria-disabled</Button>);
+        await screen.expectScreenshot(`button-${variant}-aria-disabled`);
+      });
+
+      it('TINYMCE-15105: renders the focused aria-disabled state', async () => {
+        const screen = renderVisual(<Button variant={variant} disabled focusableWhenDisabled>Aria-disabled focused</Button>);
+        await userEvent.tab();
+        await expect.poll(() => document.activeElement).toBe(screen.getByRole('button').element());
+        await screen.expectScreenshot(`button-${variant}-aria-disabled-focused`);
+      });
     });
   }
 });

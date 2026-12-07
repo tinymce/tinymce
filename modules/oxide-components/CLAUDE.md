@@ -71,6 +71,7 @@ See `TRANSITIONALCSS.md` for full migration guide.
 
 - `@ephox/katamari` - Functional utilities
 - `@ephox/sugar` - DOM utilities
+- `@tinymce/persona` - Generated user avatars (the `Profile.Image` fallback)
 - React 18.3.1+ (peer dependency)
 
 ## Component Patterns

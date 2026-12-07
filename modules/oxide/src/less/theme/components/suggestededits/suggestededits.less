@@ -63,7 +63,7 @@
       hsl(from var(--tox-private-background-color) h s calc(l + 10))
     );
     --tox-private-suggestededits-sidebar-border-width: 1px;
-    --tox-private-suggestededits-sidebar-width: calc(440px + var(--tox-private-suggestededits-sidebar-border-width));
+    --tox-private-suggestededits-sidebar-width: calc(var(--tox-private-view-sidebar-width) + var(--tox-private-suggestededits-sidebar-border-width));
 
     --tox-private-suggestededits-toolbar-button-border-color: light-dark(
       hsl(from var(--tox-private-suggestededits-sidebar-background-color) h s calc(l - 5)),
@@ -123,7 +123,7 @@
         flex-direction: column;
         flex: 0 1 auto;
         min-width: 248px;
-        width: var(--tox-private-suggestededits-sidebar-width, 440px + @suggestededits-sidebar-border-width);
+        width: var(--tox-private-suggestededits-sidebar-width, @view-sidebar-width + @suggestededits-sidebar-border-width);
       }
 
       .tox-suggestededits__announcer {

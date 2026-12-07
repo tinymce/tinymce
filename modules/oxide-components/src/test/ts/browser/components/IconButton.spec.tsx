@@ -58,6 +58,18 @@ describe('browser.components.IconButtonTest', () => {
     });
   });
 
+  describe('focusableWhenDisabled', () => {
+    it('TINYMCE-15105: Should pass focusableWhenDisabled through to the Button', async () => {
+      const { getByRole } = render(
+        <IconButton icon="close" aria-label="Close" disabled focusableWhenDisabled />,
+        { wrapper: SnapshotTestUtils.snapshotWrapper }
+      );
+      const button = getByRole('button', { name: 'Close', exact: true });
+      await expect.element(button).toHaveAttribute('aria-disabled', 'true');
+      await expect.element(button).not.toHaveAttribute('disabled');
+    });
+  });
+
   describe('Type contract', () => {
     it('TINYMCE-14742: Should reject a missing or duplicated accessible name at compile time', () => {
       const rejected = [

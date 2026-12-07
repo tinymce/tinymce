@@ -1,4 +1,4 @@
-import { forwardRef, type ButtonHTMLAttributes } from 'react';
+import { forwardRef, type ButtonHTMLAttributes, type MouseEvent } from 'react';
 
 import * as Bem from '../../utils/Bem';
 
@@ -20,7 +20,14 @@ const calculateClassFromVariant = (variant: 'primary' | 'secondary' | 'outlined'
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   readonly variant?: 'primary' | 'secondary' | 'outlined' | 'naked';
   readonly active?: boolean;
+  /** When `disabled`, keep the button focusable: set `aria-disabled` instead of the native attribute, and ignore activation. */
+  readonly focusableWhenDisabled?: boolean;
 }
+
+const blockActivation = (e: MouseEvent<HTMLButtonElement>) => {
+  e.preventDefault();
+  e.stopPropagation();
+};
 
 /** Primary UI component for user interaction */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
@@ -29,14 +36,22 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({
   variant = 'primary',
   active = false,
   className,
+  focusableWhenDisabled = false,
+  disabled,
+  onClick,
+  'aria-disabled': ariaDisabled,
   ...props
 }, ref) => {
+  const softDisabled = focusableWhenDisabled && disabled === true;
   return (
     <button
       type={type}
       className={`${calculateClassFromVariant(variant, { enabled: active })} ${className ?? ''}`}
       ref={ref}
       {...props}
+      disabled={focusableWhenDisabled ? undefined : disabled}
+      aria-disabled={softDisabled || ariaDisabled}
+      onClick={softDisabled ? blockActivation : onClick}
     >
       {children}
     </button>

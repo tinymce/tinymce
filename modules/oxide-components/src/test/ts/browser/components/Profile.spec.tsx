@@ -1,4 +1,6 @@
 import { Fun } from '@ephox/katamari';
+import { Attribute, Css, DomEvent, SelectorFind, SugarElement } from '@ephox/sugar';
+import { DefaultAvatar } from '@tinymce/persona';
 import * as Profile from 'oxide-components/components/profile/Profile';
 import { UniverseProvider } from 'oxide-components/Main';
 import * as Bem from 'oxide-components/utils/Bem';
@@ -23,7 +25,22 @@ describe('browser.components.ProfileTest', () => {
     );
   };
 
-  const AVATAR_URL = 'data:image/svg+xml,%3Csvg%3E%3C/svg%3E';
+  const AVATAR_URL = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="36" height="36"%3E%3C/svg%3E';
+  const BROKEN_URL = 'data:image/png;base64,broken';
+  const USER = { id: 'johndoe', name: 'John Doe' };
+
+  const getImage = (container: HTMLElement) =>
+    SelectorFind.descendant<HTMLImageElement>(SugarElement.fromDom(container), 'img').getOrDie();
+
+  // Resolves on an error event while the image shows the given src
+  const pWaitForError = (img: SugarElement<HTMLImageElement>, src: string) => new Promise<void>((resolve) => {
+    const binding = DomEvent.bind(img, 'error', () => {
+      if (Attribute.get(img, 'src') === src) {
+        binding.unbind();
+        resolve();
+      }
+    });
+  });
 
   describe('Rendering Tests', () => {
     it('Should render Profile.Root with default props', async () => {
@@ -152,6 +169,32 @@ describe('browser.components.ProfileTest', () => {
       expect(container.querySelector('.tox-profile__badge')).toBeFalsy();
     });
 
+    it('TINYMCE-15106: Should not overlap a Profile.Badge that is the first child of Profile.Root', async () => {
+      const { container } = render(
+        <Profile.Root>
+          <Profile.Badge><svg id="ai-badge" /></Profile.Badge>
+        </Profile.Root>,
+        { wrapper }
+      );
+
+      const badge = SelectorFind.descendant<HTMLElement>(SugarElement.fromDom(container), '.tox-profile__badge').getOrDie();
+      expect(Css.get(badge, 'margin-inline-start')).toBe('0px');
+    });
+
+    it('TINYMCE-15106: Should overlap a Profile.Badge that follows the avatar', async () => {
+      const { container } = render(
+        <Profile.Root>
+          <Profile.Image src={AVATAR_URL} alt="Test User">
+            <Profile.Badge><svg id="ai-badge" /></Profile.Badge>
+          </Profile.Image>
+        </Profile.Root>,
+        { wrapper }
+      );
+
+      const badge = SelectorFind.descendant<HTMLElement>(SugarElement.fromDom(container), '.tox-profile__badge').getOrDie();
+      expect(Css.get(badge, 'margin-inline-start')).toBe('-4px');
+    });
+
     it('Should allow custom content in Heading', async () => {
       const { getByText } = render(
         <Profile.Root>
@@ -182,6 +225,81 @@ describe('browser.components.ProfileTest', () => {
 
       expect(getByText('Custom').element()).toBeTruthy();
       expect(getByText('content').element()).toBeTruthy();
+    });
+  });
+
+  describe('Fallback Avatar Tests', () => {
+    it('TINYMCE-15106: Should show the generated avatar when src fails to load', async () => {
+      const { container } = render(
+        <Profile.Root>
+          <Profile.Image src={BROKEN_URL} alt="John Doe" user={USER} />
+        </Profile.Root>,
+        { wrapper }
+      );
+
+      const img = getImage(container);
+      await expect.poll(() => Attribute.get(img, 'src')).toBe(DefaultAvatar.generateUserAvatar(USER));
+    });
+
+    it('TINYMCE-15106: Should show the generated avatar at first render when src is empty', async () => {
+      const { container } = render(
+        <Profile.Root>
+          <Profile.Image src="" alt="John Doe" user={USER} />
+        </Profile.Root>,
+        { wrapper }
+      );
+
+      expect(Attribute.get(getImage(container), 'src')).toBe(DefaultAvatar.generateUserAvatar(USER));
+    });
+
+    it('TINYMCE-15106: Should keep a failed src when no user is given', async () => {
+      const { container } = render(
+        <Profile.Root>
+          <Profile.Image src={BROKEN_URL} alt="John Doe" />
+        </Profile.Root>,
+        { wrapper }
+      );
+
+      const img = getImage(container);
+      await pWaitForError(img, BROKEN_URL);
+      expect(Attribute.get(img, 'src')).toBe(BROKEN_URL);
+    });
+
+    it('TINYMCE-15106: Should show a new src after an earlier src failed', async () => {
+      const { container, rerender } = render(
+        <Profile.Root>
+          <Profile.Image src={BROKEN_URL} alt="John Doe" user={USER} />
+        </Profile.Root>,
+        { wrapper }
+      );
+
+      const img = getImage(container);
+      await expect.poll(() => Attribute.get(img, 'src')).toBe(DefaultAvatar.generateUserAvatar(USER));
+
+      rerender(
+        <Profile.Root>
+          <Profile.Image src={AVATAR_URL} alt="John Doe" user={USER} />
+        </Profile.Root>
+      );
+      expect(Attribute.get(img, 'src')).toBe(AVATAR_URL);
+    });
+
+    it('TINYMCE-15106: Should keep the generated avatar when it also fails to load', async () => {
+      // A name that starts with & gives a generated avatar that does not load
+      const user = { id: 'ampersand', name: '&' };
+      const fallback = DefaultAvatar.generateUserAvatar(user);
+      const profile = (
+        <Profile.Root>
+          <Profile.Image src={BROKEN_URL} alt="&" user={user} />
+        </Profile.Root>
+      );
+      const { container, rerender } = render(profile, { wrapper });
+
+      const img = getImage(container);
+      await pWaitForError(img, fallback);
+      // The rerender runs in act, which commits any update from that error
+      rerender(profile);
+      expect(Attribute.get(img, 'src')).toBe(fallback);
     });
   });
 

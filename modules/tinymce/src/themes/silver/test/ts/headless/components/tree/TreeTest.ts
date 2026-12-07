@@ -191,7 +191,7 @@ describe('headless.tinymce.themes.silver.tree.TreeTest', () => {
     const dir = getTreeItem('.tox-tree--directory');
 
     // Start with clean state
-    const isDirectoryExpanded = Class.has(dir.element, '.tox-tree--directory--expanded');
+    const isDirectoryExpanded = Class.has(dir.element, 'tox-tree--directory--expanded');
     if (isDirectoryExpanded) {
       Mouse.clickOn(dir.element, '.tox-trbtn.tox-tree--directory__label');
     }
@@ -280,7 +280,7 @@ describe('headless.tinymce.themes.silver.tree.TreeTest', () => {
     const dir = getTreeItem('.tox-tree--directory');
 
     // Start with open directory
-    const isDirectoryExpanded = Class.has(dir.element, '.tox-tree--directory--expanded');
+    const isDirectoryExpanded = Class.has(dir.element, 'tox-tree--directory--expanded');
     if (!isDirectoryExpanded) {
       Mouse.clickOn(dir.element, '.tox-trbtn.tox-tree--directory__label');
     }
@@ -290,7 +290,7 @@ describe('headless.tinymce.themes.silver.tree.TreeTest', () => {
     const dirChildren = getTreeItem('.tox-tree--directory > .tox-tree--directory__children');
     const file3Element = SelectorFind.child(dirChildren.element, '.tox-tree--leaf__label').getOrDie();
     const file3 = dirChildren.getSystem().getByDom(file3Element).getOrDie();
-    const isFile3Selected = Class.has(file3Element, '.tox-trbtn--enabled');
+    const isFile3Selected = Class.has(file3Element, 'tox-trbtn--enabled');
     if (!isFile3Selected) {
       // The reason we have to start from the hook component is because if we start from anywhere inside the tree, the mouse would click on the first
       // leaf it finds which is file 1. So by using this selector we force the mouse to skip the subdirectory and

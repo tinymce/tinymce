@@ -1,5 +1,5 @@
 import { Arr, Id, Type } from '@ephox/katamari';
-import { PredicateExists, SugarElement, SugarNode } from '@ephox/sugar';
+import { Focus, PredicateExists, SugarElement, SugarNode } from '@ephox/sugar';
 import {
   Children, cloneElement, forwardRef, isValidElement, useCallback,
   useContext,
@@ -27,6 +27,9 @@ const isOverflowing = (element: HTMLElement) => (element.offsetWidth + 1 < eleme
 const isOverflowingDeep = (root: HTMLElement) =>
   isOverflowing(root) || PredicateExists.child(SugarElement.fromDom(root),
     (child) => SugarNode.isHTMLElement(child) && isOverflowing(child.dom));
+
+const hasFocus = (element: HTMLElement | null): element is HTMLElement =>
+  Type.isNonNullable(element) && Focus.hasFocus(SugarElement.fromDom(element));
 
 const TriggerImpl = forwardRef<HTMLElement, TriggerInternalProps>(({ children, ...props }, ref) => {
   const { setIsOpen, isOpen, showCondition, triggerRef, setCanShow, popupAnchor } = useTooltip();
@@ -165,6 +168,11 @@ const Trigger: React.ForwardRefExoticComponent<
 
 interface ContentProps {
   readonly text: string;
+  /**
+   * Lets the trigger reference the text, for example with `aria-describedby`.
+   * An `id` also makes the open tooltip close on the first Esc, and consume that Esc while the tooltip is shown and its trigger has focus.
+   */
+  readonly id?: string;
 }
 
 const showContentPopover = (content: HTMLElement) => {
@@ -178,8 +186,29 @@ const hideContentPopover = (content: HTMLElement) => {
   content.style.display = '';
 };
 
-const Content = forwardRef<HTMLDivElement, ContentProps>(({ text }, ref) => {
-  const { canShow, isOpen, contentRef, delayForShow, delayForHide, popupAnchor } = useTooltip();
+const Content = forwardRef<HTMLDivElement, ContentProps>(({ text, id }, ref) => {
+  const { canShow, isOpen, setIsOpen, contentRef, triggerRef, delayForShow, delayForHide, popupAnchor } = useTooltip();
+
+  // A hint (Content with an id) closes on Esc before keynav; a shown hint on the focused trigger consumes the Esc
+  useLayoutEffect(() => {
+    if (!isOpen || Type.isNullable(id)) {
+      return;
+    }
+    const doc = triggerRef.current?.ownerDocument ?? document;
+    const closeOnEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (hasFocus(triggerRef.current) && contentRef.current?.matches(':popover-open') === true) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        setIsOpen(false);
+      }
+    };
+    doc.addEventListener('keydown', closeOnEscape, true);
+    return () => {
+      doc.removeEventListener('keydown', closeOnEscape, true);
+    };
+  }, [ isOpen, id, setIsOpen, triggerRef, contentRef ]);
 
   useLayoutEffect(() => {
     if (!canShow) {
@@ -216,6 +245,7 @@ const Content = forwardRef<HTMLDivElement, ContentProps>(({ text }, ref) => {
     }}
     // @ts-expect-error We should remove this expect error once we've migrated to React 19 and can use the new popover API types
     popover='manual'
+    id={id}
     className={Bem.block('tox-tooltip', { up: true, anchor: true })}
     style={{
       positionAnchor: popupAnchor

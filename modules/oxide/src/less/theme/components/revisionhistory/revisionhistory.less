@@ -2,39 +2,22 @@
 // Revision history
 //
 @revisionhistory-gap: 12px;
-@revisionhistory-border-radius: 6px;
 @revisionhistory-dark-mode: boolean(luma(@background-color) < 3);
 @revisionhistory-secondary-color: contrast(@background-color, darken(@background-color, 6%), lighten(@background-color, 15%));
 @revisionhistory-sidebar-background-color: if(@revisionhistory-dark-mode, #2b3b4e, @revisionhistory-secondary-color);   // Trial and error
 @revisionhistory-border-color: if(@revisionhistory-dark-mode, rgba(255, 255, 255, .15), @revisionhistory-secondary-color);
-@revisionhistory-text-color: @text-color;
-@revisionhistory-card-active-background-color: if(@revisionhistory-dark-mode, #1b3b60, #fff5cc);
 @revisionhistory-border: 1px solid @revisionhistory-border-color;
-@revisionhistory-border-color--selected: if(@revisionhistory-dark-mode, #cea215, #e3b82a);
-@revisionhistory-border-color--focused: if(@revisionhistory-dark-mode, #285ec7, #006ce7);
-@revisionhistory-box-shadow: 0 4px 8px 0 rgba(34, 47, 62, .1);
 @revisionhistory-sidebar-minwidth: 248px;
+@revisionhistory-preview-minwidth: 300px;
 @revisionhistory-text-lineheight: 24px;
 @revisionhistory-avatar-height: 36px;
-
-.overflow-text() {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-};
-
-.revisionhistory-focus-outline-mixin(@border-color: ~'') {
-  .keyboard-focus-outline-mixin(@border-color);
-
-  border-radius: var(--tox-private-revisionhistory-border-radius, @revisionhistory-border-radius);
-  box-shadow: 0 0 0 2px @border-color;
-}
+@revisionhistory-label-line-height: 16px;
 
 .tox {
   .tox-revisionhistory when (@custom-properties-enabled = true) {
     --tox-private-revisionhistory-gap: 12px;
-    --tox-private-revisionhistory-border-radius: 6px;
     --tox-private-revisionhistory-sidebar-min-width: 248px;
+    --tox-private-revisionhistory-preview-min-width: 300px;
     --tox-private-revisionhistory-text-line-height: 24px;
     --tox-private-revisionhistory-avatar-height: 36px;
 
@@ -45,9 +28,6 @@
     --tox-private-revisionhistory-sidebar-background-color: light-dark(var(--tox-private-revisionhistory-secondary-color), #2b3b4e);
     --tox-private-revisionhistory-border-color: light-dark(var(--tox-private-revisionhistory-secondary-color), hsl(0 0% 100% / 15%));
     --tox-private-revisionhistory-border: 1px solid var(--tox-private-revisionhistory-border-color);
-    --tox-private-revisionhistory-card-active-background-color: light-dark(#fff5cc, #1b3b60);
-    --tox-private-revisionhistory-border-color-selected: light-dark(#e3b82a, #cea215);
-    --tox-private-revisionhistory-border-color-focused: light-dark(#006ce7, #285ec7);
     --tox-private-revisionhistory-card-label-background-color: light-dark(
       color-mix(in srgb, var(--tox-private-color-white) 80%, var(--tox-private-color-black)),
       color-mix(in srgb, var(--tox-private-color-black) 80%, var(--tox-private-color-white))
@@ -74,10 +54,11 @@
     overflow-y: hidden;
     position: relative;
     width: 100%;
-  }
 
-  .tox-revisionhistory__iframe {
-    flex: 1;
+    // The preview column scrolls with the view instead of collapsing at narrow widths
+    > .tox-diff-preview__host {
+      min-width: var(--tox-private-revisionhistory-preview-min-width, @revisionhistory-preview-minwidth);
+    }
   }
 
   .tox-revisionhistory__sidebar {
@@ -85,17 +66,12 @@
     flex-direction: column;
     height: 100%;
     min-width: var(--tox-private-revisionhistory-sidebar-min-width, @revisionhistory-sidebar-minwidth);
-    width: 316px;
+    width: var(--tox-private-view-sidebar-width, @view-sidebar-width);
 
-    .tox-revisionhistory__sidebar-title {
-      background-color: var(--tox-private-background-color, @background-color);
-      box-shadow: var(--tox-private-raised-box-shadow, @revisionhistory-box-shadow);
-      color: var(--tox-private-text-color, @revisionhistory-text-color);
-      font-size: var(--tox-private-font-size-lg, @font-size-lg);
-      font-weight: 400;
-      line-height: 28px;
-      padding: var(--tox-private-revisionhistory-gap, @revisionhistory-gap);
-      z-index: 1; // To get a shadow effect
+    .tox-sidebar-content__title {
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
     }
 
     .tox-revisionhistory__revisions {
@@ -107,127 +83,52 @@
       overflow-y: auto;
       padding: 10px var(--tox-private-revisionhistory-gap, @revisionhistory-gap);
 
-      &:focus {
-        height: 100%;
-        position: relative;   // Override static which prevents z-index to have any effect
-        z-index: 1; // Ensure focus outline is on top of other buttons
+      .tox-revisionhistory__card {
+        .tox-profile__body {
+          min-width: 0;
+        }
 
-        &::after {
-          .keyboard-focus-outline-mixin();
-
-          border-radius: var(--tox-private-control-border-radius, @control-border-radius);
-          bottom: 1px;
-          left: 1px;
-          right: 1px;
-          top: 1px;
+        .tox-profile__heading {
+          overflow-wrap: anywhere;
         }
       }
 
-      .tox-revisionhistory__card {
-        background-color: var(--tox-private-background-color, @background-color);
-        border: var(--tox-private-revisionhistory-border, @revisionhistory-border);
-        border-radius: var(--tox-private-revisionhistory-border-radius, @revisionhistory-border-radius);
-        color: var(--tox-private-text-color, @revisionhistory-text-color);
-        cursor: pointer;
+      // The name and the tags share a row; the tags grow leftwards until the name keeps half the row
+      .tox-revisionhistory__card-header {
         display: flex;
-        flex-direction: column;
-        font-size: var(--tox-private-font-size-sm, @font-size-sm);
-        padding: var(--tox-private-revisionhistory-gap, @revisionhistory-gap);
-        width: 100%;
+        align-items: flex-start;
+        gap: var(--tox-private-pad-sm, @pad-sm);
 
-        &:hover {
-          box-shadow: var(--tox-private-raised-box-shadow, @revisionhistory-box-shadow);
-        }
-
-        &:focus {
-          position: relative;   // Override static which prevents z-index to have any effect
-          z-index: 1; // Ensure focus outline is on the top of other buttons
-
-          &::after {
-            .revisionhistory-focus-outline-mixin(var(--tox-private-revisionhistory-border-color-focused, @revisionhistory-border-color--focused));
-
-            box-shadow: 0 0 0 2px var(--tox-private-revisionhistory-border-color-focused, @revisionhistory-border-color--focused) !important; // Override box-shadow set by tox-revisionhistory__card-selected when card is both selected and focused
-          }
-        }
-
-        &.tox-revisionhistory__card--selected {
-          background-color: var(--tox-private-revisionhistory-card-active-background-color, @revisionhistory-card-active-background-color);
-          box-shadow: var(--tox-private-raised-box-shadow, @revisionhistory-box-shadow);
-          position: relative;
-
-          &::after {
-            .revisionhistory-focus-outline-mixin(var(--tox-private-revisionhistory-border-color-selected, @revisionhistory-border-color--selected));
-          }
+        .tox-profile {
+          flex: 1 1 0%;
+          min-width: 50%;
         }
       }
 
       .tox-revisionhistory__card-tags {
         display: flex;
         align-items: flex-start;
+        flex: 0 1 auto;
         flex-direction: row;
+        flex-wrap: wrap;
         gap: var(--tox-private-pad-sm, @pad-sm);
-        overflow-x: auto;
+        justify-content: flex-end;
+        min-width: 0;
       }
 
       .tox-revisionhistory__card-label {
         display: block;
-        max-width: min-content;
+        max-width: 100%;
+        overflow-wrap: anywhere;
         padding: var(--tox-private-pad-xs, @pad-xs) var(--tox-private-pad-sm, @pad-sm);
-        margin-bottom: var(--tox-private-pad-sm, @pad-sm);
+        color: var(--tox-private-text-color, @text-color);
         font-size: var(--tox-private-font-size-xs, @font-size-xs);
         font-weight: var(--tox-private-font-weight-bold, @font-weight-bold);
+        line-height: @revisionhistory-label-line-height;
         border-radius: var(--tox-private-pad-xs, @pad-xs);
         background: var(--tox-private-revisionhistory-card-label-background-color, if(@revisionhistory-dark-mode, mix(@color-black, @color-white, 80%), mix(@color-white, @color-black, 80%)));
         text-wrap: balance;
         flex: 0 1 auto;
-      }
-
-      .tox-revisionhistory__card-content {
-        display: flex;
-        flex-direction: row;
-        gap: var(--tox-private-pad-sm, @pad-sm);
-        align-items: center;
-      }
-
-      .tox-revisionhistory__card-attribution {
-        align-items: center;
-        display: flex;
-
-        .tox-revisionhistory__avatar {
-          position: relative;
-          z-index: 1;
-        }
-
-        .tox-revisionhistory__avatar + .tox-revisionhistory__card-ai-icon {
-          margin-left: -4px;
-        }
-      }
-
-      .tox-revisionhistory__card-info {
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-      }
-
-      .tox-revisionhistory__card-date-label {
-        font-size: var(--tox-private-font-size-sm, @font-size-sm);
-        font-weight: var(--tox-private-font-weight-bold, @font-weight-bold);
-        line-height: 18px;
-      }
-
-      .tox-revisionhistory__card-author-name {
-        .overflow-text();
-
-        font-size: var(--tox-private-font-size-xs, @font-size-xs);
-        font-weight: var(--tox-private-font-weight-normal, @font-weight-normal);
-      }
-
-      .tox-revisionhistory__avatar {
-        border-radius: 50%;
-        height: var(--tox-private-revisionhistory-avatar-height, @revisionhistory-avatar-height);
-        object-fit: cover;
-        vertical-align: middle;
-        width: var(--tox-private-revisionhistory-avatar-height, @revisionhistory-avatar-height);
       }
 
       .tox-revisionhistory__card-ai-icon {
@@ -241,11 +142,6 @@
         font-size: var(--tox-private-font-size-md, @font-size-md);
         line-height: var(--tox-private-revisionhistory-text-line-height, @revisionhistory-text-lineheight);
         padding: 5px 5.5px;
-      }
-
-      .tox-revisionhistory__card-check-icon {
-        color: var(--tox-private-text-color, @revisionhistory-text-color);
-        height: var(--tox-private-revisionhistory-text-line-height, @revisionhistory-text-lineheight);
       }
     }
   }

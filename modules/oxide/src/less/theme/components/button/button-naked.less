@@ -120,28 +120,28 @@
     box-shadow: unset;
     color: var(--tox-private-button-naked-text-color, @button-naked-icon-color);
 
-    &[disabled] {
+    &[disabled], &[aria-disabled="true"] {
       background-color: @button-naked-disabled-background-color;
       border-color: @button-naked-disabled-border-color;
       color: var(--tox-private-button-naked-disabled-text-color, @button-naked-disabled-icon-color);
       cursor: not-allowed;
     }
 
-    &:focus:not(:disabled) {
+    &:focus:not(:disabled):not([aria-disabled="true"]) {
       background-color: var(--tox-private-button-naked-focus-background-color, @button-naked-focus-background-color);
       border-color: var(--tox-private-button-naked-focus-border-color, @button-naked-focus-border-color);
       color: var(--tox-private-button-naked-focus-text-color, @button-naked-focus-icon-color);
       box-shadow: @button-naked-focus-box-shadow;
     }
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not([aria-disabled="true"]) {
       background-color: var(--tox-private-button-naked-hover-background-color, @button-naked-hover-background-color);
       border-color: var(--tox-private-button-naked-hover-border-color, @button-naked-hover-border-color);
       color: var(--tox-private-button-naked-hover-text-color, @button-naked-hover-icon-color);
       box-shadow: @button-naked-hover-box-shadow;
     }
 
-    &:active:not(:disabled) {
+    &:active:not(:disabled):not([aria-disabled="true"]) {
       background-color: var(--tox-private-button-naked-active-background-color, @button-naked-active-background-color);
       border-color: var(--tox-private-button-naked-active-border-color, @button-naked-active-border-color);
       color: var(--tox-private-button-naked-active-text-color, @button-naked-active-icon-color);
@@ -155,26 +155,26 @@
       color: var(--tox-private-button-naked-enabled-text-color, @button-naked-enabled-text-color);
       box-shadow: @button-naked-enabled-box-shadow;
 
-      &[disabled] {
+      &[disabled], &[aria-disabled="true"] {
         color: var(--tox-private-button-naked-disabled-text-color, @button-naked-disabled-text-color);
         cursor: not-allowed;
       }
 
-      &:focus:not(:disabled) {
+      &:focus:not(:disabled):not([aria-disabled="true"]) {
         background-color: var(--tox-private-button-naked-enabled-focus-background-color, @button-naked-enabled-focus-background-color);
         border-color: var(--tox-private-button-naked-enabled-focus-border-color, @button-naked-enabled-focus-border-color);
         color: var(--tox-private-button-naked-enabled-focus-text-color, @button-naked-enabled-focus-text-color);
         box-shadow: @button-naked-enabled-focus-box-shadow;
       }
 
-      &:hover:not(:disabled) {
+      &:hover:not(:disabled):not([aria-disabled="true"]) {
         background-color: var(--tox-private-button-naked-enabled-hover-background-color, @button-naked-enabled-hover-background-color);
         border-color: var(--tox-private-button-naked-enabled-hover-border-color, @button-naked-enabled-hover-border-color);
         color: var(--tox-private-button-naked-enabled-hover-text-color, @button-naked-enabled-hover-text-color);
         box-shadow: @button-naked-enabled-hover-box-shadow;
       }
 
-      &:active:not(:disabled) {
+      &:active:not(:disabled):not([aria-disabled="true"]) {
         background-color: var(--tox-private-button-naked-enabled-active-background-color, @button-naked-enabled-active-background-color);
         border-color: var(--tox-private-button-naked-enabled-active-border-color, @button-naked-enabled-active-border-color);
         color: var(--tox-private-button-naked-enabled-active-text-color, @button-naked-enabled-active-text-color);

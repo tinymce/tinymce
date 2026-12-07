@@ -1,4 +1,4 @@
-import { Fun } from '@ephox/katamari';
+import { Cell, Fun } from '@ephox/katamari';
 import * as Tooltip from 'oxide-components/components/tooltip/Tooltip';
 import * as Bem from 'oxide-components/utils/Bem';
 import * as Browser from 'oxide-components/utils/Browser';
@@ -274,6 +274,91 @@ describe('browser.TooltipTest', () => {
       await expect.poll(() => secondTooltipEl.matches(':popover-open')).toBe(true);
       expect(document.querySelectorAll(openTooltipSelector).length).toBe(1);
     });
+  });
+
+  describe('TINYMCE-15105: Hint tooltip with Content id: accessible description and Escape', () => {
+    const openTooltipSelector = `${Bem.blockSelector('tox-tooltip')}:popover-open`;
+
+    const renderHint = () => render(
+      <Tooltip.Root>
+        <Tooltip.Trigger>
+          <button aria-describedby='hint'>Restore</button>
+        </Tooltip.Trigger>
+        <Tooltip.Content id='hint' text='Select a revision' />
+      </Tooltip.Root>,
+      { wrapper }
+    );
+
+    it('TINYMCE-15105: Content id describes the trigger while the tooltip is hidden, without changing its name', async () => {
+      const { getByRole } = renderHint();
+      await expect.element(getByRole('button', { name: 'Restore', exact: true })).toHaveAccessibleDescription('Select a revision');
+      expect(document.querySelector(openTooltipSelector)).toBeNull();
+    });
+
+    // Counts the Escape keydowns that reach a bubble listener on the document, as keynav would see them
+    const withEscapeSpy = async (test: (escapes: () => number) => Promise<void>) => {
+      const count = Cell(0);
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          count.set(count.get() + 1);
+        }
+      };
+      document.addEventListener('keydown', onKeyDown);
+      try {
+        await test(count.get);
+      } finally {
+        document.removeEventListener('keydown', onKeyDown);
+      }
+    };
+
+    it('TINYMCE-15105: Escape on the focused trigger closes the hint and is consumed; the next Escape passes', () => withEscapeSpy(async (escapes) => {
+      const { getByRole } = renderHint();
+      await userEvent.tab();
+      await expect.element(getByRole('button', { name: 'Restore', exact: true })).toHaveFocus();
+      await expect.poll(() => document.querySelector(openTooltipSelector)).not.toBeNull();
+
+      await userEvent.keyboard('{Escape}');
+      await expect.poll(() => document.querySelector(openTooltipSelector)).toBeNull();
+      expect(escapes()).toBe(0);
+
+      await userEvent.keyboard('{Escape}');
+      expect(escapes()).toBe(1);
+    }));
+
+    it('TINYMCE-15105: Escape closes a hint opened by hover without consuming the Escape', () => withEscapeSpy(async (escapes) => {
+      const { getByRole } = renderHint();
+      await userEvent.hover(getByRole('button', { name: 'Restore', exact: true }));
+      await expect.poll(() => document.querySelector(openTooltipSelector)).not.toBeNull();
+
+      await userEvent.keyboard('{Escape}');
+      await expect.poll(() => document.querySelector(openTooltipSelector)).toBeNull();
+      expect(escapes()).toBe(1);
+    }));
+
+    it('TINYMCE-15105: Escape does not close or get consumed by a tooltip without an id', () => withEscapeSpy(async (escapes) => {
+      vi.useFakeTimers({ toFake: [ 'setTimeout', 'clearTimeout' ] });
+      try {
+        render(
+          <Tooltip.Root>
+            <Tooltip.Trigger>
+              <button>Close</button>
+            </Tooltip.Trigger>
+            <Tooltip.Content text='Close' />
+          </Tooltip.Root>,
+          { wrapper }
+        );
+        await userEvent.tab();
+        await vi.runAllTimersAsync();
+        expect(document.querySelector(openTooltipSelector)).not.toBeNull();
+
+        await userEvent.keyboard('{Escape}');
+        await vi.runAllTimersAsync();
+        expect(document.querySelector(openTooltipSelector)).not.toBeNull();
+        expect(escapes()).toBe(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    }));
   });
 
   describe('Snapshot Tests', () => {

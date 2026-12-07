@@ -96,3 +96,22 @@ export const Naked: Story = {
   },
   render,
 };
+
+export const FocusableWhenDisabled: Story = {
+  args: {
+    children: 'Focusable when disabled',
+    disabled: true,
+    focusableWhenDisabled: true
+  },
+  parameters: {
+    pseudo: {
+      focus: [ '#focus' ],
+    }
+  },
+  render: (args: ButtonProps): JSX.Element => (
+    <div style={{ display: 'flex', gap: '8px' }}>
+      <Button {...args} />
+      <Button {...args} id='focus'>Focused</Button>
+    </div>
+  ),
+};

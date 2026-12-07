@@ -2,6 +2,10 @@
 // Shared diff preview shell
 //
 
+@diff-preview-frame-focus-outline: inset 0 0 0 1px @color-white, 0 0 0 2px @color-tint;
+// The outer width of the focus ring, as in the control focus box shadow
+@diff-preview-frame-focus-ring-width: 2px;
+
 .tox {
   .tox-diff-preview {
     // Block class for the shared preview shell - required for Bem type generation
@@ -32,10 +36,28 @@
     }
   }
 
+  .tox-diff-preview__viewport when (@custom-properties-enabled = true) {
+    --tox-private-diff-preview-frame-focus-outline: var(--tox-private-control-focus-box-shadow);
+  }
+
   .tox-diff-preview__viewport {
     flex: 1 1 auto;
     min-height: 0;
     position: relative;
+
+    // The ring follows the class Frame sets; the inset keeps the ring inside the viewport
+    &:has(> .tox-diff-preview__frame--focused)::after {
+      box-shadow: var(--tox-private-diff-preview-frame-focus-outline, @diff-preview-frame-focus-outline);
+      content: '';
+      inset: @diff-preview-frame-focus-ring-width;
+      pointer-events: none;
+      position: absolute;
+      z-index: 1;
+
+      @media (forced-colors: active) {
+        outline: @diff-preview-frame-focus-ring-width solid highlight;
+      }
+    }
   }
 
   .tox-diff-preview__frame {
@@ -58,5 +80,12 @@
     gap: var(--tox-private-pad-sm, @pad-sm);
     justify-content: flex-end;
     padding: 12px var(--tox-private-pad-md, @pad-md);
+  }
+
+  .tox-diff-preview__title {
+    align-self: center;
+    color: var(--tox-private-text-color, @text-color);
+    font-size: var(--tox-private-font-size-sm, @font-size-sm);
+    overflow-wrap: anywhere;
   }
 }

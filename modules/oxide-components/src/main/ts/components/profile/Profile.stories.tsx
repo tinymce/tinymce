@@ -74,8 +74,8 @@ The Profile component is a reusable compound component for displaying user infor
 
 The component uses a compound component pattern:
 - \`Profile.Root\`: Container for the profile
-- \`Profile.Image\`: Avatar/profile image
-- \`Profile.Badge\`: Optional overlay on the avatar, such as an AI attribution mark
+- \`Profile.Image\`: Avatar/profile image. With the optional \`user\` prop (\`{ id, name }\`), an empty or failed \`src\` shows the avatar generated from that user
+- \`Profile.Badge\`: Optional overlay on the avatar, such as an AI attribution mark. As the first child of \`Profile.Root\` (no avatar), it does not overlap
 - \`Profile.Body\`: Container for text content
 - \`Profile.Heading\`: Main text (usually name)
 - \`Profile.Subheading\`: Secondary text (usually timestamp or metadata)
@@ -181,6 +181,71 @@ Common use case: AI-assisted suggestions and revisions.
           <Profile.Body>
             <Profile.Heading>John Mac Giolla Phádraig</Profile.Heading>
             <Profile.Subheading>May 18, 9:12 AM</Profile.Subheading>
+          </Profile.Body>
+        </Profile.Root>
+      </div>
+    );
+  }
+};
+
+export const WithBadgeOnly: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: `
+**Profile with a badge and no avatar**
+
+Renders \`Profile.Badge\` as the first child of \`Profile.Root\`. With no avatar before it, the badge has no overlap margin.
+
+Common use case: AI-assisted revisions when author details are hidden.
+        `
+      }
+    }
+  },
+  render: () => {
+    return (
+      <div style={{ width: '316px', padding: '12px', backgroundColor: '#f9f9f9' }}>
+        <Profile.Root>
+          <Profile.Badge>
+            <AiBadgeIcon />
+          </Profile.Badge>
+          <Profile.Body>
+            <Profile.Heading>May 18, 9:12 AM</Profile.Heading>
+          </Profile.Body>
+        </Profile.Root>
+      </div>
+    );
+  }
+};
+
+export const WithFallbackAvatar: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: `
+**Profile with a fallback avatar**
+
+When \`Profile.Image\` gets a \`user\` prop, a \`src\` that fails to load or is empty shows the avatar generated from the user's \`id\` and \`name\`.
+The first profile has a broken \`src\`; the second has an empty \`src\`.
+
+Common use case: A user lookup that returns a broken or empty avatar URL.
+        `
+      }
+    }
+  },
+  render: () => {
+    return (
+      <div style={{ width: '316px', padding: '12px', backgroundColor: '#f9f9f9', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <Profile.Root>
+          <Profile.Image src="data:image/png;base64,broken" alt="Broken Avatar" user={{ id: 'brokenavatar', name: 'Broken Avatar' }} />
+          <Profile.Body>
+            <Profile.Heading>Broken Avatar</Profile.Heading>
+          </Profile.Body>
+        </Profile.Root>
+        <Profile.Root>
+          <Profile.Image src="" alt="Empty Avatar" user={{ id: 'emptyavatar', name: 'Empty Avatar' }} />
+          <Profile.Body>
+            <Profile.Heading>Empty Avatar</Profile.Heading>
           </Profile.Body>
         </Profile.Root>
       </div>

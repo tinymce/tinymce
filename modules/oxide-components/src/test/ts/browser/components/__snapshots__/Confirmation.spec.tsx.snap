@@ -118,3 +118,130 @@ exports[`browser.ConfirmationTest > Snapshot Tests > TINYMCE-14505: Should match
   </div>
 </DocumentFragment>
 `;
+
+exports[`browser.ConfirmationTest > Snapshot Tests > TINYMCE-15206: Should match snapshot for the idle modal dialog > Idle modal dialog 1`] = `
+<DocumentFragment>
+  <div
+    class="tox"
+  >
+    <div
+      class="tox-dialog-wrap"
+    >
+      <div
+        class="tox-dialog-wrap__backdrop"
+        style="display: flex;"
+      >
+        <dialog
+          aria-labelledby=":id-0:"
+          aria-modal="true"
+          class="tox-dialog"
+          role="alertdialog"
+          style="margin: auto;"
+        >
+          <div
+            class="tox-dialog__body"
+          >
+            <div
+              class="tox-dialog__body-content"
+              id=":id-0:"
+            >
+              Are you sure?
+            </div>
+          </div>
+          <div
+            class="tox-dialog__footer"
+          >
+            <div
+              class="tox-dialog__footer-start"
+            />
+            <div
+              class="tox-dialog__footer-end"
+            >
+              <button
+                aria-label="Yes"
+                class="tox-button "
+                type="button"
+              >
+                Yes
+              </button>
+              <button
+                aria-label="No"
+                class="tox-button tox-button--secondary "
+                type="button"
+              >
+                No
+              </button>
+            </div>
+          </div>
+        </dialog>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;
+
+exports[`browser.ConfirmationTest > Snapshot Tests > TINYMCE-15206: Should match snapshot for the pending modal dialog > Pending modal dialog 1`] = `
+<DocumentFragment>
+  <div
+    class="tox"
+  >
+    <div
+      class="tox-dialog-wrap"
+    >
+      <div
+        class="tox-dialog-wrap__backdrop"
+        style="display: flex;"
+      >
+        <dialog
+          aria-labelledby=":id-0:"
+          aria-modal="true"
+          class="tox-dialog"
+          role="alertdialog"
+          style="margin: auto;"
+        >
+          <div
+            class="tox-dialog__body"
+          >
+            <div
+              class="tox-dialog__body-content"
+              id=":id-0:"
+            >
+              Are you sure?
+            </div>
+          </div>
+          <div
+            class="tox-dialog__footer"
+          >
+            <div
+              class="tox-dialog__footer-start"
+            />
+            <div
+              class="tox-dialog__footer-end"
+            >
+              <button
+                aria-disabled="true"
+                aria-label="Yes"
+                class="tox-button "
+                type="button"
+              >
+                <div
+                  class="tox-ai__spinner tox-ai__spinner--circle"
+                  style="--tox-private-spinner-color: lightgray;"
+                />
+              </button>
+              <button
+                aria-label="No"
+                class="tox-button tox-button--secondary "
+                disabled=""
+                type="button"
+              >
+                No
+              </button>
+            </div>
+          </div>
+        </dialog>
+      </div>
+    </div>
+  </div>
+</DocumentFragment>
+`;

@@ -13,6 +13,8 @@ const ID_ATTRIBUTES = [
   'aria-owns'
 ];
 const REACT_ID = /:r[0-9a-z]+:/g;
+// Katamari Id.generate: the prefix, an underscore, and digits
+const KATAMARI_ID = /[a-z][a-z0-9-]*_\d+/g;
 const ANCHOR_NAME = /--[a-z-]+_\d+/g;
 
 // Replaces dynamically generated values (ids, anchor names, etc.) with static ones
@@ -33,7 +35,7 @@ const normalize = (fragment: DocumentFragment): DocumentFragment => {
     ID_ATTRIBUTES.forEach((attr) => {
       const value = el.getAttribute(attr);
       if (value !== null) {
-        const normalized = value.replace(REACT_ID, stableId);
+        const normalized = value.replace(REACT_ID, stableId).replace(KATAMARI_ID, stableId);
         if (normalized !== value) {
           el.setAttribute(attr, normalized);
         }
