@@ -7,8 +7,8 @@ import { expect } from 'chai';
 
 import { setupSidebarDragging } from 'tinymce/themes/silver/ui/sidebar/dragging/SidebarDragging';
 
-import * as GuiSetup from '../../../../module/GuiSetup';
-import { assertPosition, assertMinViewport, pWithDraggable } from '../../../../module/SidebarDraggingUtils';
+import * as GuiSetup from '../../../module/GuiSetup';
+import { assertPosition, assertMinViewport, pWithDraggable } from '../../../module/SidebarDraggingUtils';
 
 describe('headless.tinymce.themes.silver.components.sidebar.dragging.SidebarDraggingTest', () => {
   const dragTo = async (element: SugarElement<HTMLElement>, where: { top: number; left: number }): Promise<void> => {
