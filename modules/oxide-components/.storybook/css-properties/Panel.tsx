@@ -2,11 +2,11 @@
 import * as React from 'react';
 import { Button, Form } from 'storybook/internal/components';
 import { STORY_RENDERED } from 'storybook/internal/core-events';
-import { useAddonState, useChannel, useGlobals } from 'storybook/manager-api';
+import { useAddonState, useChannel, useGlobals, useParameter } from 'storybook/manager-api';
 import { styled } from 'storybook/theming';
 
 import {
-  ADDON_ID, EVENTS, GLOBALS, type Manifest, type ManifestProperty, type Overrides, overridesToCss, type Report, type ResolvedValue
+  ADDON_ID, type CssPropertiesParameter, EVENTS, GLOBALS, type Manifest, type ManifestProperty, type Overrides, overridesToCss, PARAMETER_KEY, type Report, type ResolvedValue
 } from './Shared';
 
 type Visibility = 'private' | 'public';
@@ -163,6 +163,7 @@ const PropertyRow = ({ property, override, resolved, isColor, onChange }: Proper
 
 export const Panel = (): React.JSX.Element => {
   const [ globals ] = useGlobals();
+  const { rendersContent = false } = useParameter<CssPropertiesParameter>(PARAMETER_KEY, {});
   const [ overrides, setOverrides ] = useAddonState<Overrides>(ADDON_ID, {});
   const [ manifest, setManifest ] = React.useState<Manifest | null>(null);
   const [ report, setReport ] = React.useState<Report | null>(null);
@@ -255,6 +256,13 @@ export const Panel = (): React.JSX.Element => {
         Experimental, for internal use. CSS custom properties are not a supported customization API yet:
         names and values may change or be removed in any release.
       </Message>
+      {rendersContent && (
+        <Message>
+          Overrides reach the editor UI only. The Content CSS in the toolbar is plain CSS that integrators replace
+          with their own, so it has no custom properties (content_css option). The UI skin&apos;s styles for the content (selection,
+          resize handles, anchors) don&apos;t use custom properties yet either.
+        </Message>
+      )}
       {globals[GLOBALS.customProperties] === 'off' && (
         <Message>The toolbar shows the LESS build (custom properties off), so overrides are not applied.</Message>
       )}

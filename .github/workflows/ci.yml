@@ -29,6 +29,10 @@ jobs:
       - run: bun install --frozen-lockfile
 
       - run: bun run ci-all-seq
+        env:
+          # The Storybook editor stories load the latest TinyMCE release from the CDN: this build
+          # makes no tinymce.min.js for the Storybook to copy.
+          TINYMCE_FROM_CDN: "true"
 
       # storybook-static comes from the oxide-components build inside ci-all-seq.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

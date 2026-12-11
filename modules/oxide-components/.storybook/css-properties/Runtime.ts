@@ -28,7 +28,7 @@ const manifests: Record<SkinName, Manifest> = {
 };
 
 let storyId = '';
-let declaredGroups: string[] = [];
+let declaredGroups: string[] | 'all' = [];
 let skin: SkinName = 'default';
 let customProperties = true;
 let overrides: Overrides = {};
@@ -111,7 +111,7 @@ const sendReport = (): void => {
   const seen = seenGroups[storyId] ??= new Set();
   present.forEach((id) => seen.add(id));
 
-  const listed = new Set([ ...declaredGroups, ...seen ]);
+  const listed = new Set(declaredGroups === 'all' ? manifest.groups.map((g) => g.id) : [ ...declaredGroups, ...seen ]);
   const report: Report = {
     groups: manifest.groups.map((g) => g.id).filter((id) => id !== 'global' && listed.has(id)),
     resolved: resolve(manifest, present)

@@ -16,13 +16,17 @@ export const EVENTS = {
 
 export const GLOBALS = {
   skin: 'toxSkin',
+  contentCss: 'toxContentCss',
   customProperties: 'toxCustomProperties'
 } as const;
 
 export const PARAMETER_KEY = 'cssProperties';
 
 export interface CssPropertiesParameter {
-  groups?: string[];
+  /** Groups to list before they render, or 'all' for every group in the skin. */
+  groups?: string[] | 'all';
+  /** The story renders editor content, so the panel says which of its CSS overrides reach. */
+  rendersContent?: boolean;
 }
 
 export type SkinName = 'default' | 'dark';

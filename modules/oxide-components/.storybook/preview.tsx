@@ -7,7 +7,7 @@ import {
 } from '@storybook/addon-docs/blocks';
 import type { Preview, ReactRenderer } from '@storybook/react-vite';
 import skinCss from '@tinymce/oxide/build/skins/ui/default/skin.css?inline';
-import type { PartialStoryFn } from 'storybook/internal/csf';
+import type { PartialStoryFn, StoryContext } from 'storybook/internal/csf';
 
 import { classes } from '../src/main/ts/utils/Styles';
 
@@ -17,7 +17,10 @@ setSkinCss(skinCss);
 
 const preview: Preview = {
   decorators: [
-    (Story: PartialStoryFn<ReactRenderer>): JSX.Element => <div className={classes([ 'tox' ])}><Story /></div>
+    // Stories that render their own `.tox` root (the full editor) set `toxWrapper: false`.
+    (Story: PartialStoryFn<ReactRenderer>, context: StoryContext<ReactRenderer>): JSX.Element => context.parameters.toxWrapper === false
+      ? <Story />
+      : <div className={classes([ 'tox' ])}><Story /></div>
   ],
   parameters: {
     controls: {
