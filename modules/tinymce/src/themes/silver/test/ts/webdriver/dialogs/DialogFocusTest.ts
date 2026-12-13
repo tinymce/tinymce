@@ -15,9 +15,9 @@ describe('webdriver.tinymce.themes.silver.dialogs.DialogFocusTest', () => {
 
   let windowManager: WindowManagerImpl;
   before(function () {
-    // This test won't work on Mac OS browsers other than Chrome (webdriver actions appear to be ignored)
+    // webdriver actions appear to be ignored on macOS Firefox
     const platform = PlatformDetection.detect();
-    if (platform.os.isMacOS() && !platform.browser.isChromium()) {
+    if (platform.os.isMacOS() && platform.browser.isFirefox()) {
       this.skip();
     }
 

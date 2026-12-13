@@ -6,7 +6,6 @@ import { TinyDom, TinyHooks } from '@ephox/wrap-mcagar';
 import { assert } from 'chai';
 
 import type Editor from 'tinymce/core/api/Editor';
-import Env from 'tinymce/core/api/Env';
 
 import * as UiUtils from '../../module/UiUtils';
 
@@ -98,12 +97,7 @@ describe('webdriver.tinymce.themes.silver.throbber.ThrobberTabbingTest', () => {
     assert.isFalse(editor.hasFocus());
   });
 
-  it('TINY-7373: should be able to Shift+Tab out of the throbber if it has focus', async function () {
-    // Automated test doesn't work on Safari but works manually
-    if (Env.browser.isSafari()) {
-      this.skip();
-    }
-
+  it('TINY-7373: should be able to Shift+Tab out of the throbber if it has focus', async () => {
     const editor = hook.editor();
     await pFocusAndWaitForRender('#afterInput');
     await pEnableThrobber(editor, pAssertInputFocus(false));

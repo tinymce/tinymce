@@ -1,7 +1,6 @@
 import { Keys, UiFinder, Waiter } from '@ephox/agar';
 import { beforeEach, context, describe, it } from '@ephox/bedrock-client';
 import { Arr, Optional } from '@ephox/katamari';
-import { PlatformDetection } from '@ephox/sand';
 import { Attribute, SugarBody } from '@ephox/sugar';
 import { McEditor, TinyAssertions, TinyHooks, TinySelections, TinyState, TinyUiActions } from '@ephox/wrap-mcagar';
 import { assert } from 'chai';
@@ -16,8 +15,6 @@ interface ToolbarOrMenuSpec {
 }
 
 describe('browser.tinymce.themes.silver.editor.core.ChoiceControlsTest', () => {
-  const platform = PlatformDetection.detect();
-
   const toolbarSpec: ToolbarOrMenuSpec = {
     name: 'Toolbar',
     pOpen: async (editor, title) => {
@@ -110,11 +107,7 @@ describe('browser.tinymce.themes.silver.editor.core.ChoiceControlsTest', () => {
           spec.close(editor, 'Line height');
         });
 
-        it(`TINY-7713: ${spec.name} updates if computed line height changes`, async function () {
-          // TODO: TINY-7895
-          if (platform.browser.isSafari()) {
-            this.skip();
-          }
+        it(`TINY-7713: ${spec.name} updates if computed line height changes`, async () => {
           const editor = hook.editor();
           editor.setContent('');
           TinySelections.setCursor(editor, [ 0 ], 0);

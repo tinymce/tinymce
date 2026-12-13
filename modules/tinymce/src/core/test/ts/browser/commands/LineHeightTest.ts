@@ -1,5 +1,4 @@
 import { describe, it } from '@ephox/bedrock-client';
-import { PlatformDetection } from '@ephox/sand';
 import { TinyAssertions, TinyHooks, TinySelections } from '@ephox/wrap-mcagar';
 import { assert } from 'chai';
 
@@ -8,7 +7,6 @@ import type { ChangeEvent, ExecCommandEvent } from 'tinymce/core/api/EventTypes'
 import type { EditorEvent } from 'tinymce/core/api/util/EventDispatcher';
 
 describe('browser.tinymce.core.commands.LineHeightTest', () => {
-  const platform = PlatformDetection.detect();
   const hook = TinyHooks.bddSetupLight<Editor>({
     base_url: '/project/tinymce/js/tinymce'
   }, []);
@@ -25,11 +23,7 @@ describe('browser.tinymce.core.commands.LineHeightTest', () => {
     assertHeight(editor, '1.5');
   });
 
-  it('TINY-4843: Unspecified line-height can be read from element', function () {
-    // TODO: TINY-7895
-    if (platform.browser.isSafari()) {
-      this.skip();
-    }
+  it('TINY-4843: Unspecified line-height can be read from element', () => {
     const editor = hook.editor();
     editor.setContent('<p>Hello</p>');
     TinySelections.setCursor(editor, [ 0, 0 ], 0);

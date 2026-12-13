@@ -345,9 +345,8 @@ describe('browser.tinymce.themes.silver.sidebar.SidebarTest', () => {
     });
 
     it('TINYMCE-14765: Bold from toolbar still scrolls when editor unfocused', async function () {
-      // Scroll behavior works locally on Safari but CI Safari doesn't register the scroll change
-      // so we've agreed to keep chromium as a sanity check that we still attempt the scroll.
-      if (!Env.browser.isChromium()) {
+      // Firefox does not scroll the selection into view when the toolbar click refocuses the editor
+      if (Env.browser.isFirefox()) {
         this.skip();
       }
       const editor = hook.editor();
@@ -357,9 +356,10 @@ describe('browser.tinymce.themes.silver.sidebar.SidebarTest', () => {
       blurEditor();
       const scrollY = editor.getWin().scrollY;
       TinyUiActions.clickOnToolbar(editor, 'button[aria-label="Bold"]');
-      await Waiter.pWait(100);
-      Assertions.assertEq('Should be focused', true, editor.hasFocus());
-      Assertions.assertEq('Should have scrolled', true, editor.getWin().scrollY > scrollY);
+      await Waiter.pTryUntil('Bold from the toolbar should focus the editor and scroll the selection into view', () => {
+        Assertions.assertEq('Should be focused', true, editor.hasFocus());
+        Assertions.assertEq('Should have scrolled', true, editor.getWin().scrollY > scrollY);
+      });
     });
   });
 });

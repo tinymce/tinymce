@@ -16,7 +16,6 @@ describe('webdriver.tinymce.plugins.nonbreaking.NonbreakingWrapTypingTest', () =
     base_url: '/project/tinymce/js/tinymce'
   }, [ Plugin ]);
 
-  const isFirefox = Env.browser.isFirefox();
   const isFirefoxPre139 = Env.browser.isFirefox() && Env.browser.version.major < 139;
 
   const clickNbspToolbarButton = (editor: Editor) => TinyUiActions.clickOnToolbar(editor, 'button[aria-label="Nonbreaking space"]');
@@ -26,8 +25,7 @@ describe('webdriver.tinymce.plugins.nonbreaking.NonbreakingWrapTypingTest', () =
     editor.setContent('');
   });
 
-  // TINY-10737: Investigate these failures on Safari
-  it.skip('TINY-3647: Click on the nbsp button then type some text, and assert content is correct', async () => {
+  it('TINY-3647: Click on the nbsp button then type some text, and assert content is correct', async () => {
     const editor = hook.editor();
     clickNbspToolbarButton(editor);
     await RealKeys.pSendKeysOn('iframe => body', [ RealKeys.text('test') ]);
@@ -71,8 +69,7 @@ describe('webdriver.tinymce.plugins.nonbreaking.NonbreakingWrapTypingTest', () =
     })));
   });
 
-  // TINY-10737: Investigate these failures on Safari
-  it.skip('TINY-3647: Add content to editor, click on the nbsp button then type some text, and assert content is correct', async () => {
+  it('TINY-3647: Add content to editor, click on the nbsp button then type some text, and assert content is correct', async () => {
     const editor = hook.editor();
     editor.setContent('test');
     TinySelections.setCursor(editor, [ 0, 0 ], 4);
@@ -117,8 +114,7 @@ describe('webdriver.tinymce.plugins.nonbreaking.NonbreakingWrapTypingTest', () =
     })));
   });
 
-  // TINY-10737: Investigate these failures on Safari
-  it.skip('TINY-3647: Add text to editor, click on the nbsp button and add content plus a space, and assert content is correct', async () => {
+  it('TINY-3647: Add text to editor, click on the nbsp button and add content plus a space, and assert content is correct', async () => {
     const editor = hook.editor();
     editor.setContent('test');
     TinySelections.setCursor(editor, [ 0, 0 ], 4);
@@ -153,14 +149,13 @@ describe('webdriver.tinymce.plugins.nonbreaking.NonbreakingWrapTypingTest', () =
               ]
             }),
             s.text(str.is(Unicode.zeroWidth + 'test' + Unicode.nbsp))
-          ].concat(isFirefox ? [ s.element('br', {}) ] : [])
+          ].concat(isFirefoxPre139 ? [ s.element('br', {}) ] : [])
         })
       ]
     })));
   });
 
-  // TINY-10737: Investigate these failures on Safari
-  it.skip('TINY-3647: Add text to editor, click on the nbsp button and add content plus a space, repeat, and assert content is correct', async () => {
+  it('TINY-3647: Add text to editor, click on the nbsp button and add content plus a space, repeat, and assert content is correct', async () => {
     const editor = hook.editor();
     editor.setContent('test');
     TinySelections.setCursor(editor, [ 0, 0 ], 4);
@@ -195,7 +190,7 @@ describe('webdriver.tinymce.plugins.nonbreaking.NonbreakingWrapTypingTest', () =
               ]
             }),
             s.text(str.is(Unicode.zeroWidth + 'test' + Unicode.nbsp))
-          ].concat(isFirefox ? [ s.element('br', {}) ] : [])
+          ].concat(isFirefoxPre139 ? [ s.element('br', {}) ] : [])
         })
       ]
     })));
@@ -213,7 +208,7 @@ describe('webdriver.tinymce.plugins.nonbreaking.NonbreakingWrapTypingTest', () =
               ]
             }),
             s.text(str.is(Unicode.zeroWidth + 'test test' + Unicode.nbsp))
-          ].concat(isFirefox ? [ s.element('br', {}) ] : [])
+          ].concat(isFirefoxPre139 ? [ s.element('br', {}) ] : [])
         })
       ]
     })));

@@ -327,7 +327,8 @@ describe('browser.tinymce.plugins.quickbars.ToolbarPositionTest', () => {
     });
 
     context(`Selection outside table with layout ${tableLayout}`, () => {
-      // Skipping safari, the quickbar toolbar is positioned differently in safari and chrome, see TINY-9851
+      // Safari leaves the table out of the selection's client rects when the selection ends inside its first cell, so the toolbar
+      // centres on the selected text instead of the table, see TINY-9851
       const skipIfSafari = PlatformDetection.detect().browser.isSafari() ? it.skip : it;
 
       // When selection starts from outside the table and expands to the table, the toolbar should be displayed in the center of the table

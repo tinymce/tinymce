@@ -1,6 +1,5 @@
 import { after, Assert, before, describe, it, UnitTest } from '@ephox/bedrock-client';
 import { Cell } from '@ephox/katamari';
-import { PlatformDetection } from '@ephox/sand';
 import { Attribute, Class, Css, DomEvent, type EventUnbinder, Html, Insert, Remove, SugarBody, SugarElement } from '@ephox/sugar';
 
 import * as Assertions from 'ephox/agar/api/Assertions';
@@ -12,14 +11,6 @@ import { Step } from 'ephox/agar/api/Step';
 import * as UiFinder from 'ephox/agar/api/UiFinder';
 
 UnitTest.asynctest('RealMouseTest', (success, failure) => {
-
-  const detection = PlatformDetection.detect();
-
-  // Safari fails to hover on mousemove
-  if (detection.browser.isSafari()) {
-    return success();
-  }
-
   const style = document.createElement('style');
   style.innerHTML = 'button[data-test]:hover { background-color: blue; color: white; } button.other { background-color: blue; color: white; } button';
   document.head.appendChild(style);
@@ -81,21 +72,13 @@ UnitTest.asynctest('RealMouseTest', (success, failure) => {
 });
 
 describe('RealMouseTest promise based variant', () => {
-  const detection = PlatformDetection.detect();
-
   let binder: EventUnbinder;
   let container: SugarElement<HTMLDivElement>;
   const count = Cell(0);
   let button: SugarElement<HTMLButtonElement>;
   let other: SugarElement<HTMLButtonElement>;
 
-  before(function () {
-
-    // Safari fails to hover on mousemove
-    if (detection.browser.isSafari()) {
-      this.skip();
-    }
-
+  before(() => {
     const style = document.createElement('style');
     style.innerHTML = 'button[data-test]:hover { background-color: blue; color: white; } button.other { background-color: blue; color: white; } button';
     document.head.appendChild(style);
