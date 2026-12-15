@@ -276,6 +276,12 @@ describe('browser.tinymce.themes.silver.view.ViewTest', () => {
     });
 
     it('TINYMCE-14768: Toolbar drawer state should survive switching directly between views', async () => {
+      const editor = hook.editor();
+      const drawerWasOpen = UiFinder.findIn(SugarBody.body(), '.tox-toolbar__overflow').isValue();
+
+      if (!drawerWasOpen) {
+        editor.execCommand('ToggleToolbarDrawer');
+      }
       await pAssertToolbarDrawerVisibleState(true);
       toggleView('myview1');
       await pAssertToolbarDrawerVisibleState(false);
@@ -283,6 +289,11 @@ describe('browser.tinymce.themes.silver.view.ViewTest', () => {
       await pAssertToolbarDrawerVisibleState(false);
       toggleView('myview2');
       await pAssertToolbarDrawerVisibleState(true);
+
+      if (!drawerWasOpen) {
+        editor.execCommand('ToggleToolbarDrawer');
+        await pAssertToolbarDrawerVisibleState(false);
+      }
     });
 
     it('TINY-9210: Should hide menus if view is toggled on', async () => {

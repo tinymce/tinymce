@@ -497,15 +497,21 @@ describe('browser.tinymce.core.dom.DOMUtilsTest', () => {
   it('loadCSS', () => {
     let c = 0;
 
-    DOM.loadCSS('tinymce/dom/test.css?a=1,tinymce/dom/test.css?a=2,tinymce/dom/test.css?a=3');
+    // Destroying the instance unloads the links from the document's shared loader, so they do not outlive the test
+    const LocalDOM = DOMUtils(document, { keep_values: true, schema: Schema() });
+    try {
+      LocalDOM.loadCSS('tinymce/dom/test.css?a=1,tinymce/dom/test.css?a=2,tinymce/dom/test.css?a=3');
 
-    Tools.each(document.getElementsByTagName('link'), (n) => {
-      if (n.href.indexOf('test.css?a=') !== -1 && !n.crossOrigin) {
-        c++;
-      }
-    });
+      Tools.each(document.getElementsByTagName('link'), (n) => {
+        if (n.href.indexOf('test.css?a=') !== -1 && !n.crossOrigin) {
+          c++;
+        }
+      });
 
-    assert.equal(c, 3);
+      assert.equal(c, 3);
+    } finally {
+      LocalDOM.destroy();
+    }
   });
 
   it('loadCSS contentCssCors enabled', () => {

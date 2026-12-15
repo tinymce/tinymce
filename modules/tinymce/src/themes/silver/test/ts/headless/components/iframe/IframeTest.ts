@@ -1,7 +1,7 @@
 import { ApproxStructure, Assertions, Waiter } from '@ephox/agar';
 import { type AlloyComponent, Composing, Container, GuiFactory, Representing } from '@ephox/alloy';
 import { describe, context, it } from '@ephox/bedrock-client';
-import { Arr, Fun, Optional } from '@ephox/katamari';
+import { Arr, Cell, Fun, Optional } from '@ephox/katamari';
 import { assert } from 'chai';
 
 import { renderIFrame } from 'tinymce/themes/silver/ui/dialog/IFrame';
@@ -121,13 +121,18 @@ describe('headless.tinymce.themes.silver.components.iframe.IFrameTest', () => {
 
   const normalizeContent = (content: string, hasDoctype: boolean) => hasDoctype ? `<!DOCTYPE html><html><body>${content}</body></html>` : content;
 
-  let isIframeLoaded = false;
+  const isIframeLoaded = Cell(false);
+  // Streamed writes are throttled, so the load of an earlier write can arrive after this one is set: only a load of this content counts
   const setContentAndWaitForLoad = (frame: AlloyComponent, content: string, shouldContentHaveDoctype: boolean) => {
-    isIframeLoaded = false;
+    isIframeLoaded.set(false);
     const iframe = frame.element.dom as HTMLIFrameElement;
-    iframe.onload = () => isIframeLoaded = true;
+    iframe.onload = () => isIframeLoaded.set(iframe.contentDocument?.body?.innerHTML === content);
     Representing.setValue(frame, normalizeContent(content, shouldContentHaveDoctype));
-    return Waiter.pTryUntilPredicate('Wait for iframe to finish loading', () => isIframeLoaded && iframe.contentDocument?.body?.innerHTML !== '').then(() => iframe.onload = Fun.noop);
+    return Waiter.pTryUntil('Wait for iframe to finish loading', () => {
+      if (!isIframeLoaded.get()) {
+        throw new Error(`The iframe has not loaded the new content yet; its body has ${iframe.contentDocument?.body?.innerHTML.length ?? 'no'} characters, expected ${content.length}`);
+      }
+    }).then(() => iframe.onload = Fun.noop);
   };
 
   const getDoctypeLabel = (hasDoctype: boolean) => hasDoctype ? 'content has doctype' : 'content does not have doctype';

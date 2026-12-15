@@ -1,0 +1,6 @@
+project: agar
+kind: Fixed
+body: Structure arbitraries such as `table` sometimes left out children with a chance of 1.0.
+time: 2026-12-11T12:30:00.000000+11:00
+custom:
+    Issue: TINYMCE-14775

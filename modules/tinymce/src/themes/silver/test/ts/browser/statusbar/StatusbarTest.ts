@@ -434,16 +434,33 @@ describe('browser.tinymce.themes.silver.statusbar.StatusbarTest', () => {
       await Waiter.pWait(firstWait);
     };
 
+    // The tooltip shows on focusin and hides on focusout, which a page that has lost document focus never delivers
+    const deliverFocusEventsWithoutDocumentFocus = (doc: SugarElement<Document>, previous?: SugarElement<HTMLElement>) => {
+      if (!doc.dom.hasFocus()) {
+        previous?.dom.dispatchEvent(new window.FocusEvent('focusout', { bubbles: true }));
+        FocusTools.getFocused(doc).each((focused) => focused.dom.dispatchEvent(new window.FocusEvent('focusin', { bubbles: true })));
+      }
+    };
+
     const pFocusElementPath = async (editor: Editor, doc: SugarElement<Document>) => {
       TinyContentActions.keystroke(editor, 122, { alt: true });
       await FocusTools.pTryOnSelector( 'Assert element path is focused', doc, 'div[role=group] .tox-statusbar__path-item');
+      deliverFocusEventsWithoutDocumentFocus(doc);
       // Wait so focus/tooltip handlers run after key action
       await Waiter.pWait(0);
+    };
+
+    const pCloseFocusedTooltip = async (editor: Editor, doc: SugarElement<Document>, selector: string) => {
+      const previous = FocusTools.getFocused(doc);
+      editor.focus();
+      previous.each((element) => deliverFocusEventsWithoutDocumentFocus(doc, element));
+      await TooltipUtils.pCloseTooltip(editor, selector);
     };
 
     const pArrowFromFocused = async (doc: SugarElement<Document>, dir: 'left' | 'right', expectFocusedContains?: string) => {
       const activeElm = FocusTools.getFocused(doc).getOrDie();
       Keyboard.keydown(dir === 'right' ? Keys.right() : Keys.left(), {}, activeElm);
+      deliverFocusEventsWithoutDocumentFocus(doc, activeElm);
       // Wait so arrow key handler can update focus/tooltip
       await Waiter.pWait(0);
       if (Type.isString(expectFocusedContains)) {
@@ -516,7 +533,7 @@ describe('browser.tinymce.themes.silver.statusbar.StatusbarTest', () => {
             await pArrowFromFocused(doc, 'left', 'table');
           }, scenario.expectedString('table'));
 
-          await TooltipUtils.pCloseTooltip(editor, buttonSelector);
+          await pCloseFocusedTooltip(editor, doc, buttonSelector);
         });
 
         it(`TINY-10891: Should have correct aria-describedby id when tooltip is shown`, async () => {
@@ -622,6 +639,7 @@ describe('browser.tinymce.themes.silver.statusbar.StatusbarTest', () => {
               await pFocusElementPath(editor, doc);
               await pArrowFromFocused(doc, 'right', tagScenario.expectedTag);
             }, scenario.expectedString(tagScenario.expectedTag));
+            await pCloseFocusedTooltip(editor, doc, `.tox-statusbar__path-item:contains(${tagScenario.expectedTag})`);
           });
         });
       });

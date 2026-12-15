@@ -22,6 +22,8 @@ describe('browser.tinymce.themes.silver.editor.sizing.ResizeNotInRootTest', () =
     base_url: '/project/tinymce/js/tinymce',
     fixed_toolbar_container: '#toolbar',
     inline: true,
+    // Render the inline UI at init: a page that has lost document focus never delivers the focus event that would render it
+    toolbar_persist: true,
   }, []);
 
   it('TINY-6683: Should not resize the sink to the body width', async () => {

@@ -127,15 +127,29 @@ describe('browser.tinymce.themes.silver.editor.header.InlineHeaderTest', () => {
     assert.isAtLeast(toolbarGroups.length, expectedGroups, `Toolbar should have more than ${expectedGroups} groups`);
   };
 
-  const pBlurAndScrollX = async (element: SugarElement<HTMLElement>, scrollToX: number) => {
+  // The editor blurs on a timer after focusout. Waiting for the toolbar to hide makes the next focus show it again, laid out for
+  // the scroll position at that time, instead of relying on the scroll handler to lay out a toolbar that stayed open
+  const pBlur = async (element: SugarElement<HTMLElement>) => {
     element.dom.blur();
-    await Waiter.pTryUntil('Wait until toolbar is hidden', async () => UiFinder.pWaitForHidden('Wait for toolbar to be hidden', SugarBody.body(), '.tox-toolbar__primary'));
+    await UiFinder.pWaitForHidden('Wait for toolbar to be hidden', SugarBody.body(), '.tox-toolbar__primary');
+  };
+
+  const pBlurAndScrollX = async (element: SugarElement<HTMLElement>, scrollToX: number) => {
+    await pBlur(element);
     Scroll.to(scrollToX, 0);
   };
 
   const pAssertOverflowButtonExist = async () => {
-    const toolbar = await UiFinder.pWaitFor('the toolbar should be visible', SugarBody.body(), '.tox-toolbar__primary');
-    await Waiter.pTryUntil('Wait for toolbar to be rendered and contains at least 1 group', () => UiFinder.exists(toolbar, '[data-mce-name="overflow-button"]'));
+    const toolbar = await UiFinder.pWaitFor<HTMLElement>('the toolbar should be visible', SugarBody.body(), '.tox-toolbar__primary');
+    await Waiter.pTryUntil('Wait for toolbar to be rendered and contains at least 1 group', () => {
+      if (UiFinder.findIn(toolbar, '[data-mce-name="overflow-button"]').isError()) {
+        const header = SelectorFind.descendant<HTMLElement>(SugarBody.body(), '.tox-editor-header').map((h) => h.dom.getBoundingClientRect());
+        throw new Error('Expected the overflow button in the toolbar. ' +
+          `Toolbar groups: ${Traverse.children(toolbar).length}, toolbar width: ${toolbar.dom.getBoundingClientRect().width}, ` +
+          `header: ${header.map((r) => `${r.left},${r.top} ${r.width}x${r.height}`).getOr('none')}, ` +
+          `window: ${window.innerWidth}x${window.innerHeight} scrolled ${window.scrollX},${window.scrollY}, document has focus: ${document.hasFocus()}`);
+      }
+    });
   };
 
   const clickOnOverflowButton = (editor: Editor) => {
@@ -328,7 +342,7 @@ describe('browser.tinymce.themes.silver.editor.header.InlineHeaderTest', () => {
       await pBlurAndScrollX(editorTarget, document.documentElement.scrollWidth);
       editor.focus();
       await pAssertToolbarGroupsAtleast(5);
-      editorTarget.dom.blur();
+      await pBlur(editorTarget);
       editorTarget.dom.scrollIntoView({ inline: 'end' });
       editor.focus();
       await pAssertOverflowButtonExist();

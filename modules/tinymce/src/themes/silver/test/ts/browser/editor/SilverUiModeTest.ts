@@ -138,7 +138,8 @@ describe('browser.tinymce.themes.silver.editor.SilverUiModeTest', () => {
 
   context('ui_mode: combined', () => {
     Arr.each([
-      { name: 'inline', settings: { inline: true }},
+      // Render the inline UI at init: a page that has lost document focus never delivers the focus event that would render it
+      { name: 'inline', settings: { inline: true, toolbar_persist: true }},
       { name: 'normal', settings: { inline: false }}
     ], (tester) => {
       context(tester.name, () => {
@@ -178,7 +179,8 @@ describe('browser.tinymce.themes.silver.editor.SilverUiModeTest', () => {
 
   context('ui_mode: split', () => {
     Arr.each([
-      { name: 'inline', settings: { inline: true }},
+      // Render the inline UI at init: a page that has lost document focus never delivers the focus event that would render it
+      { name: 'inline', settings: { inline: true, toolbar_persist: true }},
       { name: 'normal', settings: { inline: false }}
     ], (tester) => {
       context(tester.name, () => {

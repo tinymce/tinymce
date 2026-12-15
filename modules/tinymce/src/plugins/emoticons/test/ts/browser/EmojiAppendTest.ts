@@ -48,6 +48,8 @@ describe('browser.tinymce.plugins.emoticons.EmojiAppendTest', () => {
     const editor = hook.editor();
     const doc = SugarDocument.getDocument();
 
+    // The dialog gives up on a database that has not loaded within about 1.6 seconds of opening, and the database can take longer through the CI tunnel
+    await tinymce.Resource.load('tinymce.plugins.emoticons.test-emojis.js', editor.options.get('emoticons_database_url'));
     TinyUiActions.clickOnToolbar(editor, 'button');
     await TinyUiActions.pWaitForDialog(editor);
     await FocusTools.pTryOnSelector('Focus should start on input', doc, 'input');

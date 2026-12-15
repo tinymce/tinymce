@@ -106,7 +106,8 @@ describe('browser.tinymce.themes.silver.editor.contexttoolbar.ContextToolbarBoun
 
   context('Context toolbar bounds with toolbar top', () => {
     it('Inline(full view): bottom of the header -> Bottom of the viewport', pTestScenario({
-      options: { inline: true },
+      // Render the inline UI at init: a page that has lost document focus never delivers the focus event that would render it
+      options: { inline: true, toolbar_persist: true },
       position: 'selection',
       scroll: { relativeTop: true, delta: -10 },
       assertBounds: (bounds) => ({
@@ -118,7 +119,7 @@ describe('browser.tinymce.themes.silver.editor.contexttoolbar.ContextToolbarBoun
     }));
 
     it('Distraction Free(full view): Top of the viewport -> Bottom of the viewport', pTestScenario({
-      options: { menubar: false, inline: true, toolbar: false },
+      options: { menubar: false, inline: true, toolbar: false, toolbar_persist: true },
       position: 'selection',
       scroll: { relativeTop: true, delta: -10 },
       assertBounds: (bounds) => ({
@@ -204,7 +205,7 @@ describe('browser.tinymce.themes.silver.editor.contexttoolbar.ContextToolbarBoun
     }));
 
     it('Inline(full view): Top of the viewport -> Top of the header', pTestScenario({
-      options: { inline: true, toolbar_location: 'bottom' },
+      options: { inline: true, toolbar_location: 'bottom', toolbar_persist: true },
       position: 'selection',
       scroll: { relativeTop: true, delta: -10 },
       assertBounds: (bounds: TestBounds) => ({

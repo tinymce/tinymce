@@ -38,7 +38,8 @@ describe('browser.tinymce.themes.silver.editor.ShowHideTest', () => {
   };
 
   it('TINY-6048: Inline editor should hide UI on editor hide', async () => {
-    const editor = await McEditor.pFromSettings<Editor>({ base_url, inline: true });
+    // Render the inline UI at init: a page that has lost document focus never delivers the focus event that would render it
+    const editor = await McEditor.pFromSettings<Editor>({ base_url, inline: true, toolbar_persist: true });
     // Bring out the UI
     await pActivateEditor(editor);
     await pWaitForVisible('UI should be on the screen', '.tox-toolbar');
@@ -62,7 +63,8 @@ describe('browser.tinymce.themes.silver.editor.ShowHideTest', () => {
   });
 
   it('TINY-6048: Inline editor should close dialogs on editor hide', async () => {
-    const editor = await McEditor.pFromSettings<Editor>({ base_url, inline: true });
+    // Render the inline UI at init: a page that has lost document focus never delivers the focus event that would render it
+    const editor = await McEditor.pFromSettings<Editor>({ base_url, inline: true, toolbar_persist: true });
     // Bring out the UI
     await pActivateEditor(editor);
     openDialog(editor);
