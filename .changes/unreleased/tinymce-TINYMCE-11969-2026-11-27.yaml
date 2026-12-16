@@ -1,6 +1,0 @@
-project: tinymce
-kind: Improved
-body: Switching between typing and deleting now creates a new undo level, and the `TypingUndo` event now fires once for each typing or deleting run.
-time: 2026-11-27T16:06:48.187549+10:00
-custom:
-    Issue: TINYMCE-11969

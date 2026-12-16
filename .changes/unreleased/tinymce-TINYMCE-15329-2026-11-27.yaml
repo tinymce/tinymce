@@ -1,6 +1,0 @@
-project: tinymce
-kind: Added
-body: New `numlist` and `bullist` menu items in the `lists` plugin, added to the default `Format` menu. With the `advlist` plugin they open a grid of the configured list styles.
-time: 2026-11-27T11:41:05.117331+01:00
-custom:
-    Issue: TINYMCE-15329
