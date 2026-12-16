@@ -1,0 +1,1 @@
+import{r as a,j as o,c}from"./iframe-63A9rSvO.js";import{B as e}from"./Button-oYnapD5W.js";import{I as m}from"./Icon-YWbQi_cJ.js";const f=a.forwardRef((s,t)=>{const{icon:r,...n}=s;return o.jsx(e,{ref:t,...n,className:c(["tox-button--icon"]),children:o.jsx(m,{icon:r})})});export{f as I};
