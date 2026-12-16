@@ -1,5 +1,5 @@
 import { ApproxStructure, RealKeys } from '@ephox/agar';
-import { before, describe, it } from '@ephox/bedrock-client';
+import { describe, it } from '@ephox/bedrock-client';
 import { PlatformDetection } from '@ephox/sand';
 import { TinyAssertions, TinyHooks, TinySelections } from '@ephox/wrap-mcagar';
 
@@ -14,16 +14,7 @@ describe('webdriver.tinymce.core.delete.ShortcutDeleteTest', () => {
     base_url: '/project/tinymce/js/tinymce',
     indent: false
   }, [], true);
-  const platform = PlatformDetection.detect();
-  const os = platform.os;
-  const browser = platform.browser;
-
-  before(function () {
-    // Safari doesn't automatically trigger keyup override in tests
-    if (browser.isSafari()) {
-      this.skip();
-    }
-  });
+  const os = PlatformDetection.detect().os;
 
   const doBackspaceDelete = async (editor: Editor, deletionKey: 'Backspace' | 'Delete', modifiers: BackspaceDeleteModifier): Promise<void> => {
     await RealKeys.pSendKeysOn('iframe => body', [ RealKeys.combo(modifiers, deletionKey) ]);

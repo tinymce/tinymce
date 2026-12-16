@@ -1,5 +1,5 @@
 import { FocusTools, RealMouse, RealKeys, Waiter } from '@ephox/agar';
-import { context, describe, it } from '@ephox/bedrock-client';
+import { after, before, beforeEach, context, describe, it } from '@ephox/bedrock-client';
 import { Arr, Optional } from '@ephox/katamari';
 import { Attribute, Insert, Remove, SugarDocument, SugarElement } from '@ephox/sugar';
 import { McEditor, TinyDom, TinyHooks } from '@ephox/wrap-mcagar';
@@ -28,13 +28,47 @@ describe('webdriver.tinymce.plugins.fullscreen.FullscreenTrapFocusTest', () => {
   const setupInputBefore = (editor: Editor) => setupInput(Insert.before, editor);
   const setupInputAfter = (editor: Editor) => setupInput(Insert.after, editor);
 
-  const pIsFullscreen = (fullscreen: boolean) => Waiter.pTryUntilPredicate('Waiting for fullscreen mode to ' + (fullscreen ? 'start' : 'end'), () => {
-    if (fullscreen) {
-      return NativeFullscreen.getFullscreenElement(document) === document.body;
-    } else {
-      return NativeFullscreen.getFullscreenElement(document) === null;
-    }
+  // The plugin does not keep the requestFullscreen promise, so track each request here to report its state
+  const fullscreenRequests: string[] = [];
+  const requestFullscreen = window.Element.prototype.requestFullscreen;
+
+  before(() => {
+    window.Element.prototype.requestFullscreen = function (this: Element, options?: FullscreenOptions) {
+      const index = fullscreenRequests.push('pending') - 1;
+      const request = requestFullscreen.call(this, options);
+      request.then(
+        () => {
+          fullscreenRequests[index] = 'resolved';
+        },
+        (e: unknown) => {
+          fullscreenRequests[index] = 'rejected: ' + String(e);
+        }
+      );
+      return request;
+    };
   });
+
+  beforeEach(() => {
+    fullscreenRequests.length = 0;
+  });
+
+  after(() => {
+    window.Element.prototype.requestFullscreen = requestFullscreen;
+  });
+
+  const describeFullscreenState = () => {
+    const element = NativeFullscreen.getFullscreenElement(document);
+    return `fullscreen element: ${element === null ? 'none' : element.tagName}, ` +
+      `requests: ${fullscreenRequests.length === 0 ? 'none' : fullscreenRequests.join('; ')}, ` +
+      `document focused: ${document.hasFocus()}, visibility: ${document.visibilityState}`;
+  };
+
+  const pIsFullscreen = (fullscreen: boolean) => Waiter.pTryUntil('Waiting for fullscreen mode to ' + (fullscreen ? 'start' : 'end'), () => {
+    const expected = fullscreen ? document.body : null;
+    if (NativeFullscreen.getFullscreenElement(document) !== expected) {
+      throw new Error(describeFullscreenState());
+    }
+  }, 50, 10000);
 
   const pToggleFullscreen = async (nativeMode: boolean, fullscreen: boolean) => {
     await RealMouse.pClickOn('button[data-mce-name="fullscreen"]');

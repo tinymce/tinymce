@@ -108,13 +108,10 @@ UnitTest.asynctest('Real Effects Test', (success, failure) => {
     RealMouse.sMoveToOn('input'),
     sCheckButtonBorder('Checking initial state of button border', 'rgb(0, 0, 0)'),
     RealMouse.sMoveToOn('button.test'),
-    // Safari resets the mouse immediately after the move action so we can't do the assertion
-    ...(platform.browser.isSafari() ? [] : [
-      Waiter.sTryUntil(
-        'Waiting for hovered state',
-        sCheckButtonBorder('Checking hovered state of button border', 'rgb(255, 255, 255)')
-      )
-    ])
+    Waiter.sTryUntil(
+      'Waiting for hovered state',
+      sCheckButtonBorder('Checking hovered state of button border', 'rgb(255, 255, 255)')
+    )
   ], () => {
     Remove.remove(container);
     success();

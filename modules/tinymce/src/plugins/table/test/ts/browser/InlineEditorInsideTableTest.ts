@@ -38,7 +38,9 @@ describe('browser.tinymce.plugins.table.InlineEditorInsideTableTest', () => {
     base_url: '/project/tinymce/js/tinymce',
     plugins: 'table',
     menubar: 'table',
-    statusbar: false
+    statusbar: false,
+    // Render the inline UI at init: a page that has lost document focus never delivers the focus event that would render it
+    toolbar_persist: true
   }, setupElement, [ Plugin ]);
 
   beforeEach(() => {

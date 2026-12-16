@@ -48,11 +48,7 @@ describe('webdriver.tinymce.plugins.codesample.CodeSampleCopyAndPasteTest', () =
     hook.editor().setContent('');
   });
 
-  it('TINY-8861: press enter after pasting a code sample should not add a newline inside the code', async function () {
-    if (browser.isSafari()) {
-      this.skip();
-      return;
-    }
+  it('TINY-8861: press enter after pasting a code sample should not add a newline inside the code', async () => {
     const editor = hook.editor();
     editor.setContent('<p><br /></p><p><br /></p>');
     await TestUtils.pOpenDialogAndAssertInitial(hook.editor(), 'markup', '');

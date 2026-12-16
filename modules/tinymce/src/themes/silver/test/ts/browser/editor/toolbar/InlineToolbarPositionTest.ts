@@ -65,6 +65,8 @@ describe('browser.tinymce.themes.silver.editor.toolbar.InlineToolbarPositionTest
 
   const pActiveEditor = async (editor: Editor) => {
     editor.focus();
+    // Inline mode shows its UI on the focus event and hides it on blur, which a page that has lost document focus never delivers
+    editor.dispatch('focus');
     editor.nodeChanged();
     await UiFinder.pWaitForVisible('Wait for editor to be visible', SugarBody.body(), '.tox-editor-header');
   };
@@ -72,6 +74,7 @@ describe('browser.tinymce.themes.silver.editor.toolbar.InlineToolbarPositionTest
   const pDeactivateEditor = async (editor: Editor) => {
     FocusTools.setFocus(Traverse.documentElement(SugarDocument.getDocument()), 'div.scroll-div');
     editor.dispatch('focusout');
+    editor.dispatch('blur');
     await UiFinder.pWaitForHidden('Wait for editor to hide', SugarBody.body(), '.tox.tox-tinymce-inline');
   };
 

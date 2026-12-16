@@ -1,5 +1,5 @@
 import { type Cursors, Waiter } from '@ephox/agar';
-import { after, before, beforeEach, context, describe, it } from '@ephox/bedrock-client';
+import { after, beforeEach, context, describe, it } from '@ephox/bedrock-client';
 import { Arr, Fun, Obj } from '@ephox/katamari';
 import { PlatformDetection } from '@ephox/sand';
 import { TinyAssertions, TinyHooks, TinySelections } from '@ephox/wrap-mcagar';
@@ -696,14 +696,6 @@ describe('browser.tinymce.core.annotate.AnnotateBlocksTest', () => {
       });
 
       context('nested annotation', () => {
-        before(function () {
-          // TODO: TINY-8820 Safari appears to have a bug where an annotation cannot be applied to the caption text when it is a collapsed selection
-          // Instead the annotation is applied to the nearest paragaraph which is incorrect
-          if (platform.browser.isSafari()) {
-            this.skip();
-          }
-        });
-
         it('TINY-8698: should be able to annotate both figure and caption text', () => {
           const editor = hook.editor();
           modeTestSetContent(editor, `<p>Before</p>${figureImageHtml(false)}<p>After</p>`);

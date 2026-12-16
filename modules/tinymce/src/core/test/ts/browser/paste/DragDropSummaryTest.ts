@@ -1,5 +1,6 @@
 import { Waiter } from '@ephox/agar';
 import { describe, it } from '@ephox/bedrock-client';
+import { PlatformDetection } from '@ephox/sand';
 import { TinyAssertions, TinyHooks, TinySelections } from '@ephox/wrap-mcagar';
 import { assert } from 'chai';
 
@@ -74,7 +75,12 @@ describe('browser.tinymce.core.paste.DragDropSummaryTest', () => {
     assert.equal(scrollAmount, editor.getWin().scrollY);
     div.focus();
     editor.dispatch('dragover');
-    assert.equal(scrollAmount, editor.getWin().scrollY);
+    // Safari aligns the caret line into view when the editor gains focus, which is not scrolling away
+    if (PlatformDetection.detect().browser.isSafari()) {
+      assert.closeTo(editor.getWin().scrollY, scrollAmount, 25, 'The editor should stay at the scroll position');
+    } else {
+      assert.equal(scrollAmount, editor.getWin().scrollY);
+    }
 
     div.remove();
   });

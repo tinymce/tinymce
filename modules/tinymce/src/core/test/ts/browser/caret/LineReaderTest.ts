@@ -1,7 +1,6 @@
 import { Assertions } from '@ephox/agar';
 import { context, describe, it } from '@ephox/bedrock-client';
 import { Arr, Fun, type Optional } from '@ephox/katamari';
-import { PlatformDetection } from '@ephox/sand';
 import { Hierarchy, SugarElement } from '@ephox/sugar';
 import { assert } from 'chai';
 
@@ -15,8 +14,6 @@ type LineInfo = LineReader.LineInfo;
 
 describe('browser.tinymce.core.caret.LineReader', () => {
   const viewBlock = ViewBlock.bddSetup();
-  const browser = PlatformDetection.detect().browser;
-  const isSafari13OrLower = browser.isSafari() && (browser.version.major < 13 || browser.version.major === 13 && browser.version.minor < 1);
 
   interface Path {
     path: number[];
@@ -177,36 +174,19 @@ describe('browser.tinymce.core.caret.LineReader', () => {
     it('Should be an array with one position from the second line and a break on the first line (wrap)', () => {
       setHtml('<div style="width: 10px">abc def ghi</div>');
       const lineInfo = getPositionsUntilPreviousLine([ 0, 0 ], 6);
-      if (isSafari13OrLower) {
-        assertLineInfoCaretPositions(lineInfo, [
-          { path: [ 0, 0 ], offset: 4 },
-          { path: [ 0, 0 ], offset: 5 }
-        ]);
-        assertBreakType(lineInfo, BreakType.Wrap);
-        assertBreakPosition(lineInfo, [ 0, 0 ], 3);
-      } else {
-        assertLineInfoCaretPositions(lineInfo, [
-          { path: [ 0, 0 ], offset: 5 }
-        ]);
-        assertBreakType(lineInfo, BreakType.Wrap);
-        assertBreakPosition(lineInfo, [ 0, 0 ], 4);
-      }
+      assertLineInfoCaretPositions(lineInfo, [
+        { path: [ 0, 0 ], offset: 5 }
+      ]);
+      assertBreakType(lineInfo, BreakType.Wrap);
+      assertBreakPosition(lineInfo, [ 0, 0 ], 4);
     });
 
     it('Should be an array with zero positions from the second line and a break on the first line', () => {
       setHtml('<div style="width: 10px">abc def ghi</div>');
       const lineInfo = getPositionsUntilPreviousLine([ 0, 0 ], 5);
-      if (isSafari13OrLower) {
-        assertLineInfoCaretPositions(lineInfo, [
-          { path: [ 0, 0 ], offset: 4 }
-        ]);
-        assertBreakType(lineInfo, BreakType.Wrap);
-        assertBreakPosition(lineInfo, [ 0, 0 ], 3);
-      } else {
-        assertLineInfoCaretPositions(lineInfo, []);
-        assertBreakType(lineInfo, BreakType.Wrap);
-        assertBreakPosition(lineInfo, [ 0, 0 ], 4);
-      }
+      assertLineInfoCaretPositions(lineInfo, []);
+      assertBreakType(lineInfo, BreakType.Wrap);
+      assertBreakPosition(lineInfo, [ 0, 0 ], 4);
     });
   });
 

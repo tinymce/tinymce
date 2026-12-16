@@ -12,6 +12,8 @@ describe('browser.tinymce.plugins.quickbars.InsertToolbarPredicateTest', () => {
     inline: true,
     toolbar: false,
     menubar: false,
+    // Render the inline UI at init: a page that has lost document focus never delivers the focus event that would render it
+    toolbar_persist: true,
     base_url: '/project/tinymce/js/tinymce'
   }, [ Plugin ], true);
 

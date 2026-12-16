@@ -18,7 +18,16 @@ describe('browser.tinymce.themes.silver.editor.contexttoolbar.RemoveContextToolb
     Remove.remove(inputElm);
   });
 
-  const focusInput = () => Focus.focus(inputElm);
+  // The context toolbar closes on the editor body's focusout, which the browser does not fire when focus moves in a document without focus.
+  // EventUtils listens for a captured blur instead where the browser has no onfocusin property, so both are dispatched.
+  const focusInput = (editor: Editor) => {
+    Focus.focus(inputElm);
+    if (!document.hasFocus()) {
+      const body = editor.getBody();
+      body.dispatchEvent(new window.FocusEvent('blur'));
+      body.dispatchEvent(new window.FocusEvent('focusout', { bubbles: true }));
+    }
+  };
 
   const pWaitForContextToolbarState = (state: boolean) => Waiter.pTryUntil(
     `Wait for context toolbar to ${state ? 'appear' : 'disappear'}`,
@@ -46,17 +55,18 @@ describe('browser.tinymce.themes.silver.editor.contexttoolbar.RemoveContextToolb
     editor.focus();
     TinySelections.setCursor(editor, [ 0, 1, 0 ], 1);
     await pWaitForContextToolbarState(true);
-    focusInput();
+    focusInput(editor);
     await pWaitForContextToolbarState(false);
     McEditor.remove(editor);
   });
 
   it('inline editor focusout should remove context toolbar', async () => {
-    const editor = await McEditor.pFromHtml<Editor>(html, { setup, inline: true, base_url: '/project/tinymce/js/tinymce' });
+    // Render the inline UI at init: a page that has lost document focus never delivers the focus event that would render it
+    const editor = await McEditor.pFromHtml<Editor>(html, { setup, inline: true, toolbar_persist: true, base_url: '/project/tinymce/js/tinymce' });
     editor.focus();
     TinySelections.setCursor(editor, [ 1, 0 ], 1);
     await pWaitForContextToolbarState(true);
-    focusInput();
+    focusInput(editor);
     await pWaitForContextToolbarState(false);
     McEditor.remove(editor);
   });

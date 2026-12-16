@@ -1,5 +1,4 @@
 import { context, describe, it } from '@ephox/bedrock-client';
-import { PlatformDetection } from '@ephox/sand';
 import { LegacyUnit, TinyAssertions, TinyHooks, TinySelections } from '@ephox/wrap-mcagar';
 import { assert } from 'chai';
 
@@ -12,9 +11,6 @@ import * as SetSelectionContent from 'tinymce/core/selection/SetSelectionContent
 import * as Zwsp from 'tinymce/core/text/Zwsp';
 
 describe('browser.tinymce.core.dom.SelectionTest', () => {
-  const browser = PlatformDetection.detect().browser;
-  const isOldSafari = browser.isSafari() && (browser.version.major === 18 && browser.version.minor < 3);
-
   const hook = TinyHooks.bddSetupLight<Editor>({
     add_unload_trigger: false,
     entities: 'raw',
@@ -1381,8 +1377,7 @@ describe('browser.tinymce.core.dom.SelectionTest', () => {
       soffset: 1,
       fpath: [ 1, 0 ],
       foffset: 1,
-      // TINY-10639: Safari does not allow selection over non-editable content
-      expected: isOldSafari
+      expected: false
     }));
 
     it('TINY-9477: isEditable on selected noneditable table cells should be true since parent is editable', testIsEditableSelection({

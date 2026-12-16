@@ -24,6 +24,12 @@ describe('browser.tinymce.plugins.advlist.NoneditableRootTest', () => {
       TinySelections.setSelection(editor, [ 0, 0, 0 ], 0, [ 0, 0, 0 ], 1);
     };
 
+    // Close the menu even when an assertion fails, so later tests start without an open menu
+    const pCloseMenu = async (editor: Editor) => {
+      TinyUiActions.keyup(editor, Keys.escape());
+      await UiFinder.pWaitForNotExists('Menu should be closed', SugarBody.body(), '.tox-menu');
+    };
+
     it('TINY-9458: List buttons numlist/bullist should be disabled', () => {
       TinyState.withNoneditableRootEditor<Editor>(hook.editor(), (editor) => {
         setupEditor(editor);
@@ -50,7 +56,11 @@ describe('browser.tinymce.plugins.advlist.NoneditableRootTest', () => {
         setupEditor(editor);
 
         await TinyUiActions.pTriggerContextMenu(editor, 'li', '.tox-silver-sink [role="menuitem"]:contains("List properties…")');
-        UiFinder.exists(SugarBody.body(), '[role="menuitem"][aria-disabled="true"]:contains("List properties…")');
+        try {
+          UiFinder.exists(SugarBody.body(), '[role="menuitem"][aria-disabled="true"]:contains("List properties…")');
+        } finally {
+          await pCloseMenu(editor);
+        }
       });
     });
 
@@ -64,9 +74,7 @@ describe('browser.tinymce.plugins.advlist.NoneditableRootTest', () => {
           UiFinder.exists(SugarBody.body(), '[role="menuitem"][aria-label="Numbered list"][aria-disabled="true"]');
           UiFinder.exists(SugarBody.body(), '[role="menuitem"][aria-label="Bullet list"][aria-disabled="true"]');
         } finally {
-          // Close the menu even when an assertion fails, so later tests start without an open menu
-          TinyUiActions.keyup(editor, Keys.escape());
-          await UiFinder.pWaitForNotExists('Menu should be closed', SugarBody.body(), '.tox-menu');
+          await pCloseMenu(editor);
         }
       });
     });

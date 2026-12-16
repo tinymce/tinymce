@@ -119,6 +119,8 @@ describe('browser.tinymce.core.EditorManagerTest', () => {
     EditorManager.init({
       selector: 'textarea',
       license_key: 'gpl',
+      // An externally destroyed editor is never removed, so a skin it loaded would stay on the page for later tests
+      skin: false,
       init_instance_callback: (editor1) => {
         setTimeout(() => {
           // Destroy the editor by setting innerHTML common ajax pattern

@@ -12,6 +12,8 @@ describe('browser.tinymce.themes.silver.editor.header.StickyHeaderScrollIntoView
   const hook = TinyHooks.bddSetup<Editor>({
     add_unload_trigger: false,
     inline: true,
+    // Render the inline UI at init: a page that has lost document focus never delivers the focus event that would render it
+    toolbar_persist: true,
     base_url: '/project/tinymce/js/tinymce',
     content_style: 'body.mce-content-body, .mce-content-body p { margin: 0 }'
   }, [], true);

@@ -12,6 +12,8 @@ describe('browser.tinymce.plugins.quickbars.ContentEditableTest', () => {
     plugins: 'quickbars link',
     inline: true,
     toolbar: false,
+    // Render the inline UI at init: a page that has lost document focus never delivers the focus event that would render it
+    toolbar_persist: true,
     menubar: false,
     base_url: '/project/tinymce/js/tinymce'
   }, [ Plugin ], true);

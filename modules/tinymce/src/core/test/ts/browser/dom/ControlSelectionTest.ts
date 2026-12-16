@@ -73,6 +73,11 @@ describe('browser.tinymce.core.dom.ControlSelectionTest', () => {
     assertElementDimension('Assert element height', element, 'height', height);
   };
 
+  // A NodeChange before the first mousemove replaces the handles, and an event dispatched on a removed handle
+  // never reaches the document listeners that run the resize
+  const getCurrentHandle = (container: SugarElement<Element>, resizeSelector: string) =>
+    UiFinder.findIn(container, resizeSelector).getOrDie();
+
   const pWaitForDragHandles = (container: SugarElement<Element>, resizeSelector: string) =>
     UiFinder.pWaitForVisible('Wait for resize handlers to show', container, resizeSelector);
 
@@ -100,9 +105,9 @@ describe('browser.tinymce.core.dom.ControlSelectionTest', () => {
     await Waiter.pWaitBetweenUserActions();
     const ghost = UiFinder.findIn(editorBody, '.mce-clonedresizable').getOrDie();
     getAndAssertDimensions(ghost, width, height);
-    Mouse.mouseMoveTo(resizeHandle, deltaX, deltaY);
+    Mouse.mouseMoveTo(getCurrentHandle(editorBody, resizeSelector), deltaX, deltaY);
     getAndAssertDimensions(ghost, expectedWidth, expectedHeight);
-    Mouse.mouseUp(resizeHandle);
+    Mouse.mouseUp(getCurrentHandle(editorBody, resizeSelector));
     await Waiter.pWaitBetweenUserActions();
     getAndAssertDimensions(target, expectedWidth, expectedHeight);
   };
@@ -114,7 +119,7 @@ describe('browser.tinymce.core.dom.ControlSelectionTest', () => {
     await Waiter.pWaitBetweenUserActions();
     const ghost = UiFinder.findIn(editorBody, '.mce-clonedresizable').getOrDie();
     assertGhostElem(ghost);
-    Mouse.mouseUp(resizeHandle);
+    Mouse.mouseUp(getCurrentHandle(editorBody, resizeSelector));
     await Waiter.pTryUntil('ghost element should be removed from DOM', () => {
       UiFinder.notExists(editorBody, '.mce-clonedresizable');
     });
@@ -223,7 +228,7 @@ describe('browser.tinymce.core.dom.ControlSelectionTest', () => {
       '.mce-resize-helper[aria-hidden="true"]': 1,
       '.mce-resize-backdrop[aria-hidden="true"]': 1
     }, editorBody);
-    Mouse.mouseUp(handle);
+    Mouse.mouseUp(getCurrentHandle(editorBody, '#mceResizeHandlese'));
   });
 
   it('TINY-6229: Resize video element', async () => {

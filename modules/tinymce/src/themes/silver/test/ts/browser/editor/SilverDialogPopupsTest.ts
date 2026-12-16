@@ -1,23 +1,12 @@
 import { FocusTools, Keys, UiFinder, Waiter } from '@ephox/agar';
-import { before, describe, it, type TestLabel } from '@ephox/bedrock-client';
+import { describe, it, type TestLabel } from '@ephox/bedrock-client';
 import type { Result } from '@ephox/katamari';
-import { PlatformDetection } from '@ephox/sand';
 import { SelectorExists, SugarBody, SugarDocument, type SugarElement, WindowSelection } from '@ephox/sugar';
 import { TinyHooks, TinyUiActions } from '@ephox/wrap-mcagar';
 
 import type Editor from 'tinymce/core/api/Editor';
 
 describe('browser.tinymce.themes.silver.editor.DialogPopupsTest', () => {
-  before(function () {
-    // NOTE: This test uses the caretRangeFromPoint API which is not supported on every browser. We are
-    // using this API to check if the popups appearing from things like the color input button and
-    // the urlinput are on top of the dialog. Just test in Firefox and Chrome.
-    const browser = PlatformDetection.detect().browser;
-    if (!browser.isChromium() && !browser.isFirefox()) {
-      this.skip();
-    }
-  });
-
   const hook = TinyHooks.bddSetupLight<Editor>({
     toolbar: 'show-color show-urlinput',
     base_url: '/project/tinymce/js/tinymce',

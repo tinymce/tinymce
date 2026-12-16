@@ -61,7 +61,7 @@ const composite = <T>(rawDepth: number | undefined, detail: CompositeDetail, con
 
 const structure = <T>(rawDepth: number | undefined, detail: StructureDetail, construct: Construct<T>): fc.Arbitrary<T[]> => {
   const components = toComponents(detail);
-  return fc.float({ min: 0, max: 1 }).chain((random) => {
+  return fc.float({ min: 0, max: 1, noNaN: true }).chain((random) => {
     // TODO: Allow the order to be mixed up?
     const children = Arr.foldl<Component<ChanceItem>, fc.Arbitrary<T>[]>(
       components,

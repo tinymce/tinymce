@@ -25,6 +25,8 @@ describe('browser.tinymce.themes.silver.editor.contexttoolbar.ContextToolbarInli
 
   const hook = TinyHooks.bddSetup<Editor>({
     inline: true,
+    // Render the inline UI at init: a page that has lost document focus never delivers the focus event that would render it
+    toolbar_persist: true,
     base_url: '/project/tinymce/js/tinymce',
     content_style: 'p { margin: 0; }',
     setup: (ed: Editor) => {

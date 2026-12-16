@@ -1,5 +1,5 @@
 import { ApproxStructure, Assertions, Keyboard, Keys, type StructAssert, UiFinder, Waiter } from '@ephox/agar';
-import { Arr, Fun } from '@ephox/katamari';
+import { Arr, Cell, Fun } from '@ephox/katamari';
 import { Css, Focus, Scroll, SugarBody, SugarDocument, type SugarElement } from '@ephox/sugar';
 import { assert } from 'chai';
 
@@ -195,11 +195,27 @@ const assertEditorClasses = (docked: boolean): void => {
   })), container);
 };
 
+// Docking only updates on a scroll event, and two scrolls handled in one frame that end where they started fire none
+const pScrollRelativeEditorAndWaitForEvent = async (delta: number, scrollRelativeTop: boolean): Promise<void> => {
+  const scrolled = Cell(false);
+  const onScroll = () => scrolled.set(true);
+  window.addEventListener('scroll', onScroll);
+  try {
+    scrollRelativeEditor(delta, scrollRelativeTop);
+    await Waiter.pTryUntil(`Wait for the scroll by ${delta}px`, () => {
+      if (!scrolled.get()) {
+        throw new Error(`No scroll event after scrolling by ${delta}px, the window is scrolled to ${window.scrollY}`);
+      }
+    });
+  } finally {
+    window.removeEventListener('scroll', onScroll);
+  }
+};
+
 const pAssertHeaderPosition = async (toolbarLocation: ToolbarLocation, value: number): Promise<void> => {
   const isToolbarTop = toolbarLocation === ToolbarLocation.top;
-  scrollRelativeEditor(-100, isToolbarTop);
-  await Waiter.pWaitBetweenUserActions();
-  scrollRelativeEditor(200, isToolbarTop);
+  await pScrollRelativeEditorAndWaitForEvent(-100, isToolbarTop);
+  await pScrollRelativeEditorAndWaitForEvent(200, isToolbarTop);
   const header = UiFinder.findIn(SugarBody.body(), '.tox-editor-header').getOrDie();
 
   return Waiter.pTryUntil(
