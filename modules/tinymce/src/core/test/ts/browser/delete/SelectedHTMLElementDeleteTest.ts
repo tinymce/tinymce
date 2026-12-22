@@ -1,5 +1,5 @@
 import { Clipboard, Keys, Waiter } from '@ephox/agar';
-import { describe, it } from '@ephox/bedrock-client';
+import { Assert, describe, it } from '@ephox/bedrock-client';
 import { TinyAssertions, TinyContentActions, TinyDom, TinyHooks, TinySelections } from '@ephox/wrap-mcagar';
 
 import type Editor from 'tinymce/core/api/Editor';
@@ -68,14 +68,36 @@ describe('browser.tinymce.core.delete.SelectedHTMLElementDeleteTest', () => {
 
   it('TINY-12171: Delete the whole HTML element with cutting', async () => {
     const editor = hook.editor();
-    editor.setContent('<div>This is a div</div><p>This is a p</p>');
+    const initial = '<div>This is a div</div><p>This is a p</p>';
+    editor.resetContent(initial);
     TinySelections.select(editor, 'div', []);
-
     Clipboard.cut(TinyDom.body(editor));
 
     await Waiter.pTryUntil(`The HTML element should be correctly deleted`,
       () => TinyAssertions.assertContent(editor, '<p>This is a p</p>')
     );
+    editor.undoManager.undo();
+    TinyAssertions.assertContent(editor, initial);
+    Assert.eq('Cut should create one undo step', false, editor.undoManager.hasUndo());
+    editor.undoManager.redo();
+    TinyAssertions.assertContent(editor, '<p>This is a p</p>');
+  });
+
+  it('GH-11273: Cutting selected text should be undoable', async () => {
+    const editor = hook.editor();
+    editor.resetContent('<p>abcd</p>');
+    TinySelections.setSelection(editor, [ 0, 0 ], 1, [ 0, 0 ], 3);
+    Clipboard.cut(TinyDom.body(editor));
+
+    await Waiter.pTryUntil('The selected text should be cut',
+      () => TinyAssertions.assertContent(editor, '<p>ad</p>')
+    );
+    editor.undoManager.undo();
+    TinyAssertions.assertContent(editor, '<p>abcd</p>');
+    TinyAssertions.assertSelection(editor, [ 0, 0 ], 1, [ 0, 0 ], 3);
+    Assert.eq('Cut should create one undo step', false, editor.undoManager.hasUndo());
+    editor.undoManager.redo();
+    TinyAssertions.assertContent(editor, '<p>ad</p>');
   });
 
   it('TINY-14149: Do not attempt to delete the whole body.', async () => {

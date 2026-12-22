@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: Cutting selected content did not create an undo level.
+time: 2026-12-22T08:30:00Z
+custom:
+    Issue: GitHub-11273
