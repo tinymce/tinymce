@@ -2,7 +2,7 @@ import { Arr, Strings, Type } from '@ephox/katamari';
 import { Attribute, Insert, Remove, SugarElement, SugarElements, SugarNode, Traverse } from '@ephox/sugar';
 
 import * as ErrorReporter from '../ErrorReporter';
-import { type BlobInfoImagePair, type BlobUriError, ImageScanner } from '../file/ImageScanner';
+import { type BlobInfoImagePair, ImageScanner } from '../file/ImageScanner';
 import type { Uploader } from '../file/Uploader';
 import { UploadStatus } from '../file/UploadStatus';
 import * as Rtc from '../Rtc';
@@ -176,12 +176,16 @@ const EditorUpload = (editor: Editor): EditorUpload => {
     });
   };
 
+  const isNotUploaded = ({ blobInfo }: BlobInfoImagePair) => !uploadStatus.isUploaded(blobInfo.blobUri());
+
   const uploadImages = (): Promise<UploadResult[]> => {
     if (!uploader) {
       uploader = createUploader(editor, uploadStatus);
     }
 
-    return scanForImages().then(aliveGuard((imageInfos) => {
+    return scanForImages().then(aliveGuard((scannedImages) => {
+      // Another upload can finish after the scan. Skip the same blobs as the uploader to keep result indices aligned.
+      const imageInfos = Arr.filter(scannedImages, isNotUploaded);
       const blobInfos = Arr.map(imageInfos, (imageInfo) => imageInfo.blobInfo);
 
       return uploader.upload(blobInfos, openNotification(editor)).then(aliveGuard((result) => {
@@ -262,10 +266,9 @@ const EditorUpload = (editor: Editor): EditorUpload => {
         if (Type.isString(resultItem)) {
           ErrorReporter.displayError(editor, resultItem);
           return false;
-        } else if ((resultItem as BlobUriError).uriType === 'blob') {
-          return false;
         } else {
-          return true;
+          // Don't restore a blob URI if another upload finished while the scanner was resolving the images.
+          return 'blobInfo' in resultItem && isNotUploaded(resultItem);
         }
       });
 

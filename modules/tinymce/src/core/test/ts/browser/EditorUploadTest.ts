@@ -312,6 +312,35 @@ describe('browser.tinymce.core.EditorUploadTest', () => {
     ]);
   });
 
+  Arr.each([ false, true ], (remove) => {
+    it(`GH-11270: Preserve the first image when an overlapping upload ${remove ? 'fails with remove' : 'succeeds'}`, async () => {
+      const editor = hook.editor();
+      setInitialContent(editor, imageHtml(testBlobDataUri));
+
+      const firstStarted = new Promise<void>((resolve) => {
+        editor.options.set('images_upload_handler', (data: BlobInfo) => {
+          if (data.base64() === testBlobDataUri.split(',')[1]) {
+            resolve();
+            return Promise.resolve('first.png');
+          }
+          return remove ? Promise.reject({ message: 'Failed', remove: true }) : Promise.resolve('second.png');
+        });
+      });
+
+      const firstUpload = editor.uploadImages();
+      await firstStarted;
+      // Start the second scan before the first upload's result has been applied.
+      const secondImage = editor.dom.add(editor.dom.select('p')[0], 'img', { src: randBlobDataUri(2, 2) });
+      const [ first, second ] = await Promise.all([ firstUpload, editor.uploadImages() ]);
+
+      assert.lengthOf(second, 1);
+      assert.strictEqual(second[0].element, secondImage);
+      assert.equal(second[0].removed, remove);
+      assert.isFalse(hasBlobAsSource(first[0].element));
+      TinyAssertions.assertContent(editor, remove ? '<p><img src="first.png"></p>' : '<p><img src="first.png"><img src="second.png"></p>');
+    });
+  });
+
   it('TBA: uploadConcurrentImages (fail)', () => {
     const editor = hook.editor();
     let uploadCount = 0, callCount = 0;
