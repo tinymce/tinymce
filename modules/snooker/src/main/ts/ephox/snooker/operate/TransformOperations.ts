@@ -130,17 +130,24 @@ const replaceRow = (grid: Structs.RowCells[], index: number, section: Structs.Se
 
 const replaceRows = (grid: Structs.RowCells[], indexes: number[], section: Structs.Section, applyScope: boolean, comparator: CompElm, substitution: Subst, tableSection: TableSection): Structs.RowCells[] => {
   const { cols, rows } = GridRow.extractGridDetails(grid);
-  const targetRow = rows[indexes[0]];
-  const targets = Arr.bind(indexes, (index) => getRowCells(rows, index, comparator));
-  const columnHeaders = Arr.map(targetRow.cells, (_cell, index) => isHeaderCells(getColumnCells(rows, index, comparator)));
-
-  // Transform and replace the target row
-  // TODO: TINY-7776: This doesn't deal with rowspans which can break the layout when moving to a new section
   const newRows = [ ...rows ];
   Arr.each(indexes, (index) => {
     newRows[index] = tableSection.transformRow(rows[index], section);
   });
+
+  // A rowspan cannot cross a new section boundary. Check before replacing cells or changing their scope.
+  const splitsRowspan = Arr.exists(newRows, (row, i) =>
+    i > 0 && row.section !== newRows[i - 1].section && rows[i].section === rows[i - 1].section &&
+    Arr.exists(row.cells, (_cell, j) => notInStartRow(newRows, i, j, comparator))
+  );
+  if (splitsRowspan) {
+    return grid;
+  }
+
   const newGrid = [ ...cols, ...newRows ];
+  const targetRow = rows[indexes[0]];
+  const targets = Arr.bind(indexes, (index) => getRowCells(rows, index, comparator));
+  const columnHeaders = Arr.map(targetRow.cells, (_cell, index) => isHeaderCells(getColumnCells(rows, index, comparator)));
 
   const shouldReplaceCell = rowReplacerPredicate(targetRow, columnHeaders);
   const scopeGenerator = rowScopeGenerator(applyScope, columnHeaders);
