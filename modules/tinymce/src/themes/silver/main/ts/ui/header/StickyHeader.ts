@@ -1,9 +1,11 @@
 import { type AlloyComponent, type Behaviour, Boxes, Channels, Docking, type DockingTypes, Focusing, Receiving } from '@ephox/alloy';
 import { Arr, Optional, type Result, Singleton } from '@ephox/katamari';
-import { Class, Classes, Compare, Css, Focus, Height, Scroll, SugarElement, SugarLocation, Traverse, Visibility, Width } from '@ephox/sugar';
+import { Class, Classes, Compare, Css, Focus, Height, Scroll, SugarElement, SugarLocation, SugarNode, Traverse, Visibility, Width } from '@ephox/sugar';
 
 import type Editor from 'tinymce/core/api/Editor';
 import type { ScrollIntoViewEvent } from 'tinymce/core/api/EventTypes';
+import Delay from 'tinymce/core/api/util/Delay';
+import VK from 'tinymce/core/api/util/VK';
 
 import * as Options from '../../api/Options';
 import type { UiFactoryBackstageShared } from '../../backstage/Backstage';
@@ -18,6 +20,38 @@ const visibility = {
 
 const editorStickyOnClass = 'tox-tinymce--toolbar-sticky-on';
 const editorStickyOffClass = 'tox-tinymce--toolbar-sticky-off';
+const navigationKeys = [ VK.UP, VK.DOWN, VK.LEFT, VK.RIGHT, VK.HOME, VK.END, VK.PAGE_UP, VK.PAGE_DOWN ];
+
+const getCaretTop = (editor: Editor, range: Range, movedBack: boolean): Optional<number> => {
+  // At a soft wrap the preceding character is on the previous line. When moving back
+  // to the start of a line, measure the character we just crossed instead.
+  const container = SugarElement.fromDom(range.startContainer);
+  if (movedBack && SugarNode.isText(container) && range.startOffset < container.dom.length) {
+    const next = range.cloneRange();
+    next.setEnd(container.dom, range.startOffset + 1);
+    const rect = next.getBoundingClientRect();
+    if (rect.height > 0) {
+      return Optional.some(rect.top);
+    }
+  }
+  return Optional.from(editor.selection.getBoundingClientRect()).map((rect) => rect.top);
+};
+
+const revealCaret = (editor: Editor, header: SugarElement<HTMLElement>, range: Range, movedBack: boolean): void => {
+  getCaretTop(editor, range, movedBack).each((top) => {
+    // The caret is relative to the iframe viewport, while the header is in the host document.
+    const caretTop = editor.getContentAreaContainer().getBoundingClientRect().top + top;
+    const overlap = Math.ceil(header.dom.getBoundingClientRect().bottom - caretTop);
+    if (overlap > 0) {
+      ScrollingContext.detectWhenSplitUiMode(editor, header).fold(
+        () => Scroll.by(0, -overlap, Traverse.owner(header)),
+        ({ element }) => {
+          element.dom.scrollTop -= overlap;
+        }
+      );
+    }
+  });
+};
 
 const scrollFromBehindHeader = (e: ScrollIntoViewEvent, containerHeader: SugarElement<HTMLElement>) => {
   const doc = Traverse.owner(containerHeader);
@@ -54,7 +88,10 @@ const scrollFromBehindHeader = (e: ScrollIntoViewEvent, containerHeader: SugarEl
 
 const isDockedMode = (header: AlloyComponent, mode: 'top' | 'bottom') => Arr.contains(Docking.getModes(header), mode);
 
-const updateIframeContentFlow = (header: AlloyComponent): void => {
+const getTopOffset = (editor: Editor, header: AlloyComponent): number =>
+  isDockedMode(header, 'top') && !ScrollingContext.isFullscreen(editor) ? Options.getStickyToolbarOffset(editor) : 0;
+
+const updateIframeContentFlow = (editor: Editor, header: AlloyComponent): void => {
   const getOccupiedHeight = (elm: SugarElement<HTMLElement>) => Height.getOuter(elm) +
       (parseInt(Css.get(elm, 'margin-top'), 10) || 0) +
       (parseInt(Css.get(elm, 'margin-bottom'), 10) || 0);
@@ -66,7 +103,13 @@ const updateIframeContentFlow = (header: AlloyComponent): void => {
     if (Docking.isDocked(header)) {
       const parentWidth = Width.get(parentElem);
       Css.set(elm, 'width', parentWidth + 'px');
-      Css.set(parentElem, padding, getOccupiedHeight(elm) + 'px');
+      // When the editor starts above the sticky offset, scrolling to the top of the page
+      // cannot uncover the first line. Reserve the part of the offset that overlaps the editor.
+      const offset = getTopOffset(editor, header);
+      const gap = offset > 0 && ScrollingContext.detectWhenSplitUiMode(editor, elm).isNone()
+        ? Math.max(0, offset - SugarLocation.absolute(parentElem).top)
+        : 0;
+      Css.set(parentElem, padding, (getOccupiedHeight(elm) + gap) + 'px');
     } else {
       Css.remove(elm, 'width');
       Css.remove(parentElem, padding);
@@ -113,11 +156,37 @@ const findFocusedElem = (rootElm: SugarElement, lazySink: () => Result<AlloyComp
   // and if so store the element so we can restore it later
   Focus.search(rootElm).orThunk(() => lazySink().toOptional().bind((sink) => Focus.search(sink.element)));
 
+const setupCaretNavigation = (editor: Editor, lazyHeader: () => Optional<AlloyComponent>): void => {
+  editor.on('keydown', (e) => {
+    if (e.isDefaultPrevented() || !Arr.contains(navigationKeys, e.keyCode) || !isDocked(lazyHeader)) {
+      return;
+    }
+
+    // Let the browser move the caret on each keydown, including key repeats.
+    const previous = editor.selection.getRng().cloneRange();
+    Delay.setEditorTimeout(editor, () => {
+      const range = editor.selection.getRng();
+      // Comparing the ends also recognizes a selection collapsing to its start.
+      const movement = range.compareBoundaryPoints(range.END_TO_END, previous);
+      if (!range.collapsed || (previous.collapsed && movement === 0)) {
+        return;
+      }
+
+      lazyHeader().each((header) => {
+        if (Docking.isDocked(header) && Visibility.isVisible(header.element)) {
+          revealCaret(editor, header.element, range, movement < 0);
+        }
+      });
+    });
+  });
+};
+
 const setup = (editor: Editor, sharedBackstage: UiFactoryBackstageShared, lazyHeader: () => Optional<AlloyComponent>): void => {
   if (!editor.inline) {
-    // If using bottom toolbar then when the editor resizes we need to reset docking
-    // otherwise it won't know the original toolbar position has moved
-    if (!sharedBackstage.header.isPositionedAtTop()) {
+    if (sharedBackstage.header.isPositionedAtTop()) {
+      setupCaretNavigation(editor, lazyHeader);
+    } else {
+      // Reset docking when resizing moves the original bottom toolbar position.
       editor.on('ResizeEditor', () => {
         lazyHeader().each(Docking.reset);
       });
@@ -125,7 +194,7 @@ const setup = (editor: Editor, sharedBackstage: UiFactoryBackstageShared, lazyHe
 
     // No need to update the content flow in inline mode as the header always floats
     editor.on('ResizeWindow ResizeEditor', () => {
-      lazyHeader().each(updateIframeContentFlow);
+      lazyHeader().each((header) => updateIframeContentFlow(editor, header));
     });
 
     // Need to reset the docking position on skin loaded as the original position will have
@@ -168,11 +237,11 @@ const setup = (editor: Editor, sharedBackstage: UiFactoryBackstageShared, lazyHe
 
 const isDocked = (lazyHeader: () => Optional<AlloyComponent>): boolean => lazyHeader().map(Docking.isDocked).getOr(false);
 
-const getIframeBehaviours = () => [
+const getIframeBehaviours = (editor: Editor) => [
   Receiving.config({
     channels: {
       [EditorChannels.toolbarHeightChange()]: {
-        onReceive: updateIframeContentFlow
+        onReceive: (header) => updateIframeContentFlow(editor, header)
       }
     }
   })
@@ -188,7 +257,7 @@ const getBehaviours = (editor: Editor, sharedBackstage: UiFactoryBackstageShared
 
   const onDockingSwitch = (comp: AlloyComponent) => {
     if (!editor.inline) {
-      updateIframeContentFlow(comp);
+      updateIframeContentFlow(editor, comp);
     }
     updateEditorClasses(editor, Docking.isDocked(comp));
 
@@ -201,7 +270,7 @@ const getBehaviours = (editor: Editor, sharedBackstage: UiFactoryBackstageShared
     );
   };
 
-  const additionalBehaviours = editor.inline ? [ ] : getIframeBehaviours();
+  const additionalBehaviours = editor.inline ? [ ] : getIframeBehaviours(editor);
 
   return [
     Focusing.config({ }),
@@ -273,9 +342,8 @@ const getBehaviours = (editor: Editor, sharedBackstage: UiFactoryBackstageShared
         return optScrollingContext.fold<DockingTypes.DockingViewport>(
           () => {
             const boundsWithoutOffset = Boxes.win();
-            const offset = Options.getStickyToolbarOffset(editor);
-            const top = boundsWithoutOffset.y + (isDockedMode(comp, 'top') && !ScrollingContext.isFullscreen(editor) ? offset : 0);
-            const height = boundsWithoutOffset.height - (isDockedMode(comp, 'bottom') ? offset : 0);
+            const top = boundsWithoutOffset.y + getTopOffset(editor, comp);
+            const height = boundsWithoutOffset.height - (isDockedMode(comp, 'bottom') ? Options.getStickyToolbarOffset(editor) : 0);
             // No scrolling context, so just window
             return {
               bounds: Boxes.bounds(boundsWithoutOffset.x, top, boundsWithoutOffset.width, height),

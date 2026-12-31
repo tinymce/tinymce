@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: Keyboard navigation could leave the caret hidden behind a sticky toolbar in iframe editors.
+time: 2026-12-31T12:12:35Z
+custom:
+    Issue: GH-11246
