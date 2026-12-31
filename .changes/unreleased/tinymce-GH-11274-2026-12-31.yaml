@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: Pressing Tab with `nonbreaking_force_tab` enabled inserted nonbreaking spaces instead of indenting list items.
+time: 2026-12-31T11:52:01Z
+custom:
+    Issue: GH-11274
