@@ -1,0 +1,6 @@
+project: snooker
+kind: Fixed
+body: Changing the row type could leave gaps and overlapping cells when only part of a rowspan moved to a different table section.
+time: 2026-12-31T04:59:35Z
+custom:
+  Issue: GitHub-11277

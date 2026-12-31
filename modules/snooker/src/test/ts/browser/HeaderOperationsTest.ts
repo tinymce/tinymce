@@ -269,6 +269,27 @@ UnitTest.test('HeaderOperationsTest', () => {
     );
   };
 
+  const testRowspanAcrossSections = () => {
+    const table = '<table><thead>' +
+      '<tr><th>A</th><th rowspan="2">B</th></tr>' +
+      '<tr><th>C</th></tr>' +
+      '</thead><tbody><tr><td colspan="2">D</td></tr></tbody></table>';
+
+    Assertions.checkOldMultiple(
+      'GH-11277: Do not move the start of a rowspan into the table body',
+      Optional.some({ section: 0, row: 0, column: 0 }),
+      table, table,
+      TableOperations.makeRowsBody, [{ section: 0, row: 0, column: 0 }], TableSection.sectionCells()
+    );
+
+    Assertions.checkOld(
+      'GH-11277: Do not move the end of a rowspan into the table footer',
+      Optional.some({ section: 0, row: 1, column: 0 }),
+      table, table,
+      TableOperations.makeRowFooter, 0, 1, 0, TableSection.section()
+    );
+  };
+
   const testMultipleRowSection = () => {
     Assertions.checkOldMultiple(
       'TBA',
@@ -1466,6 +1487,7 @@ UnitTest.test('HeaderOperationsTest', () => {
   };
 
   testSingleRowSection();
+  testRowspanAcrossSections();
   testMultipleRowSection();
   testSingleColumnHeader();
   testMultipleColumnHeader();
