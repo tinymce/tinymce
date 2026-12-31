@@ -32,10 +32,12 @@ const register = (editor: Editor): void => {
 };
 
 const getKeyboardSpaces = option<number>('nonbreaking_force_tab');
+const shouldIndentOnTab = option<boolean>('lists_indent_on_tab');
 const wrapNbsps = option<boolean>('nonbreaking_wrap');
 
 export {
   register,
   getKeyboardSpaces,
+  shouldIndentOnTab,
   wrapNbsps
 };
