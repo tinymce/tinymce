@@ -21,6 +21,8 @@ export type Decorator = (
   classes?: string[];
 };
 
+const isSpan = SugarNode.isTag('span');
+
 const applyWordGrab = (editor: Editor, rng: Range): void => {
   const r = ExpandRange.expandRng(editor.dom, rng, [{ inline: 'span' }]);
   rng.setStart(r.startContainer, r.startOffset);
@@ -117,6 +119,16 @@ const annotate = (editor: Editor, rng: Range, uid: string, annotationName: strin
         break;
       }
 
+      case ChildContext.Existing: {
+        finishWrapper();
+        // Nest only inside a different inline annotation, leaving directly annotated blocks intact.
+        if (isSpan(elem) && Attribute.get(elem, Markings.dataAnnotationId()) !== Attribute.get(master, Markings.dataAnnotationId())) {
+          processElements(Traverse.children(elem));
+          finishWrapper();
+        }
+        break;
+      }
+
       case ChildContext.ValidBlock: {
         finishWrapper();
         applyAnnotation(elem as SugarElement<Element>, uid, data, annotationName, decorate, true);
@@ -131,7 +143,6 @@ const annotate = (editor: Editor, rng: Range, uid: string, annotationName: strin
 
       // INVESTIGATE: Are these sensible things to do?
       case ChildContext.Skipping:
-      case ChildContext.Existing:
       case ChildContext.Caret: {
         // Do nothing.
       }

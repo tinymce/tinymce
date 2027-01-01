@@ -6,7 +6,7 @@ import { TinyAssertions, TinyDom, TinyHooks, TinySelections, TinyState } from '@
 
 import type Editor from 'tinymce/core/api/Editor';
 
-import { annotate, assertHtmlContent } from '../../module/test/AnnotationAsserts';
+import { annotate, assertGetAll, assertHtmlContent } from '../../module/test/AnnotationAsserts';
 
 describe('browser.tinymce.core.annotate.AnnotateTest', () => {
   const hook = TinyHooks.bddSetupLight<Editor>({
@@ -189,6 +189,36 @@ describe('browser.tinymce.core.annotate.AnnotateTest', () => {
         ]);
         TinyAssertions.assertSelection(editor, [ 0 ], 1, [ 2 ], 1);
 
+      });
+
+      const marker = (uid: string, text: string) =>
+        `<span class="mce-annotation" data-mce-annotation="test-annotation" data-mce-annotation-uid="${uid}" data-test-anything="${uid}">${text}</span>`;
+
+      it('GH-11248: should annotate a selection including a fully annotated paragraph', () => {
+        const editor = hook.editor();
+        modeTestSetContent(editor, '<p>First</p><p>Second</p><p>Third</p>');
+        TinySelections.setSelection(editor, [ 1, 0 ], 0, [ 1, 0 ], 6);
+        annotate(editor, 'test-annotation', 'a', { anything: 'a' });
+        TinySelections.setSelection(editor, [ 0, 0 ], 0, [ 2, 0 ], 5);
+        annotate(editor, 'test-annotation', 'b', { anything: 'b' });
+
+        assertGetAll(editor, { a: 1, b: 3 }, 'test-annotation');
+        assertHtmlContent(editor, [
+          `<p>${marker('b', 'First')}</p>`,
+          `<p>${marker('a', marker('b', 'Second'))}</p>`,
+          `<p>${marker('b', 'Third')}</p>`
+        ]);
+      });
+
+      it('GH-11248: should preserve text order without nesting an annotation inside itself', () => {
+        const editor = hook.editor();
+        modeTestSetContent(editor, '<p>ABC</p>');
+        TinySelections.setSelection(editor, [ 0, 0 ], 1, [ 0, 0 ], 2);
+        annotate(editor, 'test-annotation', 'a', { anything: 'a' });
+        TinySelections.setSelection(editor, [ 0, 0 ], 0, [ 0, 2 ], 1);
+        annotate(editor, 'test-annotation', 'a', { anything: 'a' });
+
+        assertHtmlContent(editor, [ `<p>${marker('a', 'A')}${marker('a', 'B')}${marker('a', 'C')}</p>` ]);
       });
 
       const selectCellsWithMouse = (editor: Editor, selectCells: [ string, string ]) => {
