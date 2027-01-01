@@ -1,0 +1,6 @@
+project: tinymce
+kind: Fixed
+body: Applying an annotation to a selection skipped text inside fully selected annotation spans.
+time: 2026-12-31T18:46:56Z
+custom:
+  Issue: GitHub-11248
